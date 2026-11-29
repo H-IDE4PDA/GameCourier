@@ -667,6 +667,7 @@ public final class MainActivity extends Activity {
 
     /** Steam language codes and the matching locale, so the names come out in the phone's language. */
     private static final Map<String, String> LANG = new HashMap<>();
+    private static final String[] LANG_PAIRS;
     static {
         String[] l = {"english", "en", "russian", "ru", "ukrainian", "uk", "german", "de", "french", "fr", "italian", "it",
                 "spanish", "es-ES", "latam", "es-419", "polish", "pl", "brazilian", "pt-BR", "portuguese", "pt-PT", "japanese", "ja",
@@ -674,6 +675,21 @@ public final class MainActivity extends Activity {
                 "arabic", "ar", "hungarian", "hu", "swedish", "sv", "danish", "da", "finnish", "fi", "norwegian", "nb", "thai", "th",
                 "greek", "el", "romanian", "ro", "bulgarian", "bg", "vietnamese", "vi", "indonesian", "id"};
         for (int i = 0; i < l.length; i += 2) LANG.put(l[i], l[i + 1]);
+        LANG_PAIRS = l;
+    }
+
+    /** The Steam language of the phone's language: exact region first (pt-BR, zh-TW), then the language alone. */
+    private static String phoneSteamLanguage() {
+        Locale p = Locale.getDefault();
+        String any = null;
+        for (int i = 0; i < LANG_PAIRS.length; i += 2) {
+            Locale g = Locale.forLanguageTag(LANG_PAIRS[i + 1]);
+            if (!g.getLanguage().equals(p.getLanguage())) continue;
+            if (!g.getCountry().isEmpty() && g.getCountry().equals(p.getCountry())) return LANG_PAIRS[i];
+            if (!g.getScript().isEmpty() && g.getScript().equals(p.getScript())) return LANG_PAIRS[i];
+            if (any == null) any = LANG_PAIRS[i];
+        }
+        return any != null ? any : "english";
     }
 
     private static final String[] LANG_ORDER = {"english", "russian", "ukrainian", "german", "french", "italian", "spanish", "latam",
@@ -696,7 +712,7 @@ public final class MainActivity extends Activity {
         final List<String> langs = new ArrayList<>(app.languages);
         for (String l : app.supportedLanguages) if (!langs.contains(l)) langs.add(l);
         if (langs.isEmpty()) for (String l : LANG_ORDER) langs.add(l);
-        int def = langs.indexOf("russian");
+        int def = langs.indexOf(phoneSteamLanguage());
         if (def < 0) def = Math.max(0, langs.indexOf("english"));
         List<String> names = new ArrayList<>();
         for (String l : langs) names.add(langName(l));

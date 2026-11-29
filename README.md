@@ -8,9 +8,20 @@ that has no internet. Made for the 4PDA forum by H_IDE.
 Version 0.7.0 · Android 11+ · package `com.h_ide4pda.gamecourier` · GPL-3.0 ·
 [4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672)
 
+![GameCourier](docs/screenshots/en-collage.png)
+
+<sub>Screen mockups drawn from the app's own layout and texts with demo games
+(`tools/mockups/make_mockups.py`); on a phone the same screens follow its system theme.
+More: [English](docs/screenshots), [Русский](docs/screenshots/ru-collage.png),
+[Українська](docs/screenshots/uk-collage.png), [Polski](docs/screenshots/pl-collage.png).</sub>
+
 ---
 
 ## Русский
+
+![GameCourier](docs/screenshots/ru-collage.png)
+
+<sub>Макеты экранов по разметке и текстам приложения, с демо-играми; на телефоне те же экраны в системной теме.</sub>
 
 Приложение скачивает ваши игры из Steam и Epic Games на телефон, чтобы потом перенести их на компьютер без
 интернета. Автор — [H_IDE](https://4pda.to/forum/index.php?showuser=4077878), сделано для форума 4PDA.
