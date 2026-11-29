@@ -1,50 +1,54 @@
-# Изменения GameCourier
+# GameCourier changelog
 
-## 0.7.1 — 29.11.2026
-- Депо «только для Steam Deck» больше не скачиваются. Steam на Windows их не ставит, а GameCourier качал их
-  вместе с обычными файлами игры: у EVERSPACE 2 это лишние ≈ 30 ГБ при загрузке игры, а в «Обновить игру на
-  компьютере» такое депо выглядело как обновление.
+## 0.7.1 — 2026-11-29
+- Depots meant only for Steam Deck are no longer downloaded. Steam on Windows doesn't install them, but
+  GameCourier downloaded them along with the regular game files: for EVERSPACE 2 that was about 30 GB extra
+  when downloading the game, and in "Update a game on the computer" such a depot showed up as an update.
 
-## 0.7.0 — 29.11.2026
-- Новое название: GameCourier (было SteamDL) и новый пакет `com.h_ide4pda.gamecourier`. Это отдельное
-  приложение: старую версию SteamDL удалите, войти в аккаунты нужно заново.
-- Четыре языка по языку телефона: русский, украинский, польский, для остальных — английский. Названия языков
-  игр — тоже на языке телефона. Установщик обновлений на ПК говорит на языке телефона, на котором скачано
-  обновление; файлы-подсказки называются на этом же языке.
-- На экране «Обновить игру на компьютере» кнопка «Разрешить доступ к файлам»: открывает нужный переключатель,
-  после возврата список appmanifest появляется сам.
-- Список «Обновить игру на компьютере»: если сборка на компьютере та же, а Steam перечисляет депо, которых на
-  компьютере нет, пишется «та же сборка, но на компьютере нет депо: N», а не «есть обновление».
-- Пустые строки состояния больше не оставляют пустое место над списком игр.
-- Язык игры по умолчанию — язык телефона (если у игры он есть), иначе английский.
-- Новая иконка: телефон с игрой → ноутбук.
-- Настоящие скриншоты с vivo X300 в README (docs/screenshots/real), макеты на других языках (docs/screenshots).
-- Исходный код на GitHub: https://github.com/H-IDE4PDA/GameCourier
+## 0.7.0 — 2026-11-29
+- New name: GameCourier (formerly SteamDL) and a new package, `com.h_ide4pda.gamecourier`. It is a separate
+  app: uninstall the old SteamDL and sign in to your accounts again.
+- Four languages, picked from the phone's language: Russian, Ukrainian, Polish, and English for everything
+  else. Game language names are shown in the phone's language too. The update installer on the PC speaks the
+  language of the phone the update was downloaded on, and its help files are named in that language.
+- "Update a game on the computer" has an "Allow file access" button: it opens the right switch, and the
+  appmanifest list appears by itself when you come back.
+- "Update a game on the computer" list: if the computer has the same build but Steam lists depots the computer
+  doesn't have, it says "same build, but depots not on the computer: N" instead of "update available".
+- Empty status lines no longer leave a blank gap above the game list.
+- The default game language is the phone's language (if the game has it), otherwise English.
+- New icon: a phone with a game → a laptop.
+- Real screenshots from a vivo X300 in the README (docs/screenshots/real), mockups in other languages
+  (docs/screenshots).
+- Source code on GitHub: https://github.com/H-IDE4PDA/GameCourier
 
-## 0.6.1 — 29.11.2026
-- Ссылка на тему 4PDA и имя пакета в «О приложении», версия без суффикса beta.
+## 0.6.1 — 2026-11-29
+- Link to the 4PDA topic and the package name in "About"; version number without the beta suffix.
 
-## 0.6.0 beta — 29.11.2026 (первый публичный релиз)
-- Условия загрузки: только на зарядке, пауза при низком заряде (порог настраивается), пауза при перегреве.
-- Счётчик трафика приложения по Wi-Fi и мобильной сети, плюс трафик каждой загрузки.
-- Настройка «Не давать процессору засыпать» и «Не выключать экран во время загрузки», режим «Тёмный экран».
-- Экран настроек, блок «О приложении» (автор, лицензия, безопасность данных, отказ от ответственности).
-- «Выйти» из Steam удаляет и ключ входа, и ключ запомненного устройства; в журнал не пишется имя аккаунта Epic.
-- Релизная подпись APK.
+## 0.6.0 beta — 2026-11-29 (first public release)
+- Download conditions: only while charging, pause on low battery (threshold is adjustable), pause on
+  overheating.
+- The app's traffic counter for Wi-Fi and mobile data, plus the traffic of each download.
+- "Keep the CPU awake during downloads" and "Keep the screen on during downloads" settings, "Dark screen" mode.
+- Settings screen and an "About" section (author, license, data safety, disclaimer).
+- "Sign out" of Steam deletes both the sign-in token and the remembered-device token; the Epic account name is
+  no longer written to the log.
+- Release signing of the APK.
 
 ## 0.5.0
-- Выбор сети: только Wi-Fi / любая / только мобильная; при смене сети загрузка встаёт и продолжается сама.
+- Network choice: Wi-Fi only / any / mobile only; when the network changes, the download pauses and resumes by
+  itself.
 
 ## 0.4.0
-- Очередь загрузок: одна активная и до 10 в ожидании, сохраняется между запусками.
+- Download queue: one active download and up to 10 waiting, kept between launches.
 
 ## 0.3.x
-- Обновления для игр Steam на компьютере: только изменившиеся части + установщик для Windows.
-- Папка Download/SteamUpdates для appmanifest и обновлений.
-- Итоговая проверка файлов Steam по SHA-1 с повторной загрузкой испорченных.
+- Updates for Steam games on the computer: only the changed parts, plus an installer for Windows.
+- Download/SteamUpdates folder for appmanifest files and updates.
+- Final SHA-1 check of Steam files, with corrupted ones downloaded again.
 
 ## 0.2.0
 - Epic Games Store.
 
 ## 0.1.x
-- Загрузка игр Steam, выбор языка, статус загрузки на экране.
+- Downloading Steam games, choosing the language, download status on the screen.

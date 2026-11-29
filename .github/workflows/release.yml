@@ -82,7 +82,7 @@ jobs:
             echo
             echo "**SHA-256 APK:** \`$SHA\`"
             echo
-            echo "**Сертификат подписи / signing certificate (SHA-256):** \`$CERT\`"
+            echo "**Signing certificate (SHA-256):** \`$CERT\`"
           } > notes.md
           echo "APK=$APK" >> "$GITHUB_ENV"
           echo "### GameCourier $VERSION" >> "$GITHUB_STEP_SUMMARY"

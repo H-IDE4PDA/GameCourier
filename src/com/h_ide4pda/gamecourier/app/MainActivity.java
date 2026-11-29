@@ -1386,7 +1386,7 @@ public final class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- about
 
-    /** "Made for 4PDA by H_IDE ↗" (opens the author's profile) and "О приложении" with the About text. */
+    /** "Made for 4PDA by H_IDE ↗" (opens the author's profile) and "About" with the About text. */
     private LinearLayout footer() {
         LinearLayout r = row();
         r.setGravity(Gravity.CENTER);

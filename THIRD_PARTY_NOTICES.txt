@@ -1,19 +1,19 @@
-GameCourier — сторонний код и проекты, на которые он опирается
-==============================================================
+GameCourier — third-party code and the projects it builds on
+============================================================
 
-GameCourier распространяется по лицензии GNU GPL версии 3 (файл LICENSE).
+GameCourier is distributed under the GNU GPL version 3 (file LICENSE).
 Copyright (C) 2026 H_IDE
 
-Код, включённый в приложение
-----------------------------
+Code included in the app
+------------------------
 
 1. Legendary — https://github.com/legendary-gl/legendary
-   Лицензия: GNU General Public License v3.0.
-   Разбор манифестов Epic Games и работа с API Epic (src/com/h_ide4pda/gamecourier/core/EpicManifest.java,
-   EpicApi.java, EpicDownloader.java) — перенос логики Legendary на Java.
+   License: GNU General Public License v3.0.
+   Epic Games manifest parsing and the Epic API (src/com/h_ide4pda/gamecourier/core/EpicManifest.java,
+   EpicApi.java, EpicDownloader.java) — Legendary's logic ported to Java.
 
 2. fzstd — https://github.com/101arrowz/fzstd
-   Лицензия: MIT. Распаковщик Zstandard (src/com/h_ide4pda/gamecourier/core/Zstd.java) — перенос на Java.
+   License: MIT. Zstandard decompressor (src/com/h_ide4pda/gamecourier/core/Zstd.java) — ported to Java.
 
    MIT License
 
@@ -38,22 +38,23 @@ Copyright (C) 2026 H_IDE
    SOFTWARE.
 
 3. XZ for Java — https://tukaani.org/xz/java.html
-   Авторы: Lasse Collin, Igor Pavlov, Brett Okken. Общественное достояние (public domain).
-   Распаковка LZMA (src/org/tukaani/xz).
+   Authors: Lasse Collin, Igor Pavlov, Brett Okken. Public domain.
+   LZMA decompression (src/org/tukaani/xz).
 
-4. Тестовый сервер Epic (fake/lgd) использует модели манифестов Legendary (GPL-3.0) — только для тестов,
-   в приложение не входит.
+4. The test Epic server (fake/lgd) uses Legendary's manifest models (GPL-3.0) — for tests only, not part
+   of the app.
 
-Проекты-справочники (их код в приложение не включён)
-----------------------------------------------------
+Reference projects (their code is not included in the app)
+----------------------------------------------------------
 
-- SteamKit2 (LGPL-2.1) — https://github.com/SteamRE/SteamKit — описание протокола Steam;
-  тестовые данные для автотестов.
-- DepotDownloader (GPL-2.0) — https://github.com/SteamRE/DepotDownloader — порядок загрузки депо.
-- SteamDatabase/Protobufs (общественное достояние) — https://github.com/SteamDatabase/Protobufs —
-  описания сообщений Steam; сгенерированные из них классы лежат в fake/pb и нужны только тестовому серверу.
+- SteamKit2 (LGPL-2.1) — https://github.com/SteamRE/SteamKit — description of the Steam protocol;
+  test data for the automated tests.
+- DepotDownloader (GPL-2.0) — https://github.com/SteamRE/DepotDownloader — the order of depot downloads.
+- SteamDatabase/Protobufs (public domain) — https://github.com/SteamDatabase/Protobufs —
+  Steam message definitions; the classes generated from them are in fake/pb and are used only by the test
+  server.
 
-Товарные знаки
---------------
-GameCourier не является продуктом Valve Corporation или Epic Games, Inc. и не связан с ними.
-Steam — товарный знак Valve Corporation. Epic Games — товарный знак Epic Games, Inc.
+Trademarks
+----------
+GameCourier is not a product of, and is not affiliated with, Valve Corporation or Epic Games, Inc.
+Steam is a trademark of Valve Corporation. Epic Games is a trademark of Epic Games, Inc.
