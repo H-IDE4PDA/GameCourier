@@ -2,13 +2,17 @@
 
 **[Русский](#русский) · [English](#english)**
 
-Android app that downloads your Steam and Epic Games games to the phone, so you can move them to a computer
-that has no internet. Made for the 4PDA forum by H_IDE.
+[![Latest release](https://img.shields.io/github/v/release/H-IDE4PDA/GameCourier?label=release)](https://github.com/H-IDE4PDA/GameCourier/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/H-IDE4PDA/GameCourier/total)](https://github.com/H-IDE4PDA/GameCourier/releases)
+[![4PDA](https://img.shields.io/badge/4PDA-topic-blue)](https://4pda.to/forum/index.php?showtopic=1130672)
 
-Version 0.7.1 · Android 11+ · package `com.h_ide4pda.gamecourier` · GPL-3.0 ·
-[4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672)
+Download your Steam and Epic Games games to an Android phone — over Wi-Fi in a café, at work or on mobile
+data — and move them to a PC that has no internet. Updates for games already on the PC download as changes only.
 
-![GameCourier](docs/screenshots/real/ru-real-collage.jpg)
+**[⬇ Download the latest APK](https://github.com/H-IDE4PDA/GameCourier/releases/latest)** · Android 11+ ·
+package `com.h_ide4pda.gamecourier` · GPL-3.0 · made for the 4PDA forum by H_IDE
+
+![GameCourier](docs/screenshots/real/collage.jpg)
 
 <sub>Real screenshots: vivo X300, Android 16, Russian interface ([all of them](docs/screenshots/real)).
 The app follows the phone's language; mockups of the screens in
@@ -20,11 +24,18 @@ The app follows the phone's language; mockups of the screens in
 
 ## Русский
 
-<sub>Скриншоты выше — настоящие: vivo X300, Android 16. Все — в [docs/screenshots/real](docs/screenshots/real).</sub>
+**[⬇ Скачать последнюю версию](https://github.com/H-IDE4PDA/GameCourier/releases/latest)** ·
+[тема на 4PDA](https://4pda.to/forum/index.php?showtopic=1130672)
 
 Приложение скачивает ваши игры из Steam и Epic Games на телефон, чтобы потом перенести их на компьютер без
-интернета. Автор — [H_IDE](https://4pda.to/forum/index.php?showuser=4077878), сделано для форума 4PDA.
-Обсуждение и APK — в [теме на 4PDA](https://4pda.to/forum/index.php?showtopic=1130672) и в разделе Releases.
+интернета. Подходит, если нужно скачать игру Steam на телефон там, где есть Wi-Fi или мобильный интернет,
+перенести её на ПК без интернета или обновить игру на компьютере, к которому интернет не подключён.
+Автор — [H_IDE](https://4pda.to/forum/index.php?showuser=4077878), сделано для форума 4PDA.
+
+Скриншоты выше — настоящие: vivo X300, Android 16. Все — в [docs/screenshots/real](docs/screenshots/real).
+
+Чтобы получать новые версии автоматически, добавьте ссылку на этот репозиторий в
+[Obtainium](https://github.com/ImranR98/Obtainium).
 
 Язык приложения выбирается по языку телефона: русский, украинский, польский, для остальных — английский.
 
@@ -71,9 +82,16 @@ The app follows the phone's language; mockups of the screens in
 
 ## English
 
+**[⬇ Download the latest APK](https://github.com/H-IDE4PDA/GameCourier/releases/latest)** ·
+[4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672)
+
 The app downloads your Steam and Epic Games games to the phone, so you can move them to a computer without
-internet. Author: [H_IDE](https://4pda.to/forum/index.php?showuser=4077878), made for the 4PDA forum.
-APKs are in Releases and in the [4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672).
+internet. Useful when you need to download a Steam game on your phone wherever there is Wi-Fi or mobile data,
+install it on a PC without internet, or update a game on a computer that has no connection.
+Author: [H_IDE](https://4pda.to/forum/index.php?showuser=4077878), made for the 4PDA forum.
+
+To get new versions automatically, add this repository's link to
+[Obtainium](https://github.com/ImranR98/Obtainium).
 
 The app follows the phone's language: Russian, Ukrainian, Polish, and English for every other language.
 
