@@ -1,0 +1,285 @@
+package com.h_ide4pda.gamecourier.core;
+
+import static com.h_ide4pda.gamecourier.core.I18n.t;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Update package for a game that is installed on another computer.
+ *
+ * The computer's appmanifest_<appid>.acf says which manifest of every depot it has. The patch holds only the
+ * chunks that are not already somewhere in those old files (data.bin) and a plan (patch.txt) telling the
+ * Windows tool, for every changed file, which byte range comes from which old file or from data.bin.
+ */
+public final class SteamPatch {
+    private SteamPatch() { }
+
+    public static final int FLAG_USER_CONFIG = 1;
+
+    /** What the other computer has installed, read from its appmanifest. */
+    public static final class Installed {
+        public int appId;
+        public long buildId;
+        public String name, installDir, language, betaKey;
+        public final LinkedHashMap<Integer, Long> depots = new LinkedHashMap<>();
+        public final Map<Integer, Long> sizes = new HashMap<>();
+        public final Map<Integer, Integer> dlc = new HashMap<>();
+    }
+
+    public static Installed parseAcf(byte[] data) throws IOException {
+        KV root = KV.parseText(data);
+        if (!root.name.equalsIgnoreCase("AppState")) throw new IOException(t(S.PATCH_001));
+        Installed in = new Installed();
+        in.appId = (int) root.num("appid", 0);
+        if (in.appId == 0) throw new IOException(t(S.PATCH_002));
+        in.buildId = root.num("buildid", 0);
+        in.name = root.str("name");
+        in.installDir = root.str("installdir");
+        if (in.installDir == null || in.installDir.isEmpty()) throw new IOException(t(S.PATCH_003));
+        KV uc = root.get("UserConfig"), mc = root.get("MountedConfig");
+        in.language = firstNonEmpty(mc.str("language"), uc.str("language"), "english").toLowerCase(Locale.US);
+        in.betaKey = firstNonEmpty(mc.str("BetaKey"), uc.str("BetaKey"), "");
+        for (KV d : root.get("InstalledDepots").children) {
+            int id;
+            try { id = Integer.parseInt(d.name); } catch (NumberFormatException e) { continue; }
+            long gid = Library.parseU64(d.str("manifest"));
+            if (gid == 0) continue;
+            in.depots.put(id, gid);
+            in.sizes.put(id, d.num("size", 0));
+            int dlc = (int) d.num("dlcappid", 0);
+            if (dlc != 0) in.dlc.put(id, dlc);
+        }
+        if (in.depots.isEmpty()) throw new IOException(t(S.PATCH_004));
+        return in;
+    }
+
+    private static String firstNonEmpty(String... s) {
+        for (String x : s) if (x != null && !x.trim().isEmpty()) return x.trim();
+        return "";
+    }
+
+    /** Public depots to bring up to date: the installed ones plus depots that are new in this build. */
+    public static List<Library.Depot> targets(Library.AppDetails app, Installed in) {
+        Map<Integer, Library.Depot> byId = new HashMap<>();
+        for (Library.Depot d : app.depots) byId.put(d.depotId, d);
+        List<Library.Depot> out = new ArrayList<>();
+        for (int id : in.depots.keySet()) {
+            Library.Depot d = byId.get(id);
+            if (d == null || d.manifestGid == 0) {
+                Log.w("Installed depot " + id + " has no public manifest now; left as it is");
+                continue;
+            }
+            out.add(d);
+        }
+        Set<Integer> installedDlc = new HashSet<>(in.dlc.values());
+        for (Library.Depot d : Library.select(app, in.language, true)) {
+            if (in.depots.containsKey(d.depotId)) continue;
+            // Owned DLC the user did not install stays uninstalled; a new depot of an installed DLC comes along.
+            if (d.dlcAppId != 0 && !installedDlc.contains(d.dlcAppId)) continue;
+            Log.i("New depot in this build: " + d.depotId);
+            out.add(d);
+        }
+        return out;
+    }
+
+    public static boolean upToDate(Library.AppDetails app, Installed in, List<Library.Depot> targets) {
+        if (app.buildId != in.buildId) return false;
+        for (Library.Depot d : targets) {
+            Long old = in.depots.get(d.depotId);
+            if (old == null || old != d.manifestGid) return false;
+        }
+        return true;
+    }
+
+    public static int changedDepots(Installed in, List<Library.Depot> targets) {
+        int n = 0;
+        for (Library.Depot d : targets) {
+            Long old = in.depots.get(d.depotId);
+            if (old == null || old != d.manifestGid) n++;
+        }
+        return n;
+    }
+
+    // ------------------------------------------------------------------ plan
+
+    /** A chunk that is not on the other computer and goes into data.bin. */
+    public static final class Needed {
+        public final int depotId;
+        public final DepotManifest.Chunk chunk;
+        public final long dataOffset;
+        Needed(int depotId, DepotManifest.Chunk c, long off) { this.depotId = depotId; chunk = c; dataOffset = off; }
+    }
+
+    public static final class Plan {
+        public String text;
+        public long dataSize;
+        public final List<Needed> needed = new ArrayList<>();
+        public int changedFiles, deletedFiles, reusedChunks;
+        public long changedBytes;
+    }
+
+    private static final class Src {
+        final String file;
+        final long offset;
+        Src(String f, long o) { file = f; offset = o; }
+    }
+
+    /**
+     * @param oldM old manifests of the changed depots that were installed before
+     * @param newM new manifests of all changed depots
+     */
+    public static Plan plan(Installed from, Library.AppDetails app, List<Library.Depot> targets,
+                            Map<Integer, DepotManifest> oldM, Map<Integer, DepotManifest> newM) {
+        Plan p = new Plan();
+        Map<String, Src> sources = new HashMap<>();
+        Map<String, DepotManifest.FileEntry> oldFiles = new HashMap<>();
+        for (DepotManifest m : oldM.values()) {
+            for (DepotManifest.FileEntry f : m.files) {
+                if (f.isDirectory() || f.isSymlink()) continue;
+                oldFiles.putIfAbsent(lower(f.name), f);
+                // A user config file may have been edited on the computer, so it is no source of chunks.
+                if ((f.flags & FLAG_USER_CONFIG) != 0) continue;
+                for (DepotManifest.Chunk c : f.chunks) sources.putIfAbsent(Downloader.hex(c.sha), new Src(f.name, c.offset));
+            }
+        }
+        Set<String> newNames = new HashSet<>();
+        for (DepotManifest m : newM.values()) for (DepotManifest.FileEntry f : m.files) newNames.add(lower(f.name));
+
+        StringBuilder body = new StringBuilder();
+        Map<String, Needed> data = new LinkedHashMap<>();
+        Set<String> written = new HashSet<>();
+        int dirs = 0;
+        for (Library.Depot d : targets) {
+            DepotManifest m = newM.get(d.depotId);
+            if (m == null) continue;
+            for (DepotManifest.FileEntry f : m.files) {
+                String key = lower(f.name);
+                if (!written.add(key)) { Log.w("File listed twice, keeping the first: " + f.name); continue; }
+                if (f.isDirectory()) {
+                    body.append("DIR\t").append(f.name).append('\n');
+                    dirs++;
+                    continue;
+                }
+                if (f.isSymlink()) { Log.w("Symlink skipped: " + f.name); continue; }
+                DepotManifest.FileEntry old = oldFiles.get(key);
+                if (old != null && sameContent(old, f)) continue;
+                List<DepotManifest.Chunk> chunks = new ArrayList<>(f.chunks);
+                chunks.sort((a, b) -> Long.compare(a.offset, b.offset));
+                body.append("FILE\t").append(f.name).append('\t').append(f.size).append('\t')
+                        .append(isZero(f.shaContent) ? "-" : Downloader.hex(f.shaContent)).append('\n');
+                p.changedFiles++;
+                p.changedBytes += f.size;
+                for (DepotManifest.Chunk c : chunks) {
+                    String hex = Downloader.hex(c.sha);
+                    String adler = Long.toHexString(c.crc & 0xFFFFFFFFL);
+                    Src s = sources.get(hex);
+                    if (s != null) {
+                        p.reusedChunks++;
+                        body.append("O\t").append(c.offset).append('\t').append(c.originalSize).append('\t').append(adler)
+                                .append('\t').append(s.offset).append('\t').append(s.file).append('\n');
+                    } else {
+                        Needed n = data.get(hex);
+                        if (n == null) {
+                            n = new Needed(d.depotId, c, p.dataSize);
+                            data.put(hex, n);
+                            p.dataSize += c.originalSize;
+                        }
+                        body.append("D\t").append(c.offset).append('\t').append(c.originalSize).append('\t').append(adler)
+                                .append('\t').append(n.dataOffset).append('\n');
+                    }
+                }
+            }
+        }
+        List<String> dels = new ArrayList<>();
+        for (DepotManifest m : oldM.values()) {
+            for (DepotManifest.FileEntry f : m.files) {
+                if (f.isDirectory() || f.isSymlink()) continue;
+                if (!newNames.contains(lower(f.name))) dels.add(f.name);
+            }
+        }
+        for (String s : dels) body.append("DEL\t").append(s).append('\n');
+        p.deletedFiles = dels.size();
+        p.needed.addAll(data.values());
+
+        StringBuilder h = new StringBuilder();
+        h.append("GAMECOURIER-PATCH\t1\n");
+        h.append("APP\t").append(from.appId).append('\t').append(from.installDir).append('\t').append(oneLine(app.name)).append('\n');
+        h.append("BUILD\t").append(from.buildId).append('\t').append(app.buildId).append('\n');
+        for (Library.Depot d : targets) {
+            Long old = from.depots.get(d.depotId);
+            DepotManifest m = newM.get(d.depotId);
+            long size = m != null ? m.totalOriginalSize : from.sizes.getOrDefault(d.depotId, d.size);
+            h.append("DEPOT\t").append(d.depotId).append('\t').append(old == null ? "0" : Long.toUnsignedString(old)).append('\t')
+                    .append(Long.toUnsignedString(d.manifestGid)).append('\t').append(size).append('\t').append(d.dlcAppId).append('\n');
+        }
+        h.append("DATA\t").append(p.dataSize).append('\n');
+        h.append("COUNTS\t").append(p.changedFiles).append('\t').append(p.deletedFiles).append('\t').append(dirs).append('\n');
+        p.text = h.append(body).append("END\n").toString();
+        Log.i("Patch plan: " + p.changedFiles + " files (" + p.changedBytes + " bytes), " + p.reusedChunks + " chunks reused, "
+                + p.needed.size() + " chunks to download (" + p.dataSize + " bytes), " + p.deletedFiles + " files to delete");
+        return p;
+    }
+
+    static boolean sameContent(DepotManifest.FileEntry a, DepotManifest.FileEntry b) {
+        if (a.size != b.size) return false;
+        if (!isZero(a.shaContent) || !isZero(b.shaContent)) return Arrays.equals(a.shaContent, b.shaContent);
+        if (a.chunks.size() != b.chunks.size()) return false;
+        for (int i = 0; i < a.chunks.size(); i++) {
+            if (!Arrays.equals(a.chunks.get(i).sha, b.chunks.get(i).sha) || a.chunks.get(i).offset != b.chunks.get(i).offset) return false;
+        }
+        return true;
+    }
+
+    static boolean isZero(byte[] b) {
+        if (b == null || b.length == 0) return true;
+        for (byte x : b) if (x != 0) return false;
+        return true;
+    }
+
+    private static String lower(String s) { return s.replace('\\', '/').toLowerCase(Locale.ROOT); }
+
+    private static String oneLine(String s) { return s == null ? "" : s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' '); }
+
+    /** Folder of the update inside the updates folder: the game's name in Steam. */
+    public static String folderName(Library.AppDetails app, Installed in) {
+        String n = app.name != null && !app.name.trim().isEmpty() ? app.name : in.name != null && !in.name.trim().isEmpty() ? in.name : in.installDir;
+        return sanitize(n);
+    }
+
+    /** True when {@code dir} already holds a finished update from build {@code from} to {@code to} of this app. */
+    public static boolean alreadyDownloaded(java.io.File dir, int appId, long from, long to) {
+        java.io.File plan = new java.io.File(dir, "patch.txt"), data = new java.io.File(dir, "data.bin");
+        if (!plan.isFile() || !data.isFile() || new java.io.File(dir, ".state").exists()) return false;
+        try {
+            String text = new String(Downloader.readFile(plan), StandardCharsets.UTF_8);
+            boolean app = false, build = false;
+            long size = -1;
+            for (String line : text.split("\n")) {
+                String[] f = line.split("\t");
+                if (f[0].equals("APP") && f.length > 1) app = f[1].equals(String.valueOf(appId));
+                if (f[0].equals("BUILD") && f.length > 2) build = f[1].equals(String.valueOf(from)) && f[2].equals(String.valueOf(to));
+                if (f[0].equals("DATA") && f.length > 1) size = Long.parseLong(f[1]);
+            }
+            return app && build && size == data.length() && text.endsWith("END\n");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static String sanitize(String s) {
+        String t = s.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+        return t.isEmpty() ? "game" : t;
+    }
+
+    static byte[] utf8(String s) { return s.getBytes(StandardCharsets.UTF_8); }
+}

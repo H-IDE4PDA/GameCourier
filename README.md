@@ -1,0 +1,145 @@
+# GameCourier
+
+**[Русский](#русский) · [English](#english)**
+
+Android app that downloads your Steam and Epic Games games to the phone, so you can move them to a computer
+that has no internet. Made for the 4PDA forum by H_IDE.
+
+Version 0.7.0 · Android 11+ · package `com.h_ide4pda.gamecourier` · GPL-3.0 ·
+[4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672)
+
+---
+
+## Русский
+
+Приложение скачивает ваши игры из Steam и Epic Games на телефон, чтобы потом перенести их на компьютер без
+интернета. Автор — [H_IDE](https://4pda.to/forum/index.php?showuser=4077878), сделано для форума 4PDA.
+Обсуждение и APK — в [теме на 4PDA](https://4pda.to/forum/index.php?showtopic=1130672) и в разделе Releases.
+
+Язык приложения выбирается по языку телефона: русский, украинский, польский, для остальных — английский.
+
+### Что умеет
+
+- **Steam:** вход по логину и паролю со Steam Guard, библиотека аккаунта, выбор языка и DLC, загрузка с
+  официальных серверов Steam. Каждый кусок файла и каждый файл целиком проверяются по контрольным суммам
+  из манифеста.
+- **Готовая папка SteamLibrary:** игра ложится в `Download/SteamLibrary/steamapps` вместе с
+  `appmanifest_<appid>.acf`. После копирования на ПК Steam видит игру установленной.
+- **Обновления для игр на ПК:** скопируйте с компьютера `appmanifest_<appid>.acf` в `Download/SteamUpdates`.
+  Приложение скачает только изменившиеся части файлов в папку с названием игры, а на ПК их установит
+  `Установить обновление.bat`. Компьютеру интернет не нужен, каждый собранный файл проверяется, при любой
+  ошибке файлы игры не меняются.
+- **Epic Games Store (экспериментально):** вход через официальную страницу Epic, загрузка игр.
+- **Очередь:** одна активная загрузка и до 10 в ожидании. Пауза, отмена, порядок; после обрыва загрузка
+  продолжается с того же места.
+- **Сеть:** только Wi-Fi, любая или только мобильная. При смене сети загрузка встаёт на паузу и продолжается сама.
+- **Условия:** качать только на зарядке, пауза при низком заряде, пауза при перегреве.
+- **Тёмный экран:** экран не гаснет, но почти не светится — Wi-Fi не уходит в энергосбережение, скорость не падает.
+- **Счётчик трафика** по Wi-Fi и мобильной сети.
+
+### Безопасность и данные
+
+- Приложение соединяется только с серверами Steam (Valve) и Epic Games. Своих серверов, рекламы, аналитики
+  и сбора статистики нет.
+- Пароль Steam уходит только на сервер Steam: перед отправкой он шифруется ключом Steam
+  (`Authentication.GetPasswordRSAPublicKey`) и передаётся по защищённому соединению (WSS). Приложение
+  пароль не сохраняет.
+- Вход в Epic идёт на официальной странице Epic в окне приложения. Приложение не читает эту страницу:
+  оно берёт только одноразовый код входа со страницы-ответа Epic после входа.
+- На телефоне хранятся только ключи входа — в закрытой папке приложения, резервное копирование выключено
+  (`allowBackup=false`). «Выйти» удаляет их.
+- Журнал работы лежит только в закрытой папке приложения, паролей и ключей входа в нём нет. Отправить его
+  можно только вручную, кнопкой «Поделиться логом».
+
+### Ответственность
+
+Приложение бесплатное и предоставляется «как есть», без каких-либо гарантий. Автор не несёт ответственности
+за последствия его использования. Каждый пользуется им на свой страх и риск. GameCourier не является
+продуктом Valve или Epic Games и не связан с ними.
+
+---
+
+## English
+
+The app downloads your Steam and Epic Games games to the phone, so you can move them to a computer without
+internet. Author: [H_IDE](https://4pda.to/forum/index.php?showuser=4077878), made for the 4PDA forum.
+APKs are in Releases and in the [4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672).
+
+The app follows the phone's language: Russian, Ukrainian, Polish, and English for every other language.
+
+### Features
+
+- **Steam:** sign-in with login, password and Steam Guard, your library, game language and DLC choice,
+  downloads from official Steam servers. Every chunk and every whole file is checked against the manifest
+  checksums.
+- **Ready SteamLibrary folder:** the game lands in `Download/SteamLibrary/steamapps` together with
+  `appmanifest_<appid>.acf`. Copy it to the PC and Steam sees the game as installed.
+- **Updates for games on the PC:** copy `appmanifest_<appid>.acf` from the computer to `Download/SteamUpdates`.
+  The app downloads only the changed parts of files into a folder named after the game; on the PC,
+  `Install update.bat` installs them. The computer needs no internet, every built file is verified, and on
+  any error the game files stay unchanged.
+- **Epic Games Store (experimental):** sign-in on the official Epic page, game downloads.
+- **Queue:** one active download and up to 10 waiting. Pause, cancel, reorder; an interrupted download
+  continues where it stopped.
+- **Network:** Wi-Fi only, any, or mobile only. When the network changes, the download pauses and resumes by itself.
+- **Conditions:** download only while charging, pause on low battery, pause when overheating.
+- **Dark screen:** the screen stays on but almost dark, so Wi-Fi does not drop into power saving and speed stays up.
+- **Traffic counter** for Wi-Fi and mobile data.
+
+### Security and data
+
+- The app connects only to Steam (Valve) and Epic Games servers. No own servers, ads, analytics or statistics.
+- The Steam password goes only to the Steam server, encrypted with Steam's key
+  (`Authentication.GetPasswordRSAPublicKey`) over a secure connection (WSS). The app does not store it.
+- Epic sign-in happens on the official Epic page inside the app. The app does not read that page; it only
+  takes the one-time sign-in code from Epic's response page.
+- Only sign-in keys are stored on the phone, in the app's private folder, with backups off
+  (`allowBackup=false`). "Sign out" deletes them.
+- The work log stays in the app's private folder and contains no passwords or keys. Only you can send it,
+  with the "Share log" button.
+
+### Liability
+
+The app is free and provided "as is", without any warranty. The author is not responsible for the
+consequences of its use; everyone uses it at their own risk. GameCourier is not a product of Valve or
+Epic Games and is not affiliated with them.
+
+---
+
+## Build
+
+No Gradle: `build.sh` (Linux) does everything.
+
+1. `tools/gen_strings.py` compiles `i18n/strings.txt` (all texts in four languages) into `core/S.java` and the
+   string table of the Windows installer.
+2. `patchtool/gen_patchtool.py` embeds the update installer (`patchtool/apply.cs`, `install.bat`) into `PatchTool.java`.
+3. `javac` compiles `src/` against `android.jar` (API 33+); `lmf/` is a `LambdaMetafactory` stub for lambdas.
+4. D8 turns the classes into `classes.dex`; `tools/make_manifest.py` writes the binary manifest,
+   `tools/make_icon.py` draws the icon, `tools/make_arsc.py` writes `resources.arsc`.
+5. `tools/zipalign.py` aligns the unsigned APK; `uber-apk-signer` signs a debug build.
+
+```
+SDK=/path/with/android.jar+uber-apk-signer.jar D8JAR=/path/to/r8-or-jadx-all.jar ./build.sh
+# release signing:
+GAMECOURIER_KS=/path/release.jks GAMECOURIER_KS_PASS=... ./build.sh
+```
+
+`build/GameCourier-unsigned-aligned.apk` can be signed with your own key using `apksigner`.
+If `mcs` (Mono) is installed, the script also checks that the installer compiles as C# 5, the way the
+compiler built into Windows (.NET Framework 4) builds it.
+
+Translations: edit `i18n/strings.txt`. Every key has `en`, `ru`, `uk`, `pl`; the generator checks that format
+specifiers match across languages.
+
+## Tests
+
+Tests in `test/` run on a plain JVM against fake Steam and Epic servers in `fake/` (Python, needs
+`websockets`, `zstandard`, `cryptography`, `protobuf`). `PatchTest` compiles the installer with `mcs`
+and runs it with `mono`. `ChunkTests`/`ManifestTests` use the test files of SteamKit2. See `test/run_all.sh`.
+
+## License
+
+GPL-3.0 (`LICENSE`): the app contains code ported from Legendary, which is GPL-3.0.
+Third-party code and reference projects are listed in `THIRD_PARTY_NOTICES.txt`.
+
+© 2026 H_IDE

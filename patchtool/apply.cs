@@ -1,0 +1,1000 @@
+// GameCourier: installs a game update downloaded on the phone into the Steam library of this computer.
+// The installer .bat next to it ("Install update.bat" and its translations) compiles this file with the C# compiler that ships with Windows
+// (.NET Framework 4) and runs it. Nothing is changed until every new file is built and verified.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+
+public static class GameCourierPatch
+{
+    sealed class PatchError : Exception { public PatchError(string m) : base(m) { } }
+
+    sealed class Part { public long Dest; public int Len; public uint Adler; public bool FromData; public long SrcOff; public string Src; }
+    sealed class FileItem { public string Path; public long Size; public string Sha; public List<Part> Parts = new List<Part>(); }
+    sealed class DepotItem { public string Id, OldGid, NewGid, Size, Dlc; }
+
+    sealed class Plan
+    {
+        public string AppId, InstallDir, Name, FromBuild, ToBuild;
+        public long DataSize = -1;
+        public List<DepotItem> Depots = new List<DepotItem>();
+        public List<FileItem> Files = new List<FileItem>();
+        public List<string> Dels = new List<string>();
+        public List<string> Dirs = new List<string>();
+    }
+
+    static bool Quiet;
+    static int L;
+
+    // @@STRINGS-BEGIN (generated from i18n/strings.txt by tools/gen_strings.py)
+    const int FILE_BAT = 0;
+    const int UNEXPECTED = 1;
+    const int PRESS_ENTER = 2;
+    const int ERROR = 3;
+    const int HEADER = 4;
+    const int COUNTS = 5;
+    const int DATA_SHORT = 6;
+    const int LIBRARY = 7;
+    const int NO_GAME_DIR = 8;
+    const int ALREADY = 9;
+    const int STATE_FLAGS = 10;
+    const int RESUME = 11;
+    const int DONE = 12;
+    const int CAN_DELETE = 13;
+    const int NO_PLAN = 14;
+    const int FORMAT = 15;
+    const int PLAN_BROKEN = 16;
+    const int PLAN_SHORT = 17;
+    const int BAD_PATH = 18;
+    const int NO_ACF_IN = 19;
+    const int READ_FAILED = 20;
+    const int NOT_FOUND_QUIET = 21;
+    const int NOT_FOUND = 22;
+    const int ASK_PATH = 23;
+    const int NO_PATH = 24;
+    const int STEAM_RUNNING_QUIET = 25;
+    const int STEAM_RUNNING = 26;
+    const int OTHER_VERSION = 27;
+    const int NO_SPACE = 28;
+    const int LOCKED = 29;
+    const int NO_WRITE_FILE = 30;
+    const int NO_WRITE_DIR = 31;
+    const int CANT_WRITE_DIR = 32;
+    const int MISSING_SRC = 33;
+    const int DATA_BROKEN = 34;
+    const int LOCAL_DIFFERS = 35;
+    const int BUILDING = 36;
+    const int HASH_MISMATCH = 37;
+    const int NO_WRITE_BUILD = 38;
+    const int DISK_ERROR = 39;
+    const int AND_MORE = 40;
+    const int HINT_COPY = 41;
+    const int HINT_LOCAL = 42;
+    const int HINT_MANIFEST = 43;
+    const int FAILED_FILES = 44;
+    const int ALL_BUILT = 45;
+    const int DELETE_FAILED = 46;
+    const int REPLACED = 47;
+    const int ACF_UPDATED = 48;
+    const int PROGRESS = 49;
+    const int GB = 50;
+    const int MB = 51;
+    const int KB = 52;
+    static readonly string[] Langs = { "en", "ru", "uk", "pl" };
+    static readonly string[][] Texts = {
+        new string[] {
+            "Install update.bat",
+            "Unexpected error: {0}",
+            "Press Enter to close this window.",
+            "ERROR: {0}",
+            "Update for “{0}”: build {1} → {2}",
+            "Changed files: {0}, to delete: {1}",
+            "data.bin is incomplete ({0} of {1} bytes). Copy the update folder from the phone again.",
+            "Steam library: {0}",
+            "Game folder not found: {0}",
+            "The game is already updated to build {0}. Nothing to do.",
+            "Note: Steam marked the game as incomplete or waiting for an update (StateFlags {0}). Continuing.",
+            "Continuing the interrupted installation.",
+            "Done! The game is updated to build {0}. Start Steam: nothing more needs downloading.",
+            "You can delete the update folder now.",
+            "patch.txt is missing next to the installer. Copy the whole update folder.",
+            "Unknown update format version: {0}",
+            "patch.txt is damaged (line {0}: {1}). Copy the update folder again.",
+            "patch.txt is incomplete. Copy the update folder from the phone again.",
+            "Invalid path in the update: {0}",
+            "{1} is not in {0}",
+            "Could not read {0}: {1}",
+            "The game was not found in any Steam library.",
+            "{0} was not found in the Steam libraries.",
+            "Enter the path to the steamapps folder where the game is installed (for example D:\\SteamLibrary\\steamapps):",
+            "No path entered.",
+            "Steam is running. Close it and start the installation again.",
+            "Steam is running. Close it completely (icon next to the clock → right-click → “Exit Steam”) and press Enter.",
+            "This update was made for another version of the game: the computer has build {0}, but the update is for build {1}.\nCopy a fresh appmanifest_{2}.acf to the phone and download the update again. Game files were not changed.",
+            "Not enough space on drive {0}: {1} needed, {2} free.",
+            "The file is in use by another program: {0}\nClose the game and Steam and start the installation again. Game files were not changed.",
+            "No permission to write to {0}\nRun the installation as administrator. Game files were not changed.",
+            "No permission to write to the game folder {0}\nRight-click “{1}” → “Run as administrator”. Game files were not changed.",
+            "Cannot write to the game folder {0}: {1}. Game files were not changed.",
+            "file {0} is missing",
+            "data.bin is damaged",
+            "file {0} on the computer differs from build {1}",
+            "Building files",
+            "checksum mismatch",
+            "No permission to write to the game folder. Run the installation as administrator. Game files were not changed.",
+            "Disk error while building files: {0}. Game files were not changed.",
+            "  … and {0} more",
+            "The update folder was copied with errors. Copy it from the phone again.",
+            "The game files on the computer differ from build {0}. Verify the integrity of the game files in Steam (needs internet) or download the update again.",
+            "The built files do not match the manifest. Download the update again.",
+            "Files that could not be built: {0}. {1} Game files were not changed.",
+            "Files built and verified: {0}.",
+            "Could not delete {0}: {1}",
+            "Files replaced: {0}, old files deleted: {1}.",
+            "appmanifest updated (copy of the old one: {0}).",
+            "{0}: {1}% ({2} of {3})",
+            " GB",
+            " MB",
+            " KB",
+        },
+        new string[] {
+            "Установить обновление.bat",
+            "Непредвиденная ошибка: {0}",
+            "Нажмите Enter, чтобы закрыть окно.",
+            "ОШИБКА: {0}",
+            "Обновление «{0}»: сборка {1} → {2}",
+            "Изменённых файлов: {0}, удаляемых: {1}",
+            "Файл data.bin неполный ({0} из {1} байт). Скопируйте папку обновления с телефона ещё раз.",
+            "Библиотека Steam: {0}",
+            "Не найдена папка игры: {0}",
+            "Игра уже обновлена до сборки {0}. Ничего делать не нужно.",
+            "Внимание: Steam отметил игру как незаконченную или ждущую обновления (StateFlags {0}). Продолжаю.",
+            "Продолжаю прерванную установку.",
+            "Готово! Игра обновлена до сборки {0}. Запускайте Steam: докачивать ничего не нужно.",
+            "Папку обновления теперь можно удалить.",
+            "Нет файла patch.txt рядом с установщиком. Скопируйте папку обновления целиком.",
+            "Неизвестная версия формата обновления: {0}",
+            "patch.txt повреждён (строка {0}: {1}). Скопируйте папку обновления ещё раз.",
+            "patch.txt неполный. Скопируйте папку обновления с телефона ещё раз.",
+            "Недопустимый путь в обновлении: {0}",
+            "В папке {0} нет {1}",
+            "Не удалось прочитать {0}: {1}",
+            "Не нашёл игру ни в одной библиотеке Steam.",
+            "Не нашёл {0} в библиотеках Steam.",
+            "Введите путь к папке steamapps, где установлена игра (например D:\\SteamLibrary\\steamapps):",
+            "Путь не введён.",
+            "Steam запущен. Закройте его и запустите установку снова.",
+            "Steam запущен. Закройте его полностью (значок у часов → правой кнопкой → «Выход») и нажмите Enter.",
+            "Это обновление сделано для другой версии игры: на компьютере сборка {0}, а обновление рассчитано на сборку {1}.\nСкопируйте на телефон свежий appmanifest_{2}.acf и скачайте обновление заново. Файлы игры не изменены.",
+            "Мало места на диске {0}: нужно {1}, свободно {2}.",
+            "Файл занят другой программой: {0}\nЗакройте игру и Steam и запустите установку снова. Файлы игры не изменены.",
+            "Нет прав на запись в {0}\nЗапустите установку от имени администратора. Файлы игры не изменены.",
+            "Нет прав на запись в папку игры {0}\nЗапустите «{1}» правой кнопкой → «Запуск от имени администратора». Файлы игры не изменены.",
+            "Не получается записать в папку игры {0}: {1}. Файлы игры не изменены.",
+            "нет файла {0}",
+            "data.bin повреждён",
+            "файл {0} на компьютере отличается от сборки {1}",
+            "Собираю файлы",
+            "контрольная сумма не совпала",
+            "Нет прав на запись в папку игры. Запустите установку от имени администратора. Файлы игры не изменены.",
+            "Ошибка диска при сборке файлов: {0}. Файлы игры не изменены.",
+            "  … и ещё {0}",
+            "Папка обновления скопировалась с ошибками. Скопируйте её с телефона ещё раз.",
+            "Файлы игры на компьютере отличаются от сборки {0}. Проверьте целостность файлов игры в Steam (нужен интернет) или скачайте обновление заново.",
+            "Собранные файлы не совпали с манифестом. Скачайте обновление заново.",
+            "Не собрались файлы: {0}. {1} Файлы игры не изменены.",
+            "Файлы собраны и проверены: {0}.",
+            "Не удалось удалить {0}: {1}",
+            "Заменено файлов: {0}, удалено старых: {1}.",
+            "appmanifest обновлён (копия старого: {0}).",
+            "{0}: {1}% ({2} из {3})",
+            " ГБ",
+            " МБ",
+            " КБ",
+        },
+        new string[] {
+            "Встановити оновлення.bat",
+            "Неочікувана помилка: {0}",
+            "Натисніть Enter, щоб закрити вікно.",
+            "ПОМИЛКА: {0}",
+            "Оновлення «{0}»: збірка {1} → {2}",
+            "Змінених файлів: {0}, до видалення: {1}",
+            "Файл data.bin неповний ({0} з {1} байт). Скопіюйте папку оновлення з телефона ще раз.",
+            "Бібліотека Steam: {0}",
+            "Не знайдено папку гри: {0}",
+            "Гру вже оновлено до збірки {0}. Нічого робити не потрібно.",
+            "Увага: Steam позначив гру як незавершену або таку, що чекає на оновлення (StateFlags {0}). Продовжую.",
+            "Продовжую перервану установку.",
+            "Готово! Гру оновлено до збірки {0}. Запускайте Steam: нічого докачувати не потрібно.",
+            "Тепер папку оновлення можна видалити.",
+            "Поруч з інсталятором немає файлу patch.txt. Скопіюйте папку оновлення повністю.",
+            "Невідома версія формату оновлення: {0}",
+            "patch.txt пошкоджено (рядок {0}: {1}). Скопіюйте папку оновлення ще раз.",
+            "patch.txt неповний. Скопіюйте папку оновлення з телефона ще раз.",
+            "Неприпустимий шлях в оновленні: {0}",
+            "У папці {0} немає {1}",
+            "Не вдалося прочитати {0}: {1}",
+            "Не знайшов гру в жодній бібліотеці Steam.",
+            "Не знайшов {0} у бібліотеках Steam.",
+            "Введіть шлях до папки steamapps, де встановлено гру (наприклад D:\\SteamLibrary\\steamapps):",
+            "Шлях не введено.",
+            "Steam запущено. Закрийте його і запустіть установку знову.",
+            "Steam запущено. Повністю закрийте його (значок біля годинника → правою кнопкою → вихід зі Steam) і натисніть Enter.",
+            "Це оновлення зроблено для іншої версії гри: на комп’ютері збірка {0}, а оновлення розраховане на збірку {1}.\nСкопіюйте на телефон свіжий appmanifest_{2}.acf і завантажте оновлення заново. Файли гри не змінено.",
+            "Замало місця на диску {0}: потрібно {1}, вільно {2}.",
+            "Файл зайнятий іншою програмою: {0}\nЗакрийте гру та Steam і запустіть установку знову. Файли гри не змінено.",
+            "Немає прав на запис у {0}\nЗапустіть установку від імені адміністратора. Файли гри не змінено.",
+            "Немає прав на запис у папку гри {0}\nЗапустіть «{1}» правою кнопкою → «Запуск від імені адміністратора». Файли гри не змінено.",
+            "Не вдається записати в папку гри {0}: {1}. Файли гри не змінено.",
+            "немає файлу {0}",
+            "data.bin пошкоджено",
+            "файл {0} на комп’ютері відрізняється від збірки {1}",
+            "Збираю файли",
+            "контрольна сума не збіглася",
+            "Немає прав на запис у папку гри. Запустіть установку від імені адміністратора. Файли гри не змінено.",
+            "Помилка диска під час збирання файлів: {0}. Файли гри не змінено.",
+            "  … і ще {0}",
+            "Папка оновлення скопіювалася з помилками. Скопіюйте її з телефона ще раз.",
+            "Файли гри на комп’ютері відрізняються від збірки {0}. Перевірте цілісність файлів гри в Steam (потрібен інтернет) або завантажте оновлення заново.",
+            "Зібрані файли не збіглися з маніфестом. Завантажте оновлення заново.",
+            "Не вдалося зібрати файлів: {0}. {1} Файли гри не змінено.",
+            "Файли зібрано й перевірено: {0}.",
+            "Не вдалося видалити {0}: {1}",
+            "Замінено файлів: {0}, видалено старих: {1}.",
+            "appmanifest оновлено (копія старого: {0}).",
+            "{0}: {1}% ({2} з {3})",
+            " ГБ",
+            " МБ",
+            " КБ",
+        },
+        new string[] {
+            "Zainstaluj aktualizację.bat",
+            "Nieoczekiwany błąd: {0}",
+            "Naciśnij Enter, aby zamknąć okno.",
+            "BŁĄD: {0}",
+            "Aktualizacja „{0}”: wersja {1} → {2}",
+            "Zmienione pliki: {0}, do usunięcia: {1}",
+            "Plik data.bin jest niekompletny ({0} z {1} bajtów). Skopiuj folder aktualizacji z telefonu jeszcze raz.",
+            "Biblioteka Steam: {0}",
+            "Nie znaleziono folderu gry: {0}",
+            "Gra jest już zaktualizowana do wersji {0}. Nic nie trzeba robić.",
+            "Uwaga: Steam oznaczył grę jako niedokończoną lub czekającą na aktualizację (StateFlags {0}). Kontynuuję.",
+            "Kontynuuję przerwaną instalację.",
+            "Gotowe! Gra zaktualizowana do wersji {0}. Uruchom Steam: nic nie trzeba dopobierać.",
+            "Folder aktualizacji można teraz usunąć.",
+            "Obok instalatora brakuje pliku patch.txt. Skopiuj cały folder aktualizacji.",
+            "Nieznana wersja formatu aktualizacji: {0}",
+            "Plik patch.txt jest uszkodzony (wiersz {0}: {1}). Skopiuj folder aktualizacji jeszcze raz.",
+            "Plik patch.txt jest niekompletny. Skopiuj folder aktualizacji z telefonu jeszcze raz.",
+            "Niedozwolona ścieżka w aktualizacji: {0}",
+            "W folderze {0} nie ma pliku {1}",
+            "Nie udało się odczytać {0}: {1}",
+            "Nie znaleziono gry w żadnej bibliotece Steam.",
+            "Nie znaleziono {0} w bibliotekach Steam.",
+            "Podaj ścieżkę do folderu steamapps, w którym zainstalowana jest gra (np. D:\\SteamLibrary\\steamapps):",
+            "Nie podano ścieżki.",
+            "Steam jest uruchomiony. Zamknij go i uruchom instalację ponownie.",
+            "Steam jest uruchomiony. Zamknij go całkowicie (ikona obok zegara → prawy przycisk → wyjście ze Steam) i naciśnij Enter.",
+            "Ta aktualizacja jest dla innej wersji gry: na komputerze jest wersja {0}, a aktualizacja jest przeznaczona dla wersji {1}.\nSkopiuj na telefon aktualny plik appmanifest_{2}.acf i pobierz aktualizację ponownie. Pliki gry nie zostały zmienione.",
+            "Za mało miejsca na dysku {0}: potrzeba {1}, wolne {2}.",
+            "Plik jest używany przez inny program: {0}\nZamknij grę i Steam, a potem uruchom instalację ponownie. Pliki gry nie zostały zmienione.",
+            "Brak uprawnień do zapisu w {0}\nUruchom instalację jako administrator. Pliki gry nie zostały zmienione.",
+            "Brak uprawnień do zapisu w folderze gry {0}\nKliknij „{1}” prawym przyciskiem → „Uruchom jako administrator”. Pliki gry nie zostały zmienione.",
+            "Nie można zapisać w folderze gry {0}: {1}. Pliki gry nie zostały zmienione.",
+            "brak pliku {0}",
+            "plik data.bin jest uszkodzony",
+            "plik {0} na komputerze różni się od wersji {1}",
+            "Składam pliki",
+            "suma kontrolna się nie zgadza",
+            "Brak uprawnień do zapisu w folderze gry. Uruchom instalację jako administrator. Pliki gry nie zostały zmienione.",
+            "Błąd dysku podczas składania plików: {0}. Pliki gry nie zostały zmienione.",
+            "  … i jeszcze {0}",
+            "Folder aktualizacji skopiował się z błędami. Skopiuj go z telefonu jeszcze raz.",
+            "Pliki gry na komputerze różnią się od wersji {0}. Sprawdź spójność plików gry w Steam (potrzebny internet) albo pobierz aktualizację ponownie.",
+            "Złożone pliki nie zgadzają się z manifestem. Pobierz aktualizację ponownie.",
+            "Nie udało się złożyć plików: {0}. {1} Pliki gry nie zostały zmienione.",
+            "Pliki złożone i sprawdzone: {0}.",
+            "Nie udało się usunąć {0}: {1}",
+            "Zastąpione pliki: {0}, usunięte stare: {1}.",
+            "Zaktualizowano appmanifest (kopia starego: {0}).",
+            "{0}: {1}% ({2} z {3})",
+            " GB",
+            " MB",
+            " KB",
+        },
+    };
+    // @@STRINGS-END
+
+    static string T(int k) { string s = Texts[L][k]; return s.Length == 0 ? Texts[0][k] : s; }
+    static string F(int k, params object[] a) { return string.Format(T(k), a); }
+
+    /** Language of the messages: --lang from the phone's .bat, otherwise the language of Windows; English for any other. */
+    static void ChooseLanguage(string[] args)
+    {
+        string lang = null;
+        for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "--lang") lang = args[i + 1];
+        if (lang == null) { try { lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; } catch { } }
+        L = 0;
+        for (int i = 0; i < Langs.Length; i++) if (string.Equals(Langs[i], lang, StringComparison.OrdinalIgnoreCase)) L = i;
+    }
+
+    public static int Main(string[] args)
+    {
+        try { Console.OutputEncoding = new UTF8Encoding(false); } catch { }
+        ChooseLanguage(args);
+        int code;
+        try { code = Run(args); }
+        catch (PatchError e) { Fail(e.Message); code = 1; }
+        catch (Exception e) { Fail(F(UNEXPECTED, e)); code = 1; }
+        if (!Quiet)
+        {
+            Console.WriteLine();
+            Console.WriteLine(T(PRESS_ENTER));
+            try { Console.ReadLine(); } catch { }
+        }
+        return code;
+    }
+
+    static void Fail(string m)
+    {
+        Console.WriteLine();
+        Console.WriteLine(F(ERROR, m));
+    }
+
+    static int Run(string[] args)
+    {
+        string dir = null, steamappsArg = null;
+        bool stopAfterBuild = false;
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--yes") Quiet = true;
+            else if (args[i] == "--test-stop-after-build") stopAfterBuild = true;
+            else if (args[i] == "--steamapps" && i + 1 < args.Length) steamappsArg = args[++i];
+            else if (args[i] == "--lang" && i + 1 < args.Length) i++;
+            else if (dir == null) dir = args[i];
+        }
+        if (dir == null) dir = AppDomain.CurrentDomain.BaseDirectory;
+        dir = Path.GetFullPath(dir);
+
+        Plan plan = ReadPlan(Path.Combine(dir, "patch.txt"));
+        Console.WriteLine(F(HEADER, plan.Name, plan.FromBuild, plan.ToBuild));
+        Console.WriteLine(F(COUNTS, plan.Files.Count, plan.Dels.Count));
+        Console.WriteLine();
+
+        string dataPath = Path.Combine(dir, "data.bin");
+        long dataLen = File.Exists(dataPath) ? new FileInfo(dataPath).Length : -1;
+        if (dataLen != plan.DataSize)
+            throw new PatchError(F(DATA_SHORT, dataLen, plan.DataSize));
+
+        string steamapps = FindSteamapps(plan.AppId, steamappsArg);
+        string acfPath = Path.Combine(steamapps, "appmanifest_" + plan.AppId + ".acf");
+        Console.WriteLine(F(LIBRARY, steamapps));
+        WaitForSteamToClose();
+
+        Vdf acf = Vdf.Parse(File.ReadAllText(acfPath, Encoding.UTF8));
+        string installDir = acf.Str("installdir");
+        if (string.IsNullOrEmpty(installDir)) installDir = plan.InstallDir;
+        string gameDir = Path.Combine(Path.Combine(steamapps, "common"), installDir);
+        if (!Directory.Exists(gameDir)) throw new PatchError(F(NO_GAME_DIR, gameDir));
+
+        string stateFile = Path.Combine(dir, ".sdlstate");
+        bool swapping = File.Exists(stateFile) && File.ReadAllText(stateFile).Trim() == "SWAP " + plan.ToBuild;
+        if (!swapping)
+        {
+            if (AlreadyUpdated(plan, acf))
+            {
+                Console.WriteLine(F(ALREADY, plan.ToBuild));
+                return 0;
+            }
+            CheckVersion(plan, acf);
+            if (acf.Str("StateFlags") != "4")
+                Console.WriteLine(F(STATE_FLAGS, acf.Str("StateFlags")));
+            CheckFreeSpace(plan, gameDir);
+            CheckWritable(gameDir);
+            CheckNotLocked(plan, gameDir);
+            Build(plan, dir, dataPath, gameDir);
+            File.WriteAllText(stateFile, "SWAP " + plan.ToBuild);
+            if (stopAfterBuild) return 3;
+        }
+        else
+        {
+            Console.WriteLine(T(RESUME));
+            CheckNotLocked(plan, gameDir);
+        }
+
+        Swap(plan, gameDir);
+        UpdateAcf(plan, acf, acfPath, dir);
+        File.Delete(stateFile);
+        Console.WriteLine();
+        Console.WriteLine(F(DONE, plan.ToBuild));
+        Console.WriteLine(T(CAN_DELETE));
+        return 0;
+    }
+
+    // ---------------------------------------------------------------- plan
+
+    static Plan ReadPlan(string path)
+    {
+        if (!File.Exists(path)) throw new PatchError(T(NO_PLAN));
+        Plan p = new Plan();
+        FileItem cur = null;
+        bool end = false;
+        int n = 0;
+        foreach (string raw in File.ReadAllLines(path, Encoding.UTF8))
+        {
+            n++;
+            if (raw.Length == 0) continue;
+            string[] f = raw.Split('\t');
+            try
+            {
+                switch (f[0])
+                {
+                    case "GAMECOURIER-PATCH": if (f[1] != "1") throw new PatchError(F(FORMAT, f[1])); break;
+                    case "APP": p.AppId = f[1]; p.InstallDir = f[2]; p.Name = f.Length > 3 ? f[3] : f[2]; break;
+                    case "BUILD": p.FromBuild = f[1]; p.ToBuild = f[2]; break;
+                    case "DEPOT":
+                        DepotItem d = new DepotItem();
+                        d.Id = f[1]; d.OldGid = f[2]; d.NewGid = f[3]; d.Size = f[4]; d.Dlc = f[5];
+                        p.Depots.Add(d);
+                        break;
+                    case "DATA": p.DataSize = long.Parse(f[1]); break;
+                    case "COUNTS": break;
+                    case "DIR": p.Dirs.Add(Safe(f[1])); break;
+                    case "DEL": p.Dels.Add(Safe(f[1])); break;
+                    case "FILE":
+                        cur = new FileItem();
+                        cur.Path = Safe(f[1]); cur.Size = long.Parse(f[2]); cur.Sha = f[3];
+                        p.Files.Add(cur);
+                        break;
+                    case "O":
+                    case "D":
+                        if (cur == null) throw new FormatException("part before file");
+                        Part part = new Part();
+                        part.Dest = long.Parse(f[1]);
+                        part.Len = int.Parse(f[2]);
+                        part.Adler = Convert.ToUInt32(f[3], 16);
+                        part.SrcOff = long.Parse(f[4]);
+                        part.FromData = f[0] == "D";
+                        if (!part.FromData) part.Src = Safe(string.Join("\t", f, 5, f.Length - 5));
+                        cur.Parts.Add(part);
+                        break;
+                    case "END": end = true; break;
+                    default: throw new FormatException("unknown line");
+                }
+            }
+            catch (PatchError) { throw; }
+            catch (Exception e) { throw new PatchError(F(PLAN_BROKEN, n, e.Message)); }
+        }
+        if (!end || p.AppId == null || p.ToBuild == null || p.DataSize < 0)
+            throw new PatchError(T(PLAN_SHORT));
+        return p;
+    }
+
+    /** Relative path from the manifest, refusing anything that would leave the game folder. */
+    static string Safe(string rel)
+    {
+        string s = rel.Replace('\\', '/');
+        if (s.StartsWith("/") || s.Contains(":")) throw new PatchError(F(BAD_PATH, rel));
+        foreach (string seg in s.Split('/')) if (seg == "..") throw new PatchError(F(BAD_PATH, rel));
+        return s.Replace('/', Path.DirectorySeparatorChar);
+    }
+
+    // --------------------------------------------------------------- steam
+
+    static string FindSteamapps(string appId, string given)
+    {
+        string acfName = "appmanifest_" + appId + ".acf";
+        if (given != null)
+        {
+            if (File.Exists(Path.Combine(given, acfName))) return Path.GetFullPath(given);
+            throw new PatchError(F(NO_ACF_IN, given, acfName));
+        }
+        List<string> roots = new List<string>();
+        AddRoot(roots, RegistryValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath"));
+        AddRoot(roots, RegistryValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath"));
+        AddRoot(roots, RegistryValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam", "InstallPath"));
+        AddRoot(roots, @"C:\Program Files (x86)\Steam");
+        AddRoot(roots, @"C:\Program Files\Steam");
+        List<string> libs = new List<string>();
+        foreach (string r in roots)
+        {
+            AddLib(libs, Path.Combine(r, "steamapps"));
+            string lf = Path.Combine(Path.Combine(r, "steamapps"), "libraryfolders.vdf");
+            if (!File.Exists(lf)) continue;
+            try
+            {
+                Vdf v = Vdf.Parse(File.ReadAllText(lf, Encoding.UTF8));
+                foreach (Vdf c in v.Children)
+                {
+                    string p = c.Value ?? c.Str("path");
+                    if (!string.IsNullOrEmpty(p) && c.Name != "TimeNextStatsReport" && c.Name != "ContentStatsID") AddLib(libs, Path.Combine(p, "steamapps"));
+                }
+            }
+            catch (Exception e) { Console.WriteLine(F(READ_FAILED, lf, e.Message)); }
+        }
+        foreach (string l in libs) if (File.Exists(Path.Combine(l, acfName))) return l;
+        if (Quiet) throw new PatchError(T(NOT_FOUND_QUIET));
+        while (true)
+        {
+            Console.WriteLine(F(NOT_FOUND, acfName));
+            Console.WriteLine(T(ASK_PATH));
+            string s = Console.ReadLine();
+            if (s == null) throw new PatchError(T(NO_PATH));
+            s = s.Trim().Trim('"');
+            if (s.Length > 0 && File.Exists(Path.Combine(s, acfName))) return Path.GetFullPath(s);
+            if (s.Length > 0 && File.Exists(Path.Combine(Path.Combine(s, "steamapps"), acfName))) return Path.GetFullPath(Path.Combine(s, "steamapps"));
+        }
+    }
+
+    static string RegistryValue(string key, string name)
+    {
+        try { return Microsoft.Win32.Registry.GetValue(key, name, null) as string; } catch { return null; }
+    }
+
+    static void AddRoot(List<string> list, string p)
+    {
+        if (string.IsNullOrEmpty(p)) return;
+        try { p = Path.GetFullPath(p.Replace('/', Path.DirectorySeparatorChar)); } catch { return; }
+        foreach (string x in list) if (string.Equals(x, p, StringComparison.OrdinalIgnoreCase)) return;
+        list.Add(p);
+    }
+
+    static void AddLib(List<string> list, string p) { AddRoot(list, p); }
+
+    static void WaitForSteamToClose()
+    {
+        while (true)
+        {
+            Process[] ps;
+            try { ps = Process.GetProcessesByName("steam"); } catch { return; }
+            if (ps.Length == 0) return;
+            if (Quiet) throw new PatchError(T(STEAM_RUNNING_QUIET));
+            Console.WriteLine(T(STEAM_RUNNING));
+            Console.ReadLine();
+        }
+    }
+
+    static string InstalledManifest(Vdf acf, string depot)
+    {
+        Vdf inst = acf.Get("InstalledDepots");
+        Vdf e = inst != null ? inst.Get(depot) : null;
+        string cur = e != null ? e.Str("manifest") : null;
+        return string.IsNullOrEmpty(cur) ? "0" : cur;
+    }
+
+    static bool AlreadyUpdated(Plan plan, Vdf acf)
+    {
+        if (acf.Str("buildid") != plan.ToBuild) return false;
+        foreach (DepotItem d in plan.Depots) if (InstalledManifest(acf, d.Id) != d.NewGid) return false;
+        return true;
+    }
+
+    static void CheckVersion(Plan plan, Vdf acf)
+    {
+        bool allOld = true;
+        foreach (DepotItem d in plan.Depots) if (InstalledManifest(acf, d.Id) != d.OldGid) allOld = false;
+        if (!allOld || acf.Str("buildid") != plan.FromBuild)
+            throw new PatchError(F(OTHER_VERSION, acf.Str("buildid"), plan.FromBuild, plan.AppId));
+    }
+
+    static void CheckFreeSpace(Plan plan, string gameDir)
+    {
+        long need = 64L << 20;
+        foreach (FileItem f in plan.Files) need += f.Size;
+        try
+        {
+            long free = new DriveInfo(Path.GetPathRoot(gameDir)).AvailableFreeSpace;
+            if (free < need)
+                throw new PatchError(F(NO_SPACE, Path.GetPathRoot(gameDir), Size(need), Size(free)));
+        }
+        catch (PatchError) { throw; }
+        catch (Exception) { }
+    }
+
+    /** Fails early, before anything changes, when a file to replace is open (the game is running). */
+    static void CheckNotLocked(Plan plan, string gameDir)
+    {
+        List<string> paths = new List<string>();
+        foreach (FileItem f in plan.Files) paths.Add(Path.Combine(gameDir, f.Path));
+        foreach (string d in plan.Dels) paths.Add(Path.Combine(gameDir, d));
+        foreach (string p in paths)
+        {
+            if (!File.Exists(p)) continue;
+            ClearReadOnly(p);
+            try { using (new FileStream(p, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } }
+            catch (IOException) { throw new PatchError(F(LOCKED, p)); }
+            catch (UnauthorizedAccessException) { throw new PatchError(F(NO_WRITE_FILE, p)); }
+        }
+    }
+
+    static void CheckWritable(string gameDir)
+    {
+        string probe = Path.Combine(gameDir, "gamecourier_write_test.tmp");
+        try
+        {
+            File.WriteAllText(probe, "test");
+            File.Delete(probe);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            throw new PatchError(F(NO_WRITE_DIR, gameDir, T(FILE_BAT)));
+        }
+        catch (IOException e)
+        {
+            throw new PatchError(F(CANT_WRITE_DIR, gameDir, e.Message));
+        }
+    }
+
+    static void ClearReadOnly(string p)
+    {
+        try
+        {
+            FileAttributes a = File.GetAttributes(p);
+            if ((a & FileAttributes.ReadOnly) != 0) File.SetAttributes(p, a & ~FileAttributes.ReadOnly);
+        }
+        catch { }
+    }
+
+    // --------------------------------------------------------------- build
+
+    static void Build(Plan plan, string dir, string dataPath, string gameDir)
+    {
+        foreach (string d in plan.Dirs) Directory.CreateDirectory(Path.Combine(gameDir, d));
+        long total = 0, done = 0;
+        foreach (FileItem f in plan.Files) total += f.Size;
+        List<string> problems = new List<string>();
+        List<string> created = new List<string>();
+        bool localDiffers = false, dataBroken = false;
+        Dictionary<string, FileStream> sources = new Dictionary<string, FileStream>(StringComparer.OrdinalIgnoreCase);
+        Stopwatch tick = Stopwatch.StartNew();
+        byte[] buf = new byte[1 << 20];
+        using (FileStream data = new FileStream(dataPath, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16))
+        {
+            try
+            {
+              try
+              {
+                foreach (FileItem f in plan.Files)
+                {
+                    string target = Path.Combine(gameDir, f.Path);
+                    string tmp = target + ".sdlnew";
+                    string parent = Path.GetDirectoryName(tmp);
+                    if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+                    created.Add(tmp);
+                    string problem = null;
+                    using (SHA1 sha = SHA1.Create())
+                    using (FileStream w = new FileStream(tmp, FileMode.Create, FileAccess.ReadWrite, FileShare.None, 1 << 16))
+                    {
+                        w.SetLength(f.Size);
+                        long pos = 0;
+                        bool contiguous = true;
+                        foreach (Part p in f.Parts)
+                        {
+                            if (p.Len > buf.Length) buf = new byte[p.Len];
+                            FileStream src;
+                            if (p.FromData) src = data;
+                            else
+                            {
+                                string sp = Path.Combine(gameDir, p.Src);
+                                if (!sources.TryGetValue(sp, out src))
+                                {
+                                    if (!File.Exists(sp)) { problem = F(MISSING_SRC, p.Src); localDiffers = true; break; }
+                                    if (sources.Count >= 32) { foreach (FileStream s in sources.Values) s.Dispose(); sources.Clear(); }
+                                    src = new FileStream(sp, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
+                                    sources[sp] = src;
+                                }
+                            }
+                            src.Position = p.SrcOff;
+                            int got = ReadFully(src, buf, p.Len);
+                            if (got != p.Len || Adler32(buf, p.Len) != p.Adler)
+                            {
+                                if (p.FromData) { problem = T(DATA_BROKEN); dataBroken = true; }
+                                else { problem = F(LOCAL_DIFFERS, p.Src, plan.FromBuild); localDiffers = true; }
+                                break;
+                            }
+                            w.Position = p.Dest;
+                            w.Write(buf, 0, p.Len);
+                            if (contiguous && p.Dest == pos) { sha.TransformBlock(buf, 0, p.Len, null, 0); pos += p.Len; }
+                            else contiguous = false;
+                            done += p.Len;
+                            if (tick.ElapsedMilliseconds > 500) { Progress(T(BUILDING), done, total); tick.Restart(); }
+                        }
+                        if (problem == null && f.Sha != "-")
+                        {
+                            string gotHash;
+                            if (contiguous && pos == f.Size)
+                            {
+                                sha.TransformFinalBlock(buf, 0, 0);
+                                gotHash = Hex(sha.Hash);
+                            }
+                            else
+                            {
+                                w.Flush();
+                                w.Position = 0;
+                                using (SHA1 full = SHA1.Create()) gotHash = Hex(full.ComputeHash(w));
+                            }
+                            if (!string.Equals(gotHash, f.Sha, StringComparison.OrdinalIgnoreCase)) problem = T(HASH_MISMATCH);
+                        }
+                    }
+                    if (problem != null) problems.Add(f.Path + ": " + problem);
+                }
+              }
+              catch (Exception e)
+              {
+                  foreach (FileStream s in sources.Values) s.Dispose();
+                  sources.Clear();
+                  foreach (string t in created) { try { File.Delete(t); } catch { } }
+                  if (e is UnauthorizedAccessException)
+                      throw new PatchError(T(NO_WRITE_BUILD));
+                  if (e is IOException)
+                      throw new PatchError(F(DISK_ERROR, e.Message));
+                  throw;
+              }
+            }
+            finally
+            {
+                foreach (FileStream s in sources.Values) s.Dispose();
+            }
+        }
+        Progress(T(BUILDING), total, total);
+        Console.WriteLine();
+        if (problems.Count > 0)
+        {
+            foreach (string t in created) { try { File.Delete(t); } catch { } }
+            Console.WriteLine();
+            for (int i = 0; i < Math.Min(10, problems.Count); i++) Console.WriteLine("  " + problems[i]);
+            if (problems.Count > 10) Console.WriteLine(F(AND_MORE, problems.Count - 10));
+            string hint = dataBroken
+                ? T(HINT_COPY)
+                : localDiffers
+                    ? F(HINT_LOCAL, plan.FromBuild)
+                    : T(HINT_MANIFEST);
+            throw new PatchError(F(FAILED_FILES, problems.Count, hint));
+        }
+        Console.WriteLine(F(ALL_BUILT, plan.Files.Count));
+    }
+
+    static int ReadFully(Stream s, byte[] b, int len)
+    {
+        int p = 0;
+        while (p < len)
+        {
+            int n = s.Read(b, p, len - p);
+            if (n <= 0) break;
+            p += n;
+        }
+        return p;
+    }
+
+    /** Adler-32 with seed 0, as Steam uses for chunk checksums. */
+    static uint Adler32(byte[] b, int len)
+    {
+        uint a = 0, s = 0;
+        int i = 0;
+        while (i < len)
+        {
+            int n = Math.Min(3800, len - i);
+            for (int k = 0; k < n; k++) { a += b[i++]; s += a; }
+            a %= 65521;
+            s %= 65521;
+        }
+        return (s << 16) | a;
+    }
+
+    // ---------------------------------------------------------------- swap
+
+    static void Swap(Plan plan, string gameDir)
+    {
+        int moved = 0;
+        foreach (FileItem f in plan.Files)
+        {
+            string target = Path.Combine(gameDir, f.Path);
+            string tmp = target + ".sdlnew";
+            if (!File.Exists(tmp)) continue;
+            if (File.Exists(target)) { ClearReadOnly(target); File.Delete(target); }
+            File.Move(tmp, target);
+            moved++;
+        }
+        int deleted = 0;
+        foreach (string d in plan.Dels)
+        {
+            string p = Path.Combine(gameDir, d);
+            if (!File.Exists(p)) continue;
+            ClearReadOnly(p);
+            try { File.Delete(p); deleted++; }
+            catch (Exception e) { Console.WriteLine(F(DELETE_FAILED, p, e.Message)); }
+        }
+        Console.WriteLine(F(REPLACED, moved, deleted));
+    }
+
+    static void UpdateAcf(Plan plan, Vdf acf, string acfPath, string dir)
+    {
+        string backup = Path.Combine(dir, "appmanifest_" + plan.AppId + "_" + plan.FromBuild + ".acf.backup");
+        if (!File.Exists(backup)) File.Copy(acfPath, backup);
+        acf.Set("StateFlags", "4");
+        acf.Set("buildid", plan.ToBuild);
+        acf.Set("LastUpdated", ((long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds).ToString());
+        acf.Set("UpdateResult", "0");
+        acf.Set("StagingSize", "0");
+        acf.Set("BytesToDownload", "0");
+        acf.Set("BytesDownloaded", "0");
+        acf.Set("BytesToStage", "0");
+        acf.Set("BytesStaged", "0");
+        acf.Set("TargetBuildID", "0");
+        Vdf inst = acf.Get("InstalledDepots");
+        if (inst == null) { inst = new Vdf("InstalledDepots", null); acf.Children.Add(inst); }
+        foreach (DepotItem d in plan.Depots)
+        {
+            Vdf e = inst.Get(d.Id);
+            if (e == null) { e = new Vdf(d.Id, null); inst.Children.Add(e); }
+            e.Set("manifest", d.NewGid);
+            e.Set("size", d.Size);
+            if (d.Dlc != "0" && e.Get("dlcappid") == null) e.Set("dlcappid", d.Dlc);
+        }
+        long sum = 0;
+        foreach (Vdf e in inst.Children) { long v; if (long.TryParse(e.Str("size"), out v)) sum += v; }
+        if (sum > 0) acf.Set("SizeOnDisk", sum.ToString());
+        string tmp = acfPath + ".sdlnew";
+        File.WriteAllText(tmp, acf.ToText(), new UTF8Encoding(false));
+        ClearReadOnly(acfPath);
+        File.Replace(tmp, acfPath, null);
+        Console.WriteLine(F(ACF_UPDATED, Path.GetFileName(backup)));
+    }
+
+    // ---------------------------------------------------------------- misc
+
+    static void Progress(string what, long done, long total)
+    {
+        int pct = total > 0 ? (int)(done * 100 / total) : 100;
+        Console.Write("\r" + F(PROGRESS, what, pct, Size(done), Size(total)) + "    ");
+    }
+
+    static string Size(long b)
+    {
+        if (b >= 1L << 30) return (b / (double)(1L << 30)).ToString("0.00") + T(GB);
+        if (b >= 1L << 20) return (b / (double)(1L << 20)).ToString("0.0") + T(MB);
+        return (b / 1024) + T(KB);
+    }
+
+    static string Hex(byte[] b)
+    {
+        StringBuilder s = new StringBuilder(b.Length * 2);
+        foreach (byte x in b) s.Append(x.ToString("x2"));
+        return s.ToString();
+    }
+}
+
+/** Minimal reader and writer for Steam's text KeyValues files (appmanifest, libraryfolders). */
+sealed class Vdf
+{
+    public string Name, Value;
+    public List<Vdf> Children = new List<Vdf>();
+
+    public Vdf(string name, string value) { Name = name; Value = value; }
+
+    public Vdf Get(string key)
+    {
+        foreach (Vdf c in Children) if (string.Equals(c.Name, key, StringComparison.OrdinalIgnoreCase)) return c;
+        return null;
+    }
+
+    public string Str(string key)
+    {
+        Vdf c = Get(key);
+        return c != null ? c.Value : null;
+    }
+
+    public void Set(string key, string value)
+    {
+        Vdf c = Get(key);
+        if (c != null && c.Value != null) c.Value = value;
+        else if (c == null) Children.Add(new Vdf(key, value));
+    }
+
+    public static Vdf Parse(string s)
+    {
+        int i = 0;
+        if (s.Length > 0 && s[0] == '\uFEFF') i = 1;
+        string name = Token(s, ref i);
+        string brace = Token(s, ref i);
+        if (name == null || brace != "{") throw new FormatException("not a KeyValues file");
+        Vdf root = new Vdf(name, null);
+        ReadChildren(s, ref i, root);
+        return root;
+    }
+
+    static void ReadChildren(string s, ref int i, Vdf node)
+    {
+        while (true)
+        {
+            string key = Token(s, ref i);
+            if (key == null || key == "}") return;
+            string val = Token(s, ref i);
+            if (val == null) return;
+            if (val == "{")
+            {
+                Vdf c = new Vdf(key, null);
+                ReadChildren(s, ref i, c);
+                node.Children.Add(c);
+            }
+            else node.Children.Add(new Vdf(key, val));
+            SkipConditional(s, ref i);
+        }
+    }
+
+    static void SkipWs(string s, ref int i)
+    {
+        while (i < s.Length)
+        {
+            if (char.IsWhiteSpace(s[i])) { i++; continue; }
+            if (s[i] == '/' && i + 1 < s.Length && s[i + 1] == '/') { while (i < s.Length && s[i] != '\n') i++; continue; }
+            break;
+        }
+    }
+
+    static void SkipConditional(string s, ref int i)
+    {
+        int j = i;
+        while (j < s.Length && (s[j] == ' ' || s[j] == '\t')) j++;
+        if (j < s.Length && s[j] == '[') { while (j < s.Length && s[j] != ']') j++; i = Math.Min(s.Length, j + 1); }
+    }
+
+    /** Returns a token; braces come back as "{" or "}" (quoted strings never collide because quotes are consumed). */
+    static string Token(string s, ref int i)
+    {
+        SkipWs(s, ref i);
+        if (i >= s.Length) return null;
+        char c = s[i];
+        if (c == '{' || c == '}') { i++; return c.ToString(); }
+        StringBuilder b = new StringBuilder();
+        if (c == '"')
+        {
+            i++;
+            while (i < s.Length && s[i] != '"')
+            {
+                if (s[i] == '\\' && i + 1 < s.Length)
+                {
+                    char n = s[i + 1];
+                    if (n == 'n') b.Append('\n');
+                    else if (n == 't') b.Append('\t');
+                    else b.Append(n);
+                    i += 2;
+                }
+                else b.Append(s[i++]);
+            }
+            i++;
+            string v = b.ToString();
+            return v == "{" || v == "}" ? v + "\u0000" : v;
+        }
+        while (i < s.Length && !char.IsWhiteSpace(s[i]) && s[i] != '{' && s[i] != '}' && s[i] != '"') b.Append(s[i++]);
+        return b.ToString();
+    }
+
+    public string ToText()
+    {
+        StringBuilder b = new StringBuilder();
+        Write(b, 0);
+        return b.ToString();
+    }
+
+    void Write(StringBuilder b, int depth)
+    {
+        string ind = new string('\t', depth);
+        if (Value != null)
+        {
+            b.Append(ind).Append('"').Append(Esc(Name)).Append("\"\t\t\"").Append(Esc(Value)).Append("\"\n");
+            return;
+        }
+        b.Append(ind).Append('"').Append(Esc(Name)).Append("\"\n").Append(ind).Append("{\n");
+        foreach (Vdf c in Children) c.Write(b, depth + 1);
+        b.Append(ind).Append("}\n");
+    }
+
+    static string Esc(string s)
+    {
+        return s.Replace("\u0000", "").Replace("\\", "\\\\").Replace("\"", "\\\"");
+    }
+}

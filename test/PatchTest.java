@@ -1,0 +1,339 @@
+import com.h_ide4pda.gamecourier.core.*;
+
+import java.io.File;
+import java.io.InputStream;
+import java.io.RandomAccessFile;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.util.*;
+
+/**
+ * Against fake_steam.py: full download with an interrupted session whose files are deleted (final verification
+ * must catch it), then an update from build 777 to 778 built from the "laptop" appmanifest and installed with the
+ * real C# installer (compiled with mcs, run with mono), plus the failure cases of the installer.
+ */
+public class PatchTest {
+    static int fails = 0;
+    static void check(String what, boolean ok) {
+        if (!ok) fails++;
+        System.out.println((ok ? "PASS " : "FAIL ") + what);
+    }
+
+    static final String CDN = "http://127.0.0.1:28080";
+
+    public static void main(String[] args) throws Exception {
+        I18n.setLanguage("ru");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> exp = (Map<String, Object>) Json.parse(new String(Files.readAllBytes(Paths.get(args[0])), StandardCharsets.UTF_8));
+        File work = new File(args[1]);
+        File toolSource = new File(args[2]);
+        deleteTree(work);
+        work.mkdirs();
+        control("version/1");
+        control("delay/0");
+
+        CMClient cm = new CMClient();
+        cm.connectTo("127.0.0.1", 27999, false);
+        cm.logOn("tester", "refresh.token.value");
+        Library lib = new Library(cm);
+
+        // ---------------------------------------------------------------- 1. full download, interrupted
+        Library.AppDetails app1 = lib.details(1000);
+        List<Library.Depot> sel = Library.select(app1, "russian", true);
+        File laptop = new File(work, "laptop");
+        control("delay/250");
+        final Downloader[] holder = new Downloader[1];
+        Downloader.Listener stopHalfway = new Downloader.Listener() {
+            @Override public void onStatus(String s) { }
+            @Override public void onProgress(long done, long total, long bps, int dc, int tc) {
+                if (total > 0 && dc * 3 >= tc && dc > 0 && holder[0] != null) holder[0].stop();
+            }
+        };
+        holder[0] = new Downloader(cm, app1, sel, "russian", laptop, stopHalfway);
+        holder[0].setThreads(1);
+        holder[0].run();
+        check("first session stopped", holder[0].isStopped());
+        File game = new File(laptop, "steamapps/common/Test Game Dir");
+        int deleted = 0;
+        for (File f : listFiles(game)) if (f.isFile() && f.length() > 0) { f.delete(); deleted++; }
+        check("deleted " + deleted + " files between sessions", deleted > 0);
+        control("delay/0");
+        Downloader full = new Downloader(cm, app1, sel, "russian", laptop, quiet());
+        full.setThreads(4);
+        full.run();
+        check("verification re-downloaded deleted files", Log.dump().contains("Re-downloading the chunks"));
+        @SuppressWarnings("unchecked") Map<String, Object> v1 = (Map<String, Object>) exp.get("files");
+        check("v1 files correct after resume", filesMatch(game, v1));
+
+        // laptop-side details that must survive the update
+        File acfFile = new File(laptop, "steamapps/appmanifest_1000.acf");
+        String acfText = new String(Files.readAllBytes(acfFile.toPath()), StandardCharsets.UTF_8)
+                .replace("\"LastPlayed\"\t\t\"0\"", "\"LastPlayed\"\t\t\"12345\"")
+                .replace("\"AutoUpdateBehavior\"\t\t\"0\"", "\"AutoUpdateBehavior\"\t\t\"2\"")
+                .replace("\"LauncherPath\"\t\t\"\"", "\"LauncherPath\"\t\t\"C:\\\\Program Files (x86)\\\\Steam\\\\steam.exe\"");
+        Files.write(acfFile.toPath(), acfText.getBytes(StandardCharsets.UTF_8));
+        File staticFile = new File(game, "data/static.dat");
+        staticFile.setLastModified(1_000_000_000_000L);
+        new File(game, "readonly.dat").setWritable(false);
+
+        // ---------------------------------------------------------------- 2. build the update
+        control("version/2");
+        Library.AppDetails app2 = lib.details(1000);
+        check("new build visible", app2.buildId == 778);
+        SteamPatch.Installed in = SteamPatch.parseAcf(Files.readAllBytes(acfFile.toPath()));
+        check("acf parsed: build " + in.buildId + ", depots " + in.depots.keySet() + ", lang " + in.language,
+                in.buildId == 777 && in.depots.keySet().equals(new LinkedHashSet<>(Arrays.asList(1001, 1003, 1005))) && in.language.equals("russian"));
+        List<Library.Depot> targets = SteamPatch.targets(app2, in);
+        List<Integer> tids = new ArrayList<>();
+        for (Library.Depot d : targets) tids.add(d.depotId);
+        check("targets " + tids, tids.equals(Arrays.asList(1001, 1003, 1005, 1008)));
+        check("not up to date", !SteamPatch.upToDate(app2, in, targets));
+        check("changed depots 3", SteamPatch.changedDepots(in, targets) == 3);
+
+        File patches = new File(work, "updates");
+        control("delay/150");
+        holder[0] = new Downloader(cm, app2, targets, in.language, patches, stopHalfway);
+        holder[0].setThreads(1);
+        holder[0].setPatchFrom(in);
+        holder[0].run();
+        check("patch session stopped", holder[0].isStopped());
+        control("delay/0");
+        Downloader pd = new Downloader(cm, app2, targets, in.language, patches, quiet());
+        pd.setPatchFrom(in);
+        pd.run();
+        String lastLine = "";
+        for (String line : Log.dump().split("\n")) if (line.contains("Patch chunks to download: ")) lastLine = line;
+        File patchDir = pd.patchDir();
+        SteamPatch.Plan plan = pd.lastPlan();
+        check("patch dir name " + patchDir.getName(), patchDir.getName().equals("Test Game ™"));
+        check("alreadyDownloaded sees it", SteamPatch.alreadyDownloaded(patchDir, 1000, 777, 778) && !SteamPatch.alreadyDownloaded(patchDir, 1000, 776, 778));
+
+        // the same update again: nothing is downloaded
+        Downloader again = new Downloader(cm, app2, targets, in.language, patches, quiet());
+        again.setPatchFrom(in);
+        again.run();
+        check("second patch run reuses the finished update", Log.dump().contains("This update is already downloaded"));
+        check("second patch run gives the plan", again.lastPlan() != null && again.lastPlan().changedFiles == 8);
+
+        // a stale update of another plan in the folder is replaced
+        File stale = new File(patchDir, "patch.txt");
+        byte[] good = Files.readAllBytes(stale.toPath());
+        Files.write(stale.toPath(), (new String(good, StandardCharsets.UTF_8).replace("BUILD\t777\t778", "BUILD\t700\t778")).getBytes(StandardCharsets.UTF_8));
+        try (RandomAccessFile r = new RandomAccessFile(new File(patchDir, "data.bin"), "rw")) { r.seek(0); r.write(0x77); }
+        Downloader fresh = new Downloader(cm, app2, targets, in.language, patches, quiet());
+        fresh.setPatchFrom(in);
+        fresh.run();
+        check("stale update replaced", Arrays.equals(Files.readAllBytes(stale.toPath()), good) && Log.dump().lastIndexOf("Patch chunks to download: " + plan.needed.size() + " of " + plan.needed.size()) > Log.dump().lastIndexOf("This update is already downloaded"));
+        check("plan: changed files " + plan.changedFiles, plan.changedFiles == 8);
+        check("plan: deleted files " + plan.deletedFiles, plan.deletedFiles == 2);
+        check("plan: reused chunks " + plan.reusedChunks, plan.reusedChunks >= 5);
+        check("plan: download smaller than changed files (" + plan.dataSize + " < " + plan.changedBytes + ")", plan.dataSize < plan.changedBytes);
+        java.util.regex.Matcher mm = java.util.regex.Pattern.compile("download: (\\d+) of (\\d+)").matcher(lastLine);
+        check("patch resumed with fewer chunks left: " + lastLine.trim(), mm.find() && Integer.parseInt(mm.group(1)) < Integer.parseInt(mm.group(2)));
+        for (String n : new String[]{"patch.txt", "data.bin", "apply.cs", "Установить обновление.bat", "КАК УСТАНОВИТЬ.txt"})
+            check("patch has " + n, new File(patchDir, n).isFile());
+        check("state removed", !new File(patchDir, ".state").exists());
+        check("apply.cs is the tested source", Arrays.equals(Files.readAllBytes(new File(patchDir, "apply.cs").toPath()), Files.readAllBytes(toolSource.toPath())));
+        String bat = new String(Files.readAllBytes(new File(patchDir, PatchTool.batName()).toPath()), StandardCharsets.US_ASCII);
+        check("bat has CRLF line ends", bat.contains("\r\n") && !bat.replace("\r\n", "").contains("\n"));
+        check("bat passes the phone language", bat.contains("--lang ru"));
+        System.out.println(new String(Files.readAllBytes(new File(patchDir, "patch.txt").toPath()), StandardCharsets.UTF_8));
+
+        File exe = new File(work, "gamecourier_patch.exe");
+        int rc = run("mcs", "-langversion:5", "-warnaserror", "-r:System.dll", "-out:" + exe, new File(patchDir, "apply.cs").getPath());
+        check("installer compiles as C# 5", rc == 0);
+
+        @SuppressWarnings("unchecked") Map<String, Object> v2 = (Map<String, Object>) exp.get("files_v2");
+        @SuppressWarnings("unchecked") List<Object> gone = (List<Object>) exp.get("deleted_v2");
+
+        // ---------------------------------------------------------------- 3. failure cases
+        File bad = new File(work, "laptop-bad");
+        copyTree(laptop, bad);
+        File badGame = new File(bad, "steamapps/common/Test Game Dir");
+        try (RandomAccessFile r = new RandomAccessFile(new File(badGame, "data/big.dat"), "rw")) { r.seek(256 * 1024 + 10); r.write(0x55); }
+        Map<String, String> before = hashTree(bad);
+        Output o = apply(exe, patchDir, new File(bad, "steamapps"));
+        check("differing local file -> failure (rc " + o.rc + ")", o.rc == 1 && o.text.contains("отличается от сборки 777"));
+        check("differing local file -> nothing changed", hashTree(bad).equals(before));
+
+        File patchCopy = new File(work, "patch-truncated");
+        copyTree(patchDir, patchCopy);
+        try (RandomAccessFile r = new RandomAccessFile(new File(patchCopy, "data.bin"), "rw")) { r.setLength(r.length() - 1); }
+        File l2 = new File(work, "laptop-2");
+        copyTree(laptop, l2);
+        Map<String, String> before2 = hashTree(l2);
+        o = apply(exe, patchCopy, new File(l2, "steamapps"));
+        check("truncated data.bin -> failure", o.rc == 1 && o.text.contains("data.bin неполный"));
+        check("truncated data.bin -> nothing changed", hashTree(l2).equals(before2));
+
+        File patchFlip = new File(work, "patch-flipped");
+        copyTree(patchDir, patchFlip);
+        if (plan.dataSize > 0) {
+            try (RandomAccessFile r = new RandomAccessFile(new File(patchFlip, "data.bin"), "rw")) { r.seek(plan.dataSize / 2); int b = r.read(); r.seek(plan.dataSize / 2); r.write(b ^ 1); }
+            o = apply(exe, patchFlip, new File(l2, "steamapps"));
+            check("damaged data.bin -> failure", o.rc == 1 && o.text.contains("скопировалась с ошибками"));
+            check("damaged data.bin -> nothing changed, no temp files", hashTree(l2).equals(before2));
+        }
+
+        // interrupted between build and swap, then finished by a second run
+        File patchInt = new File(work, "patch-interrupted");
+        copyTree(patchDir, patchInt);
+        o = runOut("mono", exe.getPath(), patchInt.getPath(), "--steamapps", new File(l2, "steamapps").getPath(), "--yes", "--test-stop-after-build", "--lang", "ru");
+        check("stopped after build (rc " + o.rc + ")", o.rc == 3 && new File(patchInt, ".sdlstate").isFile());
+        o = apply(exe, patchInt, new File(l2, "steamapps"));
+        check("resumed install succeeds", o.rc == 0 && o.text.contains("Продолжаю прерванную установку"));
+        check("resumed install: files are v2", filesMatch(new File(l2, "steamapps/common/Test Game Dir"), v2));
+
+        // ---------------------------------------------------------------- 4. the real install
+        long staticBefore = staticFile.lastModified();
+        o = apply(exe, patchDir, new File(laptop, "steamapps"));
+        System.out.println(o.text);
+        check("install succeeds", o.rc == 0);
+        check("all v2 files correct", filesMatch(game, v2));
+        for (Object g : gone) check("deleted " + g, !new File(game, (String) g).exists());
+        check("new directory", new File(game, "newdir").isDirectory());
+        check("unchanged file untouched", staticFile.lastModified() == staticBefore);
+        check("no temp files left", noTemp(game));
+        check("state file removed", !new File(patchDir, ".sdlstate").exists());
+        check("acf backup", new File(patchDir, "appmanifest_1000_777.acf.backup").isFile());
+
+        KV acf = KV.parseText(Files.readAllBytes(acfFile.toPath()));
+        @SuppressWarnings("unchecked") Map<String, Object> g2 = (Map<String, Object>) exp.get("gids_v2");
+        @SuppressWarnings("unchecked") Map<String, Object> s2 = (Map<String, Object>) exp.get("sizes_v2");
+        check("acf buildid 778", "778".equals(acf.str("buildid")));
+        check("acf StateFlags 4", "4".equals(acf.str("StateFlags")));
+        for (String d : new String[]{"1001", "1003", "1005", "1008"}) {
+            KV e = acf.get("InstalledDepots").get(d);
+            check("acf depot " + d + " manifest", String.valueOf(g2.get(d)).equals(e.str("manifest")));
+            check("acf depot " + d + " size", String.valueOf(s2.get(d)).equals(e.str("size")));
+        }
+        check("acf dlc kept", "1100".equals(acf.get("InstalledDepots").get("1005").str("dlcappid")));
+        check("acf LastPlayed kept", "12345".equals(acf.str("LastPlayed")));
+        check("acf AutoUpdateBehavior kept", "2".equals(acf.str("AutoUpdateBehavior")));
+        check("acf escaped path kept", "C:\\Program Files (x86)\\Steam\\steam.exe".equals(acf.str("LauncherPath")));
+        check("acf language kept", "russian".equals(acf.get("UserConfig").str("language")));
+        long sum = 0;
+        for (KV e : acf.get("InstalledDepots").children) sum += e.num("size", 0);
+        check("acf SizeOnDisk", String.valueOf(sum).equals(acf.str("SizeOnDisk")));
+
+        o = apply(exe, patchDir, new File(laptop, "steamapps"));
+        check("second run: already up to date", o.rc == 0 && o.text.contains("уже обновлена"));
+
+        SteamPatch.Installed after = SteamPatch.parseAcf(Files.readAllBytes(acfFile.toPath()));
+        check("app now sees laptop as up to date", SteamPatch.upToDate(app2, after, SteamPatch.targets(app2, after)));
+
+        // a patch for another version is refused
+        File other = new File(work, "laptop-other");
+        copyTree(bad, other);
+        String t = new String(Files.readAllBytes(new File(other, "steamapps/appmanifest_1000.acf").toPath()), StandardCharsets.UTF_8).replace("\"buildid\"\t\t\"777\"", "\"buildid\"\t\t\"700\"");
+        Files.write(new File(other, "steamapps/appmanifest_1000.acf").toPath(), t.getBytes(StandardCharsets.UTF_8));
+        o = apply(exe, patchDir, new File(other, "steamapps"));
+        check("other version refused", o.rc == 1 && o.text.contains("другой версии"));
+        for (String[] l : new String[][]{{"en", "another version"}, {"uk", "іншої версії"}, {"pl", "innej wersji"}}) {
+            o = runOut("mono", exe.getPath(), patchDir.getPath(), "--steamapps", new File(other, "steamapps").getPath(), "--yes", "--lang", l[0]);
+            check("installer speaks " + l[0], o.rc == 1 && o.text.contains(l[1]));
+        }
+
+        // the phone's language changes: an update downloaded again keeps one set of help files, in the new language
+        I18n.setLanguage("en");
+        Downloader relang = new Downloader(cm, app2, targets, in.language, patches, quiet());
+        relang.setPatchFrom(in);
+        relang.run();
+        check("help files follow the language", new File(patchDir, "Install update.bat").isFile() && new File(patchDir, "HOW TO INSTALL.txt").isFile()
+                && !new File(patchDir, "Установить обновление.bat").exists() && !new File(patchDir, "КАК УСТАНОВИТЬ.txt").exists());
+        I18n.setLanguage("ru");
+
+        cm.disconnect();
+        System.out.println(fails == 0 ? "PATCH TEST PASSED" : fails + " FAILED");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    static Downloader.Listener quiet() {
+        return new Downloader.Listener() {
+            @Override public void onStatus(String s) { }
+            @Override public void onProgress(long done, long total, long bps, int dc, int tc) { }
+        };
+    }
+
+    static void control(String what) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(CDN + "/control/" + what).openConnection();
+        if (c.getResponseCode() != 200) throw new IllegalStateException("control " + what);
+        c.getInputStream().close();
+    }
+
+    static final class Output { int rc; String text; }
+
+    static Output apply(File exe, File patchDir, File steamapps) throws Exception {
+        return runOut("mono", exe.getPath(), patchDir.getPath(), "--steamapps", steamapps.getPath(), "--yes", "--lang", "ru");
+    }
+
+    static Output runOut(String... cmd) throws Exception {
+        Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+        p.getOutputStream().close();
+        byte[] b;
+        try (InputStream in = p.getInputStream()) { java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0) bo.write(buf, 0, n); b = bo.toByteArray(); }
+        Output o = new Output();
+        o.rc = p.waitFor();
+        o.text = new String(b, StandardCharsets.UTF_8);
+        if (o.rc != 0) System.out.println("  [installer rc " + o.rc + "] " + o.text.replace("\n", "\n  "));
+        return o;
+    }
+
+    static int run(String... cmd) throws Exception { return runOut(cmd).rc; }
+
+    static boolean filesMatch(File game, Map<String, Object> files) throws Exception {
+        boolean ok = true;
+        for (Map.Entry<String, Object> e : files.entrySet()) {
+            File f = new File(game, e.getKey());
+            String sha = f.isFile() ? sha1(Files.readAllBytes(f.toPath())) : "missing";
+            if (!sha.equals(e.getValue())) { System.out.println("  mismatch " + e.getKey()); ok = false; }
+        }
+        return ok;
+    }
+
+    static boolean noTemp(File dir) {
+        for (File f : listFiles(dir)) if (f.getName().endsWith(".sdlnew")) return false;
+        return true;
+    }
+
+    static Map<String, String> hashTree(File dir) throws Exception {
+        Map<String, String> m = new TreeMap<>();
+        for (File f : listFiles(dir)) if (f.isFile()) m.put(dir.toPath().relativize(f.toPath()).toString(), sha1(Files.readAllBytes(f.toPath())));
+        return m;
+    }
+
+    static List<File> listFiles(File dir) {
+        List<File> out = new ArrayList<>();
+        File[] k = dir.listFiles();
+        if (k == null) return out;
+        for (File f : k) { out.add(f); if (f.isDirectory()) out.addAll(listFiles(f)); }
+        return out;
+    }
+
+    static void copyTree(File from, File to) throws Exception {
+        to.mkdirs();
+        File[] k = from.listFiles();
+        if (k == null) return;
+        for (File f : k) {
+            File t = new File(to, f.getName());
+            if (f.isDirectory()) copyTree(f, t);
+            else Files.copy(f.toPath(), t.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+        }
+    }
+
+    static void deleteTree(File f) {
+        File[] k = f.listFiles();
+        if (k != null) for (File c : k) deleteTree(c);
+        f.setWritable(true);
+        f.delete();
+    }
+
+    static String sha1(byte[] d) throws Exception {
+        StringBuilder b = new StringBuilder();
+        for (byte x : MessageDigest.getInstance("SHA-1").digest(d)) b.append(String.format("%02x", x & 0xFF));
+        return b.toString();
+    }
+}

@@ -1,0 +1,2410 @@
+# GameCourier texts. Each key has all four languages: en (also used for every other phone language), ru, uk, pl.
+# Java/C# escapes: \n, \", \\. Keys pc_* and file_bat go to the Windows installer (patchtool/apply.cs).
+# Compiled by tools/gen_strings.py into core/S.java and the strings block of apply.cs.
+
+[ui_001]
+en = %.2f GB
+ru = %.2f ГБ
+uk = %.2f ГБ
+pl = %.2f GB
+
+[ui_002]
+en = %.1f MB
+ru = %.1f МБ
+uk = %.1f МБ
+pl = %.1f MB
+
+[ui_003]
+en = %.0f KB
+ru = %.0f КБ
+uk = %.0f КБ
+pl = %.0f KB
+
+[ui_004]
+en =  B
+ru =  Б
+uk =  Б
+pl =  B
+
+[ui_005]
+en = Wrong login or password.
+ru = Неверный логин или пароль.
+uk = Неправильний логін або пароль.
+pl = Nieprawidłowy login lub hasło.
+
+[ui_006]
+en = Too many sign-in attempts. Wait a little and try again.
+ru = Слишком много попыток входа. Подождите немного и попробуйте снова.
+uk = Забагато спроб входу. Зачекайте трохи й спробуйте знову.
+pl = Zbyt wiele prób logowania. Odczekaj chwilę i spróbuj ponownie.
+
+[ui_007]
+en = Wrong Steam Guard code.
+ru = Неверный код Steam Guard.
+uk = Неправильний код Steam Guard.
+pl = Nieprawidłowy kod Steam Guard.
+
+[ui_008]
+en = Steam denied access.
+ru = Steam отказал в доступе.
+uk = Steam відмовив у доступі.
+pl = Steam odmówił dostępu.
+
+[ui_009]
+en = No internet or Steam is unavailable.
+ru = Нет интернета или Steam недоступен.
+uk = Немає інтернету або Steam недоступний.
+pl = Brak internetu lub Steam jest niedostępny.
+
+[ui_010]
+en = Downloads: all done (
+ru = Загрузки: всё скачано (
+uk = Завантаження: усе завантажено (
+pl = Pobieranie: wszystko pobrane (
+
+[ui_011]
+en = Downloading: 
+ru = Качается: 
+uk = Завантажується: 
+pl = Pobieranie: 
+
+[ui_012]
+en = Paused: 
+ru = На паузе: 
+uk = На паузі: 
+pl = Wstrzymane: 
+
+[ui_013]
+en =  · queued: 
+ru =  · в очереди ещё 
+uk =  · у черзі ще 
+pl =  · w kolejce jeszcze 
+
+[ui_014]
+en = Downloads your Steam games to the phone so you can move them to a computer later.
+ru = Скачивает ваши игры из Steam на телефон, чтобы потом перенести их на компьютер.
+uk = Завантажує ваші ігри зі Steam на телефон, щоб потім перенести їх на комп’ютер.
+pl = Pobiera Twoje gry ze Steam na telefon, żeby potem przenieść je na komputer.
+
+[ui_015]
+en = Steam login (not email)
+ru = Логин Steam (не почта)
+uk = Логін Steam (не пошта)
+pl = Login Steam (nie e-mail)
+
+[ui_016]
+en = Password
+ru = Пароль
+uk = Пароль
+pl = Hasło
+
+[ui_017]
+en = Sign in
+ru = Войти
+uk = Увійти
+pl = Zaloguj się
+
+[ui_018]
+en = Enter your login and password.
+ru = Введите логин и пароль.
+uk = Введіть логін і пароль.
+pl = Wpisz login i hasło.
+
+[ui_019]
+en = Connecting to Steam…
+ru = Подключаюсь к Steam…
+uk = Підключаюся до Steam…
+pl = Łączę się ze Steam…
+
+[ui_020]
+en = Wrong code, try again.
+ru = Неверный код, попробуйте ещё раз.
+uk = Неправильний код, спробуйте ще раз.
+pl = Nieprawidłowy kod, spróbuj ponownie.
+
+[ui_021]
+en = 🔒 Your password goes only to the Steam server, encrypted, and is not stored anywhere. 
+ru = 🔒 Пароль уходит только на сервер Steam, в зашифрованном виде, и нигде не сохраняется. 
+uk = 🔒 Пароль надсилається лише на сервер Steam у зашифрованому вигляді й ніде не зберігається. 
+pl = 🔒 Hasło trafia tylko na serwer Steam, w postaci zaszyfrowanej, i nigdzie nie jest zapisywane. 
+
+[ui_022]
+en = Only the sign-in key stays on the phone. More in “About” at the bottom.
+ru = На телефоне остаётся только ключ входа. Подробнее — «О приложении» внизу.
+uk = На телефоні залишається лише ключ входу. Докладніше — «Про застосунок» унизу.
+pl = Na telefonie zostaje tylko klucz logowania. Więcej w „O aplikacji” na dole.
+
+[ui_023]
+en = Confirm the sign-in in the Steam app on your phone.
+ru = Подтвердите вход в приложении Steam на телефоне.
+uk = Підтвердьте вхід у застосунку Steam на телефоні.
+pl = Potwierdź logowanie w aplikacji Steam na telefonie.
+
+[ui_024]
+en = \n\nOr enter the Steam Guard code:
+ru = \n\nИли введите код из Steam Guard:
+uk = \n\nАбо введіть код зі Steam Guard:
+pl = \n\nAlbo wpisz kod ze Steam Guard:
+
+[ui_025]
+en = Enter the Steam Guard code:
+ru = Введите код из Steam Guard:
+uk = Введіть код зі Steam Guard:
+pl = Wpisz kod ze Steam Guard:
+
+[ui_026]
+en = \n\nOr enter the code from the email
+ru = \n\nИли введите код из письма
+uk = \n\nАбо введіть код з листа
+pl = \n\nAlbo wpisz kod z e-maila
+
+[ui_027]
+en = Enter the code from the email
+ru = Введите код из письма
+uk = Введіть код з листа
+pl = Wpisz kod z e-maila
+
+[ui_028]
+en = Confirm the sign-in with the link in the email.
+ru = Подтвердите вход по ссылке из письма.
+uk = Підтвердьте вхід за посиланням із листа.
+pl = Potwierdź logowanie linkiem z e-maila.
+
+[ui_029]
+en = Code
+ru = Код
+uk = Код
+pl = Kod
+
+[ui_030]
+en = Cancel
+ru = Отмена
+uk = Скасувати
+pl = Anuluj
+
+[ui_031]
+en = Send code
+ru = Отправить код
+uk = Надіслати код
+pl = Wyślij kod
+
+[ui_032]
+en = Code sent, checking…
+ru = Код отправлен, проверяю…
+uk = Код надіслано, перевіряю…
+pl = Kod wysłany, sprawdzam…
+
+[ui_033]
+en = My games
+ru = Мои игры
+uk = Мої ігри
+pl = Moje gry
+
+[ui_034]
+en = Refresh
+ru = Обновить
+uk = Оновити
+pl = Odśwież
+
+[ui_035]
+en = Sign out
+ru = Выйти
+uk = Вийти
+pl = Wyloguj
+
+[ui_036]
+en = Sign out of the Steam account?
+ru = Выйти из аккаунта Steam?
+uk = Вийти з акаунта Steam?
+pl = Wylogować się z konta Steam?
+
+[ui_037]
+en = Update a game on the computer…
+ru = Обновить игру на компьютере…
+uk = Оновити гру на комп’ютері…
+pl = Zaktualizuj grę na komputerze…
+
+[ui_038]
+en = Search
+ru = Поиск
+uk = Пошук
+pl = Szukaj
+
+[ui_039]
+en = My games (
+ru = Мои игры (
+uk = Мої ігри (
+pl = Moje gry (
+
+[ui_040]
+en = Reading licenses 
+ru = Читаю лицензии 
+uk = Читаю ліцензії 
+pl = Czytam licencje 
+
+[ui_041]
+en = Reading library 
+ru = Читаю библиотеку 
+uk = Читаю бібліотеку 
+pl = Czytam bibliotekę 
+
+[ui_042]
+en = Error: 
+ru = Ошибка: 
+uk = Помилка: 
+pl = Błąd: 
+
+[ui_043]
+en = Loading game data for “
+ru = Загружаю данные игры «
+uk = Завантажую дані гри «
+pl = Wczytuję dane gry „
+
+[ui_044]
+en = Sign in to Epic Games
+ru = Вход в Epic Games
+uk = Вхід до Epic Games
+pl = Logowanie do Epic Games
+
+[ui_045]
+en = Sign in to your Epic account on the page below. The password is entered on the Epic website; the app does not see it.
+ru = Войдите в аккаунт Epic на странице ниже. Пароль вводится на сайте Epic, приложение его не видит.
+uk = Увійдіть в акаунт Epic на сторінці нижче. Пароль вводиться на сайті Epic, застосунок його не бачить.
+pl = Zaloguj się na konto Epic na stronie poniżej. Hasło wpisujesz na stronie Epic, aplikacja go nie widzi.
+
+[ui_046]
+en = Enter code manually
+ru = Ввести код вручную
+uk = Ввести код вручну
+pl = Wpisz kod ręcznie
+
+[ui_047]
+en = Could not read the code from the page. Tap “Enter code manually”.
+ru = Не удалось прочитать код со страницы. Нажмите «Ввести код вручную».
+uk = Не вдалося прочитати код зі сторінки. Натисніть «Ввести код вручну».
+pl = Nie udało się odczytać kodu ze strony. Naciśnij „Wpisz kod ręcznie”.
+
+[ui_048]
+en = 1. Tap “Open link” and sign in to Epic in the browser.\n2. On the text page that opens, find authorizationCode and copy it (you can copy the whole page).\n3. Paste it here and tap “Sign in”.
+ru = 1. Нажмите «Открыть ссылку» и войдите в Epic в браузере.\n2. На открывшейся странице с текстом найдите authorizationCode и скопируйте его (можно весь текст страницы).\n3. Вставьте сюда и нажмите «Войти».
+uk = 1. Натисніть «Відкрити посилання» й увійдіть в Epic у браузері.\n2. На сторінці з текстом, що відкриється, знайдіть authorizationCode і скопіюйте його (можна весь текст сторінки).\n3. Вставте сюди й натисніть «Увійти».
+pl = 1. Naciśnij „Otwórz link” i zaloguj się do Epic w przeglądarce.\n2. Na stronie z tekstem, która się otworzy, znajdź authorizationCode i skopiuj go (możesz skopiować cały tekst strony).\n3. Wklej go tutaj i naciśnij „Zaloguj się”.
+
+[ui_049]
+en = Epic code
+ru = Код Epic
+uk = Код Epic
+pl = Kod Epic
+
+[ui_050]
+en = Open link
+ru = Открыть ссылку
+uk = Відкрити посилання
+pl = Otwórz link
+
+[ui_051]
+en = Could not open the browser
+ru = Не удалось открыть браузер
+uk = Не вдалося відкрити браузер
+pl = Nie udało się otworzyć przeglądarki
+
+[ui_052]
+en = Code not found. Copy authorizationCode from the page.
+ru = Не нашёл код. Скопируйте authorizationCode со страницы.
+uk = Не знайшов код. Скопіюйте authorizationCode зі сторінки.
+pl = Nie znaleziono kodu. Skopiuj authorizationCode ze strony.
+
+[ui_053]
+en = Signing in to Epic Games…
+ru = Вхожу в Epic Games…
+uk = Входжу в Epic Games…
+pl = Loguję się do Epic Games…
+
+[ui_054]
+en = Sign-in error: 
+ru = Ошибка входа: 
+uk = Помилка входу: 
+pl = Błąd logowania: 
+
+[ui_055]
+en = \nTry again: the code works only once.
+ru = \nПопробуйте ещё раз: код одноразовый.
+uk = \nСпробуйте ще раз: код одноразовий.
+pl = \nSpróbuj ponownie: kod jest jednorazowy.
+
+[ui_056]
+en = My Epic games
+ru = Мои игры Epic
+uk = Мої ігри Epic
+pl = Moje gry Epic
+
+[ui_057]
+en = Sign out of the Epic Games account?
+ru = Выйти из аккаунта Epic Games?
+uk = Вийти з акаунта Epic Games?
+pl = Wylogować się z konta Epic Games?
+
+[ui_058]
+en = My Epic games (
+ru = Мои игры Epic (
+uk = Мої ігри Epic (
+pl = Moje gry Epic (
+
+[ui_059]
+en = Loading the Epic library…
+ru = Загружаю библиотеку Epic…
+uk = Завантажую бібліотеку Epic…
+pl = Wczytuję bibliotekę Epic…
+
+[ui_060]
+en = Reading the Epic library 
+ru = Читаю библиотеку Epic 
+uk = Читаю бібліотеку Epic 
+pl = Czytam bibliotekę Epic 
+
+[ui_061]
+en = ← Back to list
+ru = ← К списку
+uk = ← До списку
+pl = ← Do listy
+
+[ui_062]
+en = Folder “
+ru = Папка «
+uk = Папка «
+pl = Folder „
+
+[ui_063]
+en = Checking the game size…
+ru = Узнаю размер игры…
+uk = Дізнаюся розмір гри…
+pl = Sprawdzam rozmiar gry…
+
+[ui_064]
+en = Epic DLCs are not downloaded yet. Epic games usually let you choose the language in the game itself.
+ru = DLC из Epic пока не скачиваются. Язык у игр Epic обычно выбирается в самой игре.
+uk = DLC з Epic поки не завантажуються. Мову в іграх Epic зазвичай обирають у самій грі.
+pl = DLC z Epic nie są jeszcze pobierane. Język w grach Epic zwykle wybiera się w samej grze.
+
+[ui_065]
+en = Version 
+ru = Версия 
+uk = Версія 
+pl = Wersja 
+
+[ui_066]
+en = \nOn disk ≈ 
+ru = \nНа диске ≈ 
+uk = \nНа диску ≈ 
+pl = \nNa dysku ≈ 
+
+[ui_067]
+en = \nDownload ≈ 
+ru = \nСкачать ≈ 
+uk = \nЗавантажити ≈ 
+pl = \nDo pobrania ≈ 
+
+[ui_068]
+en = \nFree on the phone: 
+ru = \nСвободно на телефоне: 
+uk = \nВільно на телефоні: 
+pl = \nWolne na telefonie: 
+
+[ui_069]
+en = \nTo: Download/EpicGames/
+ru = \nКуда: Download/EpicGames/
+uk = \nКуди: Download/EpicGames/
+pl = \nDokąd: Download/EpicGames/
+
+[ui_070]
+en = Could not get the size: 
+ru = Не удалось узнать размер: 
+uk = Не вдалося дізнатися розмір: 
+pl = Nie udało się sprawdzić rozmiaru: 
+
+[ui_101]
+en =  · folder “
+ru =  · папка «
+uk =  · папка «
+pl =  · folder „
+
+[ui_102]
+en = ” · build 
+ru = » · сборка 
+uk = » · збірка 
+pl = ” · wersja 
+
+[ui_103]
+en = Game language
+ru = Язык игры
+uk = Мова гри
+pl = Język gry
+
+[ui_104]
+en = Download purchased DLCs
+ru = Скачать купленные DLC
+uk = Завантажити придбані DLC
+pl = Pobierz kupione DLC
+
+[ui_105]
+en = The game has separate files for this language; they will be downloaded.
+ru = Для этого языка у игры есть отдельные файлы, скачаются они.
+uk = Для цієї мови в гри є окремі файли, завантажаться вони.
+pl = Gra ma dla tego języka osobne pliki i to one zostaną pobrane.
+
+[ui_106]
+en = This language is in the game's common files. The choice is written to the install file, and Steam will start the game in this language.
+ru = Этот язык лежит в общих файлах игры. Выбор запишется в файл установки, и Steam запустит игру на этом языке.
+uk = Ця мова міститься в загальних файлах гри. Вибір запишеться у файл установки, і Steam запустить гру цією мовою.
+pl = Ten język jest we wspólnych plikach gry. Wybór zostanie zapisany w pliku instalacji, a Steam uruchomi grę w tym języku.
+
+[ui_107]
+en = Depots to download:\n
+ru = Депо для загрузки:\n
+uk = Депо для завантаження:\n
+pl = Depoty do pobrania:\n
+
+[ui_108]
+en = Nothing to download: no Windows depots available.
+ru = Нечего скачивать: нет доступных депо для Windows.
+uk = Нічого завантажувати: немає доступних депо для Windows.
+pl = Nie ma czego pobierać: brak dostępnych depotów dla Windows.
+
+[ui_109]
+en = On disk ≈ 
+ru = На диске ≈ 
+uk = На диску ≈ 
+pl = Na dysku ≈ 
+
+[ui_110]
+en = \nTo: Download/SteamLibrary/steamapps/common/
+ru = \nКуда: Download/SteamLibrary/steamapps/common/
+uk = \nКуди: Download/SteamLibrary/steamapps/common/
+pl = \nDokąd: Download/SteamLibrary/steamapps/common/
+
+[ui_111]
+en = Add to queue (
+ru = Добавить в очередь (
+uk = Додати в чергу (
+pl = Dodaj do kolejki (
+
+[ui_112]
+en =  of 
+ru =  из 
+uk =  з 
+pl =  z 
+
+[ui_113]
+en = Download
+ru = Скачать
+uk = Завантажити
+pl = Pobierz
+
+[ui_114]
+en = \nNetwork for downloads: 
+ru = \nСеть для загрузки: 
+uk = \nМережа для завантаження: 
+pl = \nSieć do pobierania: 
+
+[ui_115]
+en =  (change it on the “Downloads” screen)
+ru =  (меняется на экране «Загрузки»)
+uk =  (змінюється на екрані «Завантаження»)
+pl =  (zmienisz ją na ekranie „Pobieranie”)
+
+[ui_116]
+en = \n⚠ The phone may not have enough space.
+ru = \n⚠ Места на телефоне может не хватить.
+uk = \n⚠ Місця на телефоні може не вистачити.
+pl = \n⚠ Na telefonie może zabraknąć miejsca.
+
+[ui_117]
+en = \nQueued before it ≈ 
+ru = \nВ очереди перед ней ≈ 
+uk = \nУ черзі перед нею ≈ 
+pl = \nW kolejce przed nią ≈ 
+
+[ui_118]
+en = \n⚠ The phone may not have enough space for the whole queue.
+ru = \n⚠ На всю очередь места на телефоне может не хватить.
+uk = \n⚠ Для всієї черги місця на телефоні може не вистачити.
+pl = \n⚠ Na całą kolejkę może zabraknąć miejsca na telefonie.
+
+[ui_119]
+en = File access
+ru = Доступ к файлам
+uk = Доступ до файлів
+pl = Dostęp do plików
+
+[ui_120]
+en = To save games to the Download folder, allow the app to access all files. Then come back and tap “Download” again.
+ru = Чтобы сохранять игры в папку Download, разрешите приложению доступ ко всем файлам. Потом вернитесь и нажмите «Скачать» ещё раз.
+uk = Щоб зберігати ігри в папку Download, дозвольте застосунку доступ до всіх файлів. Потім поверніться й натисніть «Завантажити» ще раз.
+pl = Aby zapisywać gry w folderze Download, zezwól aplikacji na dostęp do wszystkich plików. Potem wróć i naciśnij „Pobierz” jeszcze raz.
+
+[ui_121]
+en = Open settings
+ru = Открыть настройки
+uk = Відкрити налаштування
+pl = Otwórz ustawienia
+
+[ui_122]
+en = Update a game on the computer
+ru = Обновить игру на компьютере
+uk = Оновити гру на комп’ютері
+pl = Zaktualizuj grę na komputerze
+
+[ui_123]
+en = 1. On the computer, open the steamapps folder of the Steam library where the game is installed (usually C:\\Program Files (x86)\\Steam\\steamapps), 
+ru = 1. На компьютере откройте папку steamapps библиотеки Steam, где стоит игра (обычно C:\\Program Files (x86)\\Steam\\steamapps), 
+uk = 1. На комп’ютері відкрийте папку steamapps бібліотеки Steam, де встановлено гру (зазвичай C:\\Program Files (x86)\\Steam\\steamapps), 
+pl = 1. Na komputerze otwórz folder steamapps biblioteki Steam, w której jest zainstalowana gra (zwykle C:\\Program Files (x86)\\Steam\\steamapps), 
+
+[ui_124]
+en = and copy the appmanifest_*.acf files to the phone into Download/SteamUpdates. You can copy them all at once: one file per game.\n
+ru = и скопируйте файлы appmanifest_*.acf на телефон в папку Download/SteamUpdates. Можно все сразу: по файлу на игру.\n
+uk = і скопіюйте файли appmanifest_*.acf на телефон у папку Download/SteamUpdates. Можна всі одразу: по файлу на гру.\n
+pl = i skopiuj pliki appmanifest_*.acf na telefon do folderu Download/SteamUpdates. Możesz skopiować wszystkie naraz: jeden plik na grę.\n
+
+[ui_125]
+en = 2. Choose a game below. The app compares the version on the computer with the current one and downloads only the changes to the same SteamUpdates folder, into a folder named after the game.\n
+ru = 2. Выберите игру ниже. Приложение сравнит версию на компьютере с актуальной и скачает только изменения в ту же папку SteamUpdates, в папку с названием игры.\n
+uk = 2. Виберіть гру нижче. Застосунок порівняє версію на комп’ютері з актуальною і завантажить лише зміни в ту саму папку SteamUpdates, у папку з назвою гри.\n
+pl = 2. Wybierz grę poniżej. Aplikacja porówna wersję na komputerze z aktualną i pobierze tylko zmiany do tego samego folderu SteamUpdates, do folderu z nazwą gry.\n
+
+[ui_126]
+en = 3. Move the game's folder from SteamUpdates to the computer and run “Install update.bat” in it.
+ru = 3. Папку игры из SteamUpdates перенесите на компьютер и запустите в ней «Установить обновление.bat».
+uk = 3. Папку гри з SteamUpdates перенесіть на комп’ютер і запустіть у ній «Встановити оновлення.bat».
+pl = 3. Przenieś folder gry z SteamUpdates na komputer i uruchom w nim „Zainstaluj aktualizację.bat”.
+
+[ui_127]
+en = Choose a file manually
+ru = Выбрать файл вручную
+uk = Вибрати файл вручну
+pl = Wybierz plik ręcznie
+
+[ui_128]
+en = To read the Download/SteamUpdates folder, the app needs access to all files: tap “Download” on any game and it will ask. Or choose a file manually.
+ru = Чтобы читать папку Download/SteamUpdates, приложению нужен доступ ко всем файлам: нажмите «Скачать» у любой игры, оно попросит. Или выберите файл вручную.
+uk = Щоб читати папку Download/SteamUpdates, застосунку потрібен доступ до всіх файлів: натисніть «Завантажити» в будь-якої гри, і він попросить. Або виберіть файл вручну.
+pl = Aby czytać folder Download/SteamUpdates, aplikacja potrzebuje dostępu do wszystkich plików: naciśnij „Pobierz” przy dowolnej grze, a poprosi o niego. Albo wybierz plik ręcznie.
+
+[ui_129]
+en = Looking for appmanifest files…
+ru = Ищу файлы appmanifest…
+uk = Шукаю файли appmanifest…
+pl = Szukam plików appmanifest…
+
+[ui_130]
+en = There are no appmanifest_*.acf files in Download/SteamUpdates.
+ru = В папке Download/SteamUpdates нет файлов appmanifest_*.acf.
+uk = У папці Download/SteamUpdates немає файлів appmanifest_*.acf.
+pl = W folderze Download/SteamUpdates nie ma plików appmanifest_*.acf.
+
+[ui_131]
+en = Games: 
+ru = Игр: 
+uk = Ігор: 
+pl = Gier: 
+
+[ui_132]
+en = . Checking which have updates…
+ru = . Проверяю, для каких есть обновления…
+uk = . Перевіряю, для яких є оновлення…
+pl = . Sprawdzam, które mają aktualizacje…
+
+[ui_133]
+en = \non the computer: build 
+ru = \nна компьютере сборка 
+uk = \nна комп’ютері збірка 
+pl = \nna komputerze wersja 
+
+[ui_134]
+en = ✓ up to date
+ru = ✓ актуальна
+uk = ✓ актуальна
+pl = ✓ aktualna
+
+[ui_135]
+en = update available: build 
+ru = есть обновление: сборка 
+uk = є оновлення: збірка 
+pl = jest aktualizacja: wersja 
+
+[ui_136]
+en = could not check: 
+ru = не удалось проверить: 
+uk = не вдалося перевірити: 
+pl = nie udało się sprawdzić: 
+
+[ui_137]
+en = , with updates: 
+ru = , с обновлениями: 
+uk = , з оновленнями: 
+pl = , z aktualizacjami: 
+
+[ui_138]
+en = Could not open the file picker: 
+ru = Не удалось открыть выбор файла: 
+uk = Не вдалося відкрити вибір файлу: 
+pl = Nie udało się otworzyć wyboru pliku: 
+
+[ui_139]
+en = the file did not open
+ru = файл не открылся
+uk = файл не відкрився
+pl = plik się nie otworzył
+
+[ui_140]
+en = the file is too big for an appmanifest
+ru = файл слишком большой для appmanifest
+uk = файл завеликий для appmanifest
+pl = plik jest za duży jak na appmanifest
+
+[ui_141]
+en = selected file
+ru = выбранный файл
+uk = вибраний файл
+pl = wybrany plik
+
+[ui_142]
+en = This is not a Steam appmanifest file: 
+ru = Это не файл appmanifest Steam: 
+uk = Це не файл appmanifest Steam: 
+pl = To nie jest plik appmanifest Steam: 
+
+[ui_143]
+en = ← Back
+ru = ← Назад
+uk = ← Назад
+pl = ← Wstecz
+
+[ui_144]
+en = File 
+ru = Файл 
+uk = Файл 
+pl = Plik 
+
+[ui_145]
+en = \nOn the computer: build 
+ru = \nНа компьютере: сборка 
+uk = \nНа комп’ютері: збірка 
+pl = \nNa komputerze: wersja 
+
+[ui_146]
+en = , language 
+ru = , язык 
+uk = , мова 
+pl = , język 
+
+[ui_147]
+en = , folder “
+ru = , папка «
+uk = , папка «
+pl = , folder „
+
+[ui_148]
+en = Checking the version in Steam…
+ru = Проверяю версию в Steam…
+uk = Перевіряю версію в Steam…
+pl = Sprawdzam wersję w Steam…
+
+[ui_149]
+en = Download update
+ru = Скачать обновление
+uk = Завантажити оновлення
+pl = Pobierz aktualizację
+
+[ui_150]
+en = Depots:\n
+ru = Депо:\n
+uk = Депо:\n
+pl = Depoty:\n
+
+[ui_151]
+en =  — new
+ru =  — новое
+uk =  — нове
+pl =  — nowy
+
+[ui_152]
+en =  — unchanged
+ru =  — без изменений
+uk =  — без змін
+pl =  — bez zmian
+
+[ui_153]
+en =  — changed
+ru =  — изменилось
+uk =  — змінилося
+pl =  — zmieniony
+
+[ui_154]
+en = The computer uses the beta branch “
+ru = На компьютере выбрана бета-ветка «
+uk = На комп’ютері вибрано бета-гілку «
+pl = Na komputerze wybrana jest gałąź beta „
+
+[ui_155]
+en = ”. Updates are made only for the main Steam branch for now.
+ru = ». Обновления пока делаются только для основной ветки Steam.
+uk = ». Оновлення поки робляться лише для основної гілки Steam.
+pl = ”. Aktualizacje są na razie tworzone tylko dla głównej gałęzi Steam.
+
+[ui_156]
+en = Steam does not give this game's files: maybe the computer uses another Steam account.
+ru = Steam не отдаёт файлы этой игры: возможно, на компьютере другой аккаунт Steam.
+uk = Steam не віддає файли цієї гри: можливо, на комп’ютері інший акаунт Steam.
+pl = Steam nie udostępnia plików tej gry: możliwe, że na komputerze jest inne konto Steam.
+
+[ui_157]
+en = The game on the computer is already up to date: build 
+ru = Игра на компьютере уже актуальна: сборка 
+uk = Гра на комп’ютері вже актуальна: збірка 
+pl = Gra na komputerze jest już aktualna: wersja 
+
+[ui_158]
+en = . Nothing to download.
+ru = . Скачивать нечего.
+uk = . Нічого завантажувати.
+pl = . Nie ma czego pobierać.
+
+[ui_159]
+en = Steam now has build 
+ru = В Steam сейчас сборка 
+uk = У Steam зараз збірка 
+pl = W Steam jest teraz wersja 
+
+[ui_160]
+en = . Changed depots: 
+ru = . Изменилось депо: 
+uk = . Змінилися депо: 
+pl = . Zmienione depoty: 
+
+[ui_161]
+en = .\nOnly the changed parts of files will be downloaded. The exact size appears a few seconds after the start, when the app compares the versions.\n
+ru = .\nСкачаются только изменившиеся части файлов. Точный размер появится через несколько секунд после начала, когда приложение сравнит версии.\n
+uk = .\nЗавантажаться лише змінені частини файлів. Точний розмір з’явиться за кілька секунд після початку, коли застосунок порівняє версії.\n
+pl = .\nPobrane zostaną tylko zmienione części plików. Dokładny rozmiar pojawi się kilka sekund po starcie, gdy aplikacja porówna wersje.\n
+
+[ui_162]
+en = Network for downloads: 
+ru = Сеть для загрузки: 
+uk = Мережа для завантаження: 
+pl = Sieć do pobierania: 
+
+[ui_163]
+en = To: Download/SteamUpdates/
+ru = Куда: Download/SteamUpdates/
+uk = Куди: Download/SteamUpdates/
+pl = Dokąd: Download/SteamUpdates/
+
+[ui_164]
+en = \n\nThis update is already downloaded to this folder. If you tap again, the app checks it against Steam and does not download it again.
+ru = \n\nЭто обновление уже скачано в эту папку. Если нажать ещё раз, приложение сверит его со Steam и заново качать не будет.
+uk = \n\nЦе оновлення вже завантажено в цю папку. Якщо натиснути ще раз, застосунок звірить його зі Steam і заново завантажувати не буде.
+pl = \n\nTa aktualizacja jest już pobrana do tego folderu. Jeśli naciśniesz ponownie, aplikacja porówna ją ze Steam i nie będzie pobierać jej od nowa.
+
+[ui_165]
+en =  — update
+ru =  — обновление
+uk =  — оновлення
+pl =  — aktualizacja
+
+[ui_166]
+en = ← Back to games
+ru = ← К списку игр
+uk = ← До списку ігор
+pl = ← Do listy gier
+
+[ui_167]
+en = Downloads
+ru = Загрузки
+uk = Завантаження
+pl = Pobieranie
+
+[ui_168]
+en = Network for downloads
+ru = Сеть для загрузки
+uk = Мережа для завантаження
+pl = Sieć do pobierania
+
+[ui_169]
+en = Dark screen
+ru = Тёмный экран
+uk = Темний екран
+pl = Ciemny ekran
+
+[ui_170]
+en = Settings
+ru = Настройки
+uk = Налаштування
+pl = Ustawienia
+
+[ui_171]
+en = Pause
+ru = Пауза
+uk = Пауза
+pl = Wstrzymaj
+
+[ui_172]
+en = Cancel
+ru = Отменить
+uk = Скасувати
+pl = Anuluj
+
+[ui_173]
+en = Nothing is downloading right now.
+ru = Сейчас ничего не качается.
+uk = Зараз нічого не завантажується.
+pl = Teraz nic się nie pobiera.
+
+[ui_174]
+en = Finished
+ru = Завершённые
+uk = Завершені
+pl = Zakończone
+
+[ui_175]
+en = Clear
+ru = Очистить
+uk = Очистити
+pl = Wyczyść
+
+[ui_176]
+en = Share log
+ru = Поделиться логом
+uk = Поділитися логом
+pl = Udostępnij log
+
+[ui_177]
+en = Queued: 
+ru = В очереди: 
+uk = У черзі: 
+pl = W kolejce: 
+
+[ui_178]
+en = Empty. On a game's page, tap “Add to queue” while something is downloading.
+ru = Пусто. На странице игры нажмите «Добавить в очередь», пока что-то качается.
+uk = Порожньо. На сторінці гри натисніть «Додати в чергу», поки щось завантажується.
+pl = Pusto. Na stronie gry naciśnij „Dodaj do kolejki”, gdy coś się pobiera.
+
+[ui_179]
+en = done · 
+ru = готово · 
+uk = готово · 
+pl = gotowe · 
+
+[ui_180]
+en = cancelled
+ru = отменено
+uk = скасовано
+pl = anulowano
+
+[ui_181]
+en = error: 
+ru = ошибка: 
+uk = помилка: 
+pl = błąd: 
+
+[ui_182]
+en = Cancel downloading “
+ru = Отменить загрузку «
+uk = Скасувати завантаження «
+pl = Anulować pobieranie „
+
+[ui_183]
+en = ”? What is already downloaded stays on the phone: if you add it again, the download continues where it stopped.
+ru = »? Уже скачанное останется на телефоне: если добавить её снова, загрузка продолжится с того же места.
+uk = »? Уже завантажене залишиться на телефоні: якщо додати її знову, завантаження продовжиться з того самого місця.
+pl = ”? To, co już pobrane, zostanie na telefonie: jeśli dodasz grę ponownie, pobieranie wznowi się od tego samego miejsca.
+
+[ui_184]
+en = Cancel download
+ru = Отменить загрузку
+uk = Скасувати завантаження
+pl = Anuluj pobieranie
+
+[ui_185]
+en = No
+ru = Нет
+uk = Ні
+pl = Nie
+
+[ui_186]
+en =  · ~%d h %d min left
+ru =  · осталось ~%d ч %d мин
+uk =  · залишилося ~%d год %d хв
+pl =  · zostało ~%d h %d min
+
+[ui_187]
+en =  · ~%d min left
+ru =  · осталось ~%d мин
+uk =  · залишилося ~%d хв
+pl =  · zostało ~%d min
+
+[ui_188]
+en = Speed 
+ru = Скорость 
+uk = Швидкість 
+pl = Prędkość 
+
+[ui_189]
+en = /s
+ru = /с
+uk = /с
+pl = /s
+
+[ui_190]
+en = \nChunks: 
+ru = \nЧасти: 
+uk = \nЧастини: 
+pl = \nCzęści: 
+
+[ui_191]
+en = You can minimize the app: the download runs in the background. If it is interrupted, it continues where it stopped.
+ru = Можно свернуть приложение: загрузка идёт в фоне. Если она прервётся, продолжится с того же места.
+uk = Застосунок можна згорнути: завантаження йде у фоні. Якщо воно перерветься, продовжиться з того самого місця.
+pl = Możesz zminimalizować aplikację: pobieranie trwa w tle. Jeśli zostanie przerwane, będzie kontynuowane od tego samego miejsca.
+
+[ui_192]
+en =  The next one in the queue starts by itself.
+ru =  Следующая из очереди начнётся сама.
+uk =  Наступне з черги почнеться саме.
+pl =  Następne z kolejki zacznie się samo.
+
+[ui_193]
+en = Resume
+ru = Продолжить
+uk = Продовжити
+pl = Wznów
+
+[ui_194]
+en = Pausing…
+ru = Ставлю на паузу…
+uk = Ставлю на паузу…
+pl = Wstrzymuję…
+
+[ui_195]
+en = What is downloaded is saved; the download continues where it stopped.
+ru = Уже скачанное сохранено, загрузка продолжится с того же места.
+uk = Уже завантажене збережено, завантаження продовжиться з того самого місця.
+pl = Pobrane dane są zapisane, pobieranie będzie kontynuowane od tego samego miejsca.
+
+[ui_196]
+en =  The queue waits until you tap “Resume”.
+ru =  Очередь ждёт, пока вы не нажмёте «Продолжить».
+uk =  Черга чекає, доки ви не натиснете «Продовжити».
+pl =  Kolejka czeka, aż naciśniesz „Wznów”.
+
+[ui_197]
+en = only while charging
+ru = только на зарядке
+uk = лише під час заряджання
+pl = tylko podczas ładowania
+
+[ui_198]
+en = pause at battery ≤ 
+ru = пауза при заряде ≤ 
+uk = пауза при заряді ≤ 
+pl = pauza przy baterii ≤ 
+
+[ui_199]
+en = pause when overheating
+ru = пауза при перегреве
+uk = пауза при перегріві
+pl = pauza przy przegrzaniu
+
+[ui_200]
+en = CPU may sleep
+ru = процессору можно засыпать
+uk = процесору можна засинати
+pl = procesor może usypiać
+
+[ui_201]
+en = screen stays on
+ru = экран не гаснет
+uk = екран не гасне
+pl = ekran nie gaśnie
+
+[ui_202]
+en = Conditions: no limits
+ru = Условия: без ограничений
+uk = Умови: без обмежень
+pl = Warunki: bez ograniczeń
+
+[ui_203]
+en = Conditions: 
+ru = Условия: 
+uk = Умови: 
+pl = Warunki: 
+
+[ui_204]
+en = Traffic counter: the system does not provide it.
+ru = Счётчик трафика: система его не предоставляет.
+uk = Лічильник трафіку: система його не надає.
+pl = Licznik ruchu: system go nie udostępnia.
+
+[ui_205]
+en = App traffic since 
+ru = Трафик приложения с 
+uk = Трафік застосунку з 
+pl = Ruch aplikacji od 
+
+[ui_206]
+en =  · mobile 
+ru =  · мобильная сеть 
+uk =  · мобільна мережа 
+pl =  · sieć komórkowa 
+
+[ui_207]
+en =  · other networks 
+ru =  · другие сети 
+uk =  · інші мережі 
+pl =  · inne sieci 
+
+[ui_208]
+en = Download settings
+ru = Настройки загрузки
+uk = Налаштування завантаження
+pl = Ustawienia pobierania
+
+[ui_209]
+en = Network
+ru = Сеть
+uk = Мережа
+pl = Sieć
+
+[ui_210]
+en = Conditions
+ru = Условия
+uk = Умови
+pl = Warunki
+
+[ui_211]
+en = Download only while charging
+ru = Качать только на зарядке
+uk = Завантажувати лише під час заряджання
+pl = Pobieraj tylko podczas ładowania
+
+[ui_212]
+en = Pause on low battery
+ru = Пауза при низком заряде
+uk = Пауза при низькому заряді
+pl = Pauza przy niskiej baterii
+
+[ui_213]
+en = Battery threshold:  
+ru = Порог заряда:  
+uk = Поріг заряду:  
+pl = Próg baterii:  
+
+[ui_214]
+en = Without a charger, the download pauses at this level and resumes when the phone charges 5% above the threshold or is put on charge.
+ru = Без зарядки загрузка встанет на паузу на этом заряде и продолжится, когда телефон зарядится на 5% выше порога или его поставят на зарядку.
+uk = Без зарядки завантаження стане на паузу на цьому заряді й продовжиться, коли телефон зарядиться на 5% вище порогу або його поставлять на зарядку.
+pl = Bez ładowarki pobieranie zatrzyma się na tym poziomie i wznowi, gdy telefon naładuje się o 5% powyżej progu albo zostanie podłączony do ładowania.
+
+[ui_215]
+en = Pause when overheating
+ru = Пауза при перегреве
+uk = Пауза при перегріві
+pl = Pauza przy przegrzaniu
+
+[ui_216]
+en = Pauses when the battery heats up to 
+ru = Пауза, когда батарея нагреется до 
+uk = Пауза, коли батарея нагріється до 
+pl = Pauza, gdy bateria nagrzeje się do 
+
+[ui_217]
+en =  °C or the system reports severe overheating. The download resumes when the battery cools to 
+ru =  °C или система сообщит о сильном перегреве. Загрузка продолжится, когда батарея остынет до 
+uk =  °C або система повідомить про сильний перегрів. Завантаження продовжиться, коли батарея охолоне до 
+pl =  °C lub system zgłosi silne przegrzanie. Pobieranie wznowi się, gdy bateria ostygnie do 
+
+[ui_218]
+en = Screen and CPU
+ru = Экран и процессор
+uk = Екран і процесор
+pl = Ekran i procesor
+
+[ui_219]
+en = Keep the CPU awake during downloads
+ru = Не давать процессору засыпать во время загрузки
+uk = Не давати процесору засинати під час завантаження
+pl = Nie pozwalaj procesorowi usypiać podczas pobierania
+
+[ui_220]
+en = If off, the download may stop while the screen is off until it turns on.
+ru = Если выключить, при погашенном экране загрузка может остановиться до включения экрана.
+uk = Якщо вимкнути, при погашеному екрані завантаження може зупинитися до ввімкнення екрана.
+pl = Jeśli to wyłączysz, przy wygaszonym ekranie pobieranie może stanąć aż do włączenia ekranu.
+
+[ui_221]
+en = Keep the screen on during downloads
+ru = Не выключать экран во время загрузки
+uk = Не вимикати екран під час завантаження
+pl = Nie wyłączaj ekranu podczas pobierania
+
+[ui_222]
+en = Since Android 14, apps cannot stop Wi-Fi from saving power while the screen is off, so downloads are slower on a locked phone. 
+ru = С Android 14 приложения не могут запретить Wi-Fi экономить энергию, пока экран выключен, поэтому на заблокированном телефоне загрузка идёт медленнее. 
+uk = Починаючи з Android 14 застосунки не можуть заборонити Wi-Fi економити енергію, поки екран вимкнений, тому на заблокованому телефоні завантаження йде повільніше. 
+pl = Od Androida 14 aplikacje nie mogą zabronić Wi-Fi oszczędzania energii przy wyłączonym ekranie, dlatego na zablokowanym telefonie pobieranie jest wolniejsze. 
+
+[ui_223]
+en = With this setting the screen stays on while the app is open and downloading. To keep the screen almost dark, tap “Dark screen” on the “Downloads” screen.
+ru = С этой настройкой экран не гаснет, пока приложение открыто и идёт загрузка. Чтобы экран почти не светился, нажмите «Тёмный экран» на экране «Загрузки».
+uk = З цим налаштуванням екран не гасне, поки застосунок відкритий і йде завантаження. Щоб екран майже не світився, натисніть «Темний екран» на екрані «Завантаження».
+pl = Z tym ustawieniem ekran nie gaśnie, gdy aplikacja jest otwarta i trwa pobieranie. Aby ekran prawie nie świecił, naciśnij „Ciemny ekran” na ekranie „Pobieranie”.
+
+[ui_224]
+en = Traffic
+ru = Трафик
+uk = Трафік
+pl = Ruch danych
+
+[ui_225]
+en = All app traffic is counted: downloads, game lists, account sign-ins.
+ru = Считается весь трафик приложения: загрузки, списки игр, вход в аккаунты.
+uk = Рахується весь трафік застосунку: завантаження, списки ігор, вхід в акаунти.
+pl = Liczony jest cały ruch aplikacji: pobieranie, listy gier, logowanie do kont.
+
+[ui_226]
+en = Reset counter
+ru = Сбросить счётчик
+uk = Скинути лічильник
+pl = Wyzeruj licznik
+
+[ui_227]
+en = Reset the traffic counter?
+ru = Обнулить счётчик трафика?
+uk = Обнулити лічильник трафіку?
+pl = Wyzerować licznik ruchu?
+
+[ui_228]
+en = Reset
+ru = Обнулить
+uk = Обнулити
+pl = Wyzeruj
+
+[ui_229]
+en = Now: 
+ru = Сейчас: 
+uk = Зараз: 
+pl = Teraz: 
+
+[ui_230]
+en = battery 
+ru = заряд 
+uk = заряд 
+pl = bateria 
+
+[ui_231]
+en = battery unknown
+ru = заряд неизвестен
+uk = заряд невідомий
+pl = bateria nieznana
+
+[ui_232]
+en = , charging
+ru = , на зарядке
+uk = , заряджається
+pl = , ładuje się
+
+[ui_233]
+en = , battery %.1f °C
+ru = , батарея %.1f °C
+uk = , батарея %.1f °C
+pl = , bateria %.1f °C
+
+[ui_234]
+en = No downloads
+ru = Загрузок нет
+uk = Завантажень немає
+pl = Brak pobierania
+
+[ui_235]
+en = \nqueued: 
+ru = \nв очереди: 
+uk = \nу черзі: 
+pl = \nw kolejce: 
+
+[ui_236]
+en = \n\ntap to exit
+ru = \n\nнажмите, чтобы выйти
+uk = \n\nторкніться, щоб вийти
+pl = \n\ndotknij, aby wyjść
+
+[ui_237]
+en = ·   About
+ru = ·   О приложении
+uk = ·   Про застосунок
+pl = ·   O aplikacji
+
+[ui_238]
+en = About the author and the app
+ru = Об авторе и приложении
+uk = Про автора й застосунок
+pl = O autorze i aplikacji
+
+[ui_239]
+en = Could not open the browser: 
+ru = Не удалось открыть браузер: 
+uk = Не вдалося відкрити браузер: 
+pl = Nie udało się otworzyć przeglądarki: 
+
+[ui_240]
+en = © 2026 H_IDE · made for the 4PDA forum\n
+ru = © 2026 H_IDE · сделано для форума 4PDA\n
+uk = © 2026 H_IDE · зроблено для форуму 4PDA\n
+pl = © 2026 H_IDE · stworzone dla forum 4PDA\n
+
+[ui_241]
+en = Package: com.h_ide4pda.gamecourier\n
+ru = Пакет: com.h_ide4pda.gamecourier\n
+uk = Пакет: com.h_ide4pda.gamecourier\n
+pl = Pakiet: com.h_ide4pda.gamecourier\n
+
+[ui_242]
+en = 4PDA topic: 4pda.to/forum/index.php?showtopic=1130672\nSource code: github.com/H-IDE4PDA/GameCourier\n\n
+ru = Тема на 4PDA: 4pda.to/forum/index.php?showtopic=1130672\nИсходный код: github.com/H-IDE4PDA/GameCourier\n\n
+uk = Тема на 4PDA: 4pda.to/forum/index.php?showtopic=1130672\nВихідний код: github.com/H-IDE4PDA/GameCourier\n\n
+pl = Temat na 4PDA: 4pda.to/forum/index.php?showtopic=1130672\nKod źródłowy: github.com/H-IDE4PDA/GameCourier\n\n
+
+[ui_243]
+en = The app is free. It is distributed under the GPL-3.0 license: you may freely share, study and change it, 
+ru = Приложение бесплатное. Распространяется по лицензии GPL-3.0: его можно свободно распространять, изучать и менять, 
+uk = Застосунок безкоштовний. Поширюється за ліцензією GPL-3.0: його можна вільно поширювати, вивчати й змінювати, 
+pl = Aplikacja jest darmowa. Jest rozpowszechniana na licencji GPL-3.0: można ją swobodnie rozpowszechniać, badać i zmieniać, 
+
+[ui_244]
+en = but changed versions must also stay open and under the same license. The source code is at the link above, 
+ru = но изменённые версии тоже должны оставаться открытыми и под той же лицензией. Исходный код — по ссылке выше, 
+uk = але змінені версії теж мають залишатися відкритими й під тією самою ліцензією. Вихідний код — за посиланням вище, 
+pl = ale zmienione wersje też muszą pozostać otwarte i na tej samej licencji. Kod źródłowy jest pod linkiem powyżej, 
+
+[ui_245]
+en = the license text is at gnu.org/licenses/gpl-3.0.\n\n
+ru = текст лицензии — gnu.org/licenses/gpl-3.0.\n\n
+uk = текст ліцензії — gnu.org/licenses/gpl-3.0.\n\n
+pl = tekst licencji: gnu.org/licenses/gpl-3.0.\n\n
+
+[ui_246]
+en = SECURITY AND DATA\n
+ru = БЕЗОПАСНОСТЬ И ДАННЫЕ\n
+uk = БЕЗПЕКА Й ДАНІ\n
+pl = BEZPIECZEŃSTWO I DANE\n
+
+[ui_247]
+en = • The app connects only to Steam (Valve) and Epic Games servers. It has no servers of its own, no ads, analytics or statistics collection.\n
+ru = • Приложение соединяется только с серверами Steam (Valve) и Epic Games. Своих серверов, рекламы, аналитики и сбора статистики в нём нет.\n
+uk = • Застосунок з’єднується лише із серверами Steam (Valve) та Epic Games. Власних серверів, реклами, аналітики й збору статистики в ньому немає.\n
+pl = • Aplikacja łączy się tylko z serwerami Steam (Valve) i Epic Games. Nie ma własnych serwerów, reklam, analityki ani zbierania statystyk.\n
+
+[ui_248]
+en = • The Steam password goes only to the Steam server: before sending, it is encrypted with Steam's key and sent over a secure connection. The app does not store the password.\n
+ru = • Пароль Steam уходит только на сервер Steam: перед отправкой он шифруется ключом Steam и передаётся по защищённому соединению. Приложение пароль не сохраняет.\n
+uk = • Пароль Steam надсилається лише на сервер Steam: перед надсиланням він шифрується ключем Steam і передається захищеним з’єднанням. Застосунок пароль не зберігає.\n
+pl = • Hasło Steam trafia tylko na serwer Steam: przed wysłaniem jest szyfrowane kluczem Steam i przesyłane bezpiecznym połączeniem. Aplikacja nie zapisuje hasła.\n
+
+[ui_249]
+en = • Epic Games sign-in happens on the official Epic page. The app neither sees nor stores the password — Epic gives it only a one-time sign-in code.\n
+ru = • Вход в Epic Games идёт на официальной странице Epic. Приложение не видит и не сохраняет пароль — Epic передаёт ему только одноразовый код входа.\n
+uk = • Вхід до Epic Games відбувається на офіційній сторінці Epic. Застосунок не бачить і не зберігає пароль — Epic передає йому лише одноразовий код входу.\n
+pl = • Logowanie do Epic Games odbywa się na oficjalnej stronie Epic. Aplikacja nie widzi ani nie zapisuje hasła — Epic przekazuje jej tylko jednorazowy kod logowania.\n
+
+[ui_250]
+en = • Only the sign-in keys are kept on the phone — in the app's private folder, which other apps cannot access; they are not included in cloud backups. The “Sign out” button deletes them.\n
+ru = • На телефоне хранятся только ключи входа — в закрытой папке приложения, куда нет доступа другим приложениям; в облачные резервные копии они не попадают. Кнопка «Выйти» их удаляет.\n
+uk = • На телефоні зберігаються лише ключі входу — у закритій папці застосунку, до якої немає доступу іншим застосункам; у хмарні резервні копії вони не потрапляють. Кнопка «Вийти» їх видаляє.\n
+pl = • Na telefonie przechowywane są tylko klucze logowania — w prywatnym folderze aplikacji, do którego inne aplikacje nie mają dostępu; nie trafiają do kopii zapasowych w chmurze. Przycisk „Wyloguj” je usuwa.\n
+
+[ui_251]
+en = • The work log is kept only on the phone and contains no passwords or sign-in keys. Only you can send it, with the “Share log” button.\n
+ru = • Журнал работы хранится только на телефоне, паролей и ключей входа в нём нет. Отправить его можно только самому, кнопкой «Поделиться логом».\n
+uk = • Журнал роботи зберігається лише на телефоні, паролів і ключів входу в ньому немає. Надіслати його можна лише самостійно, кнопкою «Поділитися логом».\n
+pl = • Dziennik działania jest przechowywany tylko na telefonie i nie zawiera haseł ani kluczy logowania. Możesz go wysłać tylko sam, przyciskiem „Udostępnij log”.\n
+
+[ui_252]
+en = • The source code is open: anyone can verify all this.\n\n
+ru = • Исходный код открыт: всё это может проверить любой.\n\n
+uk = • Вихідний код відкритий: усе це може перевірити будь-хто.\n\n
+pl = • Kod źródłowy jest otwarty: każdy może to sprawdzić.\n\n
+
+[ui_253]
+en = LIABILITY\n
+ru = ОТВЕТСТВЕННОСТЬ\n
+uk = ВІДПОВІДАЛЬНІСТЬ\n
+pl = ODPOWIEDZIALNOŚĆ\n
+
+[ui_254]
+en = The app is provided “as is”, without any warranty. The author is not responsible for the consequences of its use, 
+ru = Приложение предоставляется «как есть», без каких-либо гарантий. Автор не несёт ответственности за последствия его использования, 
+uk = Застосунок надається «як є», без будь-яких гарантій. Автор не несе відповідальності за наслідки його використання, 
+pl = Aplikacja jest udostępniana „tak jak jest”, bez żadnych gwarancji. Autor nie ponosi odpowiedzialności za skutki jej używania, 
+
+[ui_255]
+en = including data loss or problems with accounts, devices or game files. Everyone uses the app at their own risk. 
+ru = в том числе за потерю данных, проблемы с аккаунтами, устройствами или файлами игр. Каждый пользуется приложением на свой страх и риск. 
+uk = зокрема за втрату даних, проблеми з акаунтами, пристроями чи файлами ігор. Кожен користується застосунком на власний ризик. 
+pl = w tym za utratę danych, problemy z kontami, urządzeniami lub plikami gier. Każdy korzysta z aplikacji na własne ryzyko. 
+
+[ui_256]
+en = Compatibility with all devices is not guaranteed; regular updates and personal support are not promised.\n\n
+ru = Совместимость со всеми устройствами не гарантируется, регулярные обновления и личная поддержка не обещаются.\n\n
+uk = Сумісність з усіма пристроями не гарантується, регулярні оновлення й особиста підтримка не обіцяються.\n\n
+pl = Zgodność ze wszystkimi urządzeniami nie jest gwarantowana; regularne aktualizacje i osobiste wsparcie nie są obiecywane.\n\n
+
+[ui_257]
+en = Not a product of Valve or Epic Games and not affiliated with them in any way. Steam is a trademark of Valve Corporation, Epic Games is a trademark of Epic Games, Inc.\n\n
+ru = Не является продуктом Valve или Epic Games и никак с ними не связано. Steam — товарный знак Valve Corporation, Epic Games — товарный знак Epic Games, Inc.\n\n
+uk = Не є продуктом Valve або Epic Games і ніяк із ними не пов’язаний. Steam — торговельна марка Valve Corporation, Epic Games — торговельна марка Epic Games, Inc.\n\n
+pl = Nie jest produktem Valve ani Epic Games i nie jest z nimi w żaden sposób powiązana. Steam jest znakiem towarowym Valve Corporation, Epic Games jest znakiem towarowym Epic Games, Inc.\n\n
+
+[ui_258]
+en = The app uses: Legendary (GPL-3.0), fzstd (MIT), XZ for Java (public domain). 
+ru = В приложении использованы: Legendary (GPL-3.0), fzstd (MIT), XZ for Java (общественное достояние). 
+uk = У застосунку використано: Legendary (GPL-3.0), fzstd (MIT), XZ for Java (суспільне надбання). 
+pl = Aplikacja korzysta z: Legendary (GPL-3.0), fzstd (MIT), XZ for Java (domena publiczna). 
+
+[ui_259]
+en = The Steam protocol follows the open projects SteamKit2, DepotDownloader and SteamDatabase/Protobufs.
+ru = Протокол Steam описан по открытым проектам SteamKit2, DepotDownloader и SteamDatabase/Protobufs.
+uk = Протокол Steam описано за відкритими проєктами SteamKit2, DepotDownloader і SteamDatabase/Protobufs.
+pl = Protokół Steam opisano na podstawie otwartych projektów SteamKit2, DepotDownloader i SteamDatabase/Protobufs.
+
+[ui_260]
+en = H_IDE's profile
+ru = Профиль H_IDE
+uk = Профіль H_IDE
+pl = Profil H_IDE
+
+[ui_261]
+en = 4PDA topic
+ru = Тема на 4PDA
+uk = Тема на 4PDA
+pl = Temat na 4PDA
+
+[ui_262]
+en = Close
+ru = Закрыть
+uk = Закрити
+pl = Zamknij
+
+[ui_263]
+en = Wi-Fi only
+ru = Только Wi-Fi
+uk = Лише Wi-Fi
+pl = Tylko Wi-Fi
+
+[ui_264]
+en = Any network
+ru = Любая сеть
+uk = Будь-яка мережа
+pl = Dowolna sieć
+
+[ui_265]
+en = Mobile only
+ru = Только мобильная
+uk = Лише мобільна
+pl = Tylko komórkowa
+
+[ui_266]
+en = Downloads may use the mobile network.
+ru = Загрузки могут идти через мобильную сеть.
+uk = Завантаження можуть іти через мобільну мережу.
+pl = Pobieranie może korzystać z sieci komórkowej.
+
+[ui_267]
+en = Downloads use Wi-Fi only. On mobile data they wait.
+ru = Загрузки идут только через Wi-Fi. На мобильной сети они ждут.
+uk = Завантаження йдуть лише через Wi-Fi. У мобільній мережі вони чекають.
+pl = Pobieranie działa tylko przez Wi-Fi. W sieci komórkowej czeka.
+
+[ui_268]
+en = update for the computer
+ru = обновление для компьютера
+uk = оновлення для комп’ютера
+pl = aktualizacja dla komputera
+
+[ui_269]
+en = Download cancelled. What was downloaded stays on the phone: “Retry” puts it back in the queue and it continues where it stopped.
+ru = Загрузка отменена. Уже скачанное осталось на телефоне: «Повторить» поставит её в очередь, и она продолжится с того же места.
+uk = Завантаження скасовано. Уже завантажене залишилося на телефоні: «Повторити» поставить його в чергу, і воно продовжиться з того самого місця.
+pl = Pobieranie anulowane. To, co już pobrano, zostało na telefonie: „Ponów” doda je do kolejki i będzie kontynuowane od tego samego miejsca.
+
+[ui_270]
+en = \n\nWhat was downloaded is saved: “Retry” puts the download in the queue and it continues where it stopped.
+ru = \n\nУже скачанное сохранено: «Повторить» поставит загрузку в очередь, и она продолжится с того же места.
+uk = \n\nУже завантажене збережено: «Повторити» поставить завантаження в чергу, і воно продовжиться з того самого місця.
+pl = \n\nPobrane dane są zapisane: „Ponów” doda pobieranie do kolejki i będzie ono kontynuowane od tego samego miejsca.
+
+[ui_271]
+en = \n\nTraffic of this download: Wi-Fi 
+ru = \n\nТрафик этой загрузки: Wi-Fi 
+uk = \n\nТрафік цього завантаження: Wi-Fi 
+pl = \n\nRuch tego pobierania: Wi-Fi 
+
+[ui_272]
+en = , mobile 
+ru = , мобильная сеть 
+uk = , мобільна мережа 
+pl = , sieć komórkowa 
+
+[ui_273]
+en = Remove from list
+ru = Убрать из списка
+uk = Прибрати зі списку
+pl = Usuń z listy
+
+[ui_274]
+en = Retry
+ru = Повторить
+uk = Повторити
+pl = Ponów
+
+[ui_275]
+en = Done! The files are in Download/SteamLibrary on the phone.\n\n
+ru = Готово! Файлы лежат в Download/SteamLibrary на телефоне.\n\n
+uk = Готово! Файли лежать у Download/SteamLibrary на телефоні.\n\n
+pl = Gotowe! Pliki są w Download/SteamLibrary na telefonie.\n\n
+
+[ui_276]
+en = On the computer:\n
+ru = На компьютере:\n
+uk = На комп’ютері:\n
+pl = Na komputerze:\n
+
+[ui_277]
+en = 1. Close Steam.\n
+ru = 1. Закройте Steam.\n
+uk = 1. Закрийте Steam.\n
+pl = 1. Zamknij Steam.\n
+
+[ui_278]
+en = 2. Copy the Download/SteamLibrary/steamapps folder from the phone into the Steam folder (usually C:\\Program Files (x86)\\Steam) or into the folder of another of your Steam libraries, and agree to merge the folders.\n
+ru = 2. Скопируйте с телефона папку Download/SteamLibrary/steamapps в папку Steam (обычно C:\\Program Files (x86)\\Steam) или в папку другой вашей библиотеки Steam и согласитесь объединить папки.\n
+uk = 2. Скопіюйте з телефона папку Download/SteamLibrary/steamapps у папку Steam (зазвичай C:\\Program Files (x86)\\Steam) або в папку іншої вашої бібліотеки Steam і погодьтеся об’єднати папки.\n
+pl = 2. Skopiuj z telefonu folder Download/SteamLibrary/steamapps do folderu Steam (zwykle C:\\Program Files (x86)\\Steam) lub do folderu innej swojej biblioteki Steam i zgódź się na scalenie folderów.\n
+
+[ui_279]
+en = 3. Start Steam: the game will show up as installed.\n\n
+ru = 3. Запустите Steam: игра появится как установленная.\n\n
+uk = 3. Запустіть Steam: гра з’явиться як встановлена.\n\n
+pl = 3. Uruchom Steam: gra pojawi się jako zainstalowana.\n\n
+
+[ui_280]
+en = Game folder: steamapps/common/
+ru = Папка игры: steamapps/common/
+uk = Папка гри: steamapps/common/
+pl = Folder gry: steamapps/common/
+
+[ui_281]
+en = Install file: steamapps/appmanifest_
+ru = Файл установки: steamapps/appmanifest_
+uk = Файл установки: steamapps/appmanifest_
+pl = Plik instalacji: steamapps/appmanifest_
+
+[ui_282]
+en = There was nothing to download.
+ru = Скачивать было нечего.
+uk = Завантажувати не було чого.
+pl = Nie było czego pobierać.
+
+[ui_283]
+en = Done! The update is in Download/SteamUpdates/
+ru = Готово! Обновление лежит в Download/SteamUpdates/
+uk = Готово! Оновлення лежить у Download/SteamUpdates/
+pl = Gotowe! Aktualizacja jest w Download/SteamUpdates/
+
+[ui_284]
+en = 1. Copy this whole folder from the phone to the computer, anywhere.\n
+ru = 1. Скопируйте эту папку с телефона на компьютер целиком, куда угодно.\n
+uk = 1. Скопіюйте цю папку з телефона на комп’ютер повністю, куди завгодно.\n
+pl = 1. Skopiuj cały ten folder z telefonu na komputer, w dowolne miejsce.\n
+
+[ui_285]
+en = 2. Close Steam completely: icon next to the clock → right-click → “Exit Steam”.\n
+ru = 2. Закройте Steam полностью: значок у часов → правой кнопкой → «Выход».\n
+uk = 2. Повністю закрийте Steam: значок біля годинника → правою кнопкою → вихід зі Steam.\n
+pl = 2. Całkowicie zamknij Steam: ikona obok zegara → prawy przycisk → wyjście ze Steam.\n
+
+[ui_286]
+en = 3. Run “Install update.bat” in the folder. It finds the game, builds the new files, checks each one by checksum and updates the appmanifest. If anything does not match, the game files stay unchanged.\n
+ru = 3. Запустите в папке «Установить обновление.bat». Он найдёт игру, соберёт новые файлы, проверит каждый по контрольной сумме и обновит appmanifest. Если что-то не сойдётся, файлы игры не изменятся.\n
+uk = 3. Запустіть у папці «Встановити оновлення.bat». Він знайде гру, збере нові файли, перевірить кожен за контрольною сумою й оновить appmanifest. Якщо щось не збіжиться, файли гри не зміняться.\n
+pl = 3. Uruchom w folderze „Zainstaluj aktualizację.bat”. Znajdzie grę, złoży nowe pliki, sprawdzi każdy sumą kontrolną i zaktualizuje appmanifest. Jeśli coś się nie zgodzi, pliki gry się nie zmienią.\n
+
+[ui_287]
+en = 4. Start Steam: the game will be up to date, nothing more needs downloading.\n\n
+ru = 4. Запустите Steam: игра будет актуальной, докачивать ничего не нужно.\n\n
+uk = 4. Запустіть Steam: гра буде актуальною, нічого докачувати не потрібно.\n\n
+pl = 4. Uruchom Steam: gra będzie aktualna, nic nie trzeba dopobierać.\n\n
+
+[ui_288]
+en = For the next update, copy this game's appmanifest from the computer to the phone again: it changes after installation.
+ru = Для следующего обновления снова скопируйте на телефон appmanifest этой игры с компьютера: после установки он меняется.
+uk = Для наступного оновлення знову скопіюйте на телефон appmanifest цієї гри з комп’ютера: після установки він змінюється.
+pl = Przed następną aktualizacją znowu skopiuj na telefon appmanifest tej gry z komputera: po instalacji się zmienia.
+
+[ui_289]
+en = Done! The game is in Download/EpicGames/
+ru = Готово! Игра лежит в Download/EpicGames/
+uk = Готово! Гра лежить у Download/EpicGames/
+pl = Gotowe! Gra jest w Download/EpicGames/
+
+[ui_290]
+en =  on the phone.\n\n
+ru =  на телефоне.\n\n
+uk =  на телефоні.\n\n
+pl =  na telefonie.\n\n
+
+[ui_291]
+en = On the computer (needs internet for a few minutes; tethering from the phone is enough):\n
+ru = На компьютере (нужен интернет на несколько минут, хватит раздачи с телефона):\n
+uk = На комп’ютері (потрібен інтернет на кілька хвилин, вистачить роздачі з телефона):\n
+pl = Na komputerze (potrzebny internet na kilka minut, wystarczy udostępnianie z telefonu):\n
+
+[ui_292]
+en = 1. In the Epic Games Launcher, start installing the game into a folder, for example C:\\Program Files\\Epic Games.\n
+ru = 1. В Epic Games Launcher начните установку игры в папку, например C:\\Program Files\\Epic Games.\n
+uk = 1. В Epic Games Launcher почніть установку гри в папку, наприклад C:\\Program Files\\Epic Games.\n
+pl = 1. W Epic Games Launcher rozpocznij instalację gry w folderze, np. C:\\Program Files\\Epic Games.\n
+
+[ui_293]
+en = 2. When 2–3% has downloaded, cancel the installation.\n
+ru = 2. Когда скачается 2–3%, отмените установку.\n
+uk = 2. Коли завантажиться 2–3%, скасуйте установку.\n
+pl = 2. Gdy pobierze się 2–3%, anuluj instalację.\n
+
+[ui_294]
+en = 3. Copy the “
+ru = 3. Скопируйте папку «
+uk = 3. Скопіюйте папку «
+pl = 3. Skopiuj folder „
+
+[ui_295]
+en = ” folder from the phone into that folder and replace the files.\n
+ru = » с телефона в эту папку и замените файлы.\n
+uk = » з телефона в цю папку й замініть файли.\n
+pl = ” z telefonu do tego folderu i zastąp pliki.\n
+
+[ui_296]
+en = 4. Start the installation into the same folder again: the launcher checks the files and downloads only what is missing.
+ru = 4. Снова запустите установку в ту же папку: лаунчер проверит файлы и докачает только недостающее.
+uk = 4. Знову запустіть установку в ту саму папку: лаунчер перевірить файли й докачає лише те, чого бракує.
+pl = 4. Ponownie uruchom instalację w tym samym folderze: launcher sprawdzi pliki i dopobierze tylko brakujące.
+
+[svc_001]
+en = Preparing
+ru = Подготовка
+uk = Підготовка
+pl = Przygotowanie
+
+[svc_002]
+en = Waiting for a network connection.
+ru = Жду подключения к сети.
+uk = Чекаю на підключення до мережі.
+pl = Czekam na połączenie z siecią.
+
+[svc_003]
+en = %d%% · %s/s
+ru = %d%% · %s/с
+uk = %d%% · %s/с
+pl = %d%% · %s/s
+
+[svc_004]
+en =  · queued 
+ru =  · в очереди 
+uk =  · у черзі 
+pl =  · w kolejce 
+
+[svc_005]
+en = Could not create the folder 
+ru = Не удалось создать папку 
+uk = Не вдалося створити папку 
+pl = Nie udało się utworzyć folderu 
+
+[svc_006]
+en = Connecting to Steam
+ru = Подключаюсь к Steam
+uk = Підключаюся до Steam
+pl = Łączę się ze Steam
+
+[svc_007]
+en = Reading game data
+ru = Читаю данные игры
+uk = Читаю дані гри
+pl = Czytam dane gry
+
+[svc_008]
+en = ”; updates are made only for the main branch
+ru = », обновления делаются только для основной ветки
+uk = », оновлення робляться лише для основної гілки
+pl = ”, aktualizacje są tworzone tylko dla głównej gałęzi
+
+[svc_009]
+en = Steam does not give this game's files to this account
+ru = Steam не отдаёт файлы этой игры с этого аккаунта
+uk = Steam не віддає файли цієї гри цьому акаунту
+pl = Steam nie udostępnia plików tej gry temu kontu
+
+[svc_010]
+en = The game on the computer is already up to date (build 
+ru = Игра на компьютере уже актуальна (сборка 
+uk = Гра на комп’ютері вже актуальна (збірка 
+pl = Gra na komputerze jest już aktualna (wersja 
+
+[svc_011]
+en = ), there was nothing to download.
+ru = ), скачивать было нечего.
+uk = ), завантажувати не було чого.
+pl = ), nie było czego pobierać.
+
+[svc_012]
+en = The game no longer has the selected depots
+ru = У игры больше нет выбранных депо
+uk = У гри більше немає вибраних депо
+pl = Gra nie ma już wybranych depotów
+
+[svc_013]
+en = Changed files: 
+ru = Изменённых файлов: 
+uk = Змінених файлів: 
+pl = Zmienione pliki: 
+
+[svc_014]
+en = , to delete: 
+ru = , удаляемых: 
+uk = , до видалення: 
+pl = , do usunięcia: 
+
+[svc_015]
+en = \nUpdate folder size: 
+ru = \nРазмер папки обновления: 
+uk = \nРозмір папки оновлення: 
+pl = \nRozmiar folderu aktualizacji: 
+
+[svc_016]
+en = \nTaken from the old files on the computer: chunks 
+ru = \nВзято из старых файлов на компьютере: частей 
+uk = \nВзято зі старих файлів на комп’ютері: частин 
+pl = \nWzięte ze starych plików na komputerze: części 
+
+[svc_017]
+en = Download finished
+ru = Загрузка завершена
+uk = Завантаження завершено
+pl = Pobieranie zakończone
+
+[svc_018]
+en = Download cancelled
+ru = Загрузка отменена
+uk = Завантаження скасовано
+pl = Pobieranie anulowane
+
+[svc_019]
+en = Download error
+ru = Ошибка загрузки
+uk = Помилка завантаження
+pl = Błąd pobierania
+
+[net_001]
+en = mobile network only
+ru = только мобильная сеть
+uk = лише мобільна мережа
+pl = tylko sieć komórkowa
+
+[net_002]
+en = any network
+ru = любая сеть
+uk = будь-яка мережа
+pl = dowolna sieć
+
+[net_003]
+en = Wi-Fi only
+ru = только Wi-Fi
+uk = лише Wi-Fi
+pl = tylko Wi-Fi
+
+[net_004]
+en = Waiting for a charger: “Download only while charging” is on.
+ru = Жду зарядку: включено «Качать только на зарядке».
+uk = Чекаю на зарядку: увімкнено «Завантажувати лише під час заряджання».
+pl = Czekam na ładowarkę: włączone jest „Pobieraj tylko podczas ładowania”.
+
+[net_005]
+en = Paused: battery 
+ru = Пауза: заряд 
+uk = Пауза: заряд 
+pl = Pauza: bateria 
+
+[net_006]
+en = %, threshold 
+ru = %, порог 
+uk = %, поріг 
+pl = %, próg 
+
+[net_007]
+en = %. Plug in a charger and the download resumes by itself.
+ru = %. Подключите зарядку — загрузка продолжится сама.
+uk = %. Підключіть зарядку — завантаження продовжиться саме.
+pl = %. Podłącz ładowarkę, a pobieranie wznowi się samo.
+
+[net_008]
+en = Paused: the phone is overheating
+ru = Пауза: телефон перегрелся
+uk = Пауза: телефон перегрівся
+pl = Pauza: telefon się przegrzał
+
+[net_009]
+en =  (battery %.1f °C)
+ru =  (батарея %.1f °C)
+uk =  (батарея %.1f °C)
+pl =  (bateria %.1f °C)
+
+[net_010]
+en = . The download resumes when it cools to 
+ru = . Загрузка продолжится, когда он остынет до 
+uk = . Завантаження продовжиться, коли він охолоне до 
+pl = . Pobieranie wznowi się, gdy ostygnie do 
+
+[net_011]
+en = Waiting for Wi-Fi: no network right now.
+ru = Жду Wi-Fi: сейчас нет сети.
+uk = Чекаю на Wi-Fi: зараз немає мережі.
+pl = Czekam na Wi-Fi: teraz brak sieci.
+
+[net_012]
+en = Waiting for mobile network: no network right now.
+ru = Жду мобильную сеть: сейчас нет сети.
+uk = Чекаю на мобільну мережу: зараз немає мережі.
+pl = Czekam na sieć komórkową: teraz brak sieci.
+
+[net_013]
+en = Waiting for Wi-Fi: now on 
+ru = Жду Wi-Fi: сейчас 
+uk = Чекаю на Wi-Fi: зараз 
+pl = Czekam na Wi-Fi: teraz 
+
+[net_014]
+en = mobile network
+ru = мобильная сеть
+uk = мобільна мережа
+pl = sieć komórkowa
+
+[net_015]
+en = another network
+ru = другая сеть
+uk = інша мережа
+pl = inna sieć
+
+[net_016]
+en = , downloads do not use it. The network mode is changed on the “Downloads” screen.
+ru = , с неё загрузка не идёт. Режим сети меняется на экране «Загрузки».
+uk = , через неї завантаження не йде. Режим мережі змінюється на екрані «Завантаження».
+pl = , przez nią pobieranie nie działa. Tryb sieci zmienisz na ekranie „Pobieranie”.
+
+[net_017]
+en = Waiting for mobile network: now on Wi-Fi. Turn off Wi-Fi or choose “Any network” on the “Downloads” screen.
+ru = Жду мобильную сеть: сейчас Wi-Fi. Отключите Wi-Fi или выберите «Любая сеть» на экране «Загрузки».
+uk = Чекаю на мобільну мережу: зараз Wi-Fi. Вимкніть Wi-Fi або виберіть «Будь-яка мережа» на екрані «Завантаження».
+pl = Czekam na sieć komórkową: teraz jest Wi-Fi. Wyłącz Wi-Fi albo wybierz „Dowolna sieć” na ekranie „Pobieranie”.
+
+[net_018]
+en = The network asks you to sign in on its page (like in a café). Open the browser and connect — the download starts by itself.
+ru = Сеть просит войти через свою страницу (как бывает в кафе). Откройте браузер и подключитесь — загрузка начнётся сама.
+uk = Мережа просить увійти через свою сторінку (як буває в кафе). Відкрийте браузер і підключіться — завантаження почнеться саме.
+pl = Sieć prosi o zalogowanie na swojej stronie (jak w kawiarni). Otwórz przeglądarkę i połącz się — pobieranie zacznie się samo.
+
+[net_019]
+en = Network connected, checking the internet…
+ru = Сеть подключена, проверяю интернет…
+uk = Мережу підключено, перевіряю інтернет…
+pl = Sieć połączona, sprawdzam internet…
+
+[steam_001]
+en = Sign in to Steam first
+ru = Нужно войти в Steam
+uk = Потрібно увійти в Steam
+pl = Trzeba zalogować się do Steam
+
+[epics_001]
+en = Sign in to Epic Games first
+ru = Нужно войти в Epic Games
+uk = Потрібно увійти в Epic Games
+pl = Trzeba zalogować się do Epic Games
+
+[queue_001]
+en = Queued
+ru = В очереди
+uk = У черзі
+pl = W kolejce
+
+[queue_002]
+en = ” is already downloading.
+ru = » уже качается.
+uk = » уже завантажується.
+pl = ” już się pobiera.
+
+[queue_003]
+en = ” is already in the queue.
+ru = » уже в очереди.
+uk = » уже в черзі.
+pl = ” jest już w kolejce.
+
+[queue_004]
+en = Download of “
+ru = Загрузка «
+uk = Завантаження «
+pl = Pobieranie „
+
+[queue_005]
+en = ” started.
+ru = » началась.
+uk = » почалося.
+pl = ” rozpoczęte.
+
+[queue_006]
+en = The queue is full: it already has 
+ru = Очередь заполнена: в ней уже 
+uk = Черга заповнена: у ній уже 
+pl = Kolejka jest pełna: jest w niej już 
+
+[queue_007]
+en =  downloads.
+ru =  загрузок.
+uk =  завантажень.
+pl =  pobrań.
+
+[queue_008]
+en = ” added to the queue: 
+ru = » добавлена в очередь: 
+uk = » додано в чергу: 
+pl = ” dodano do kolejki: 
+
+[queue_009]
+en = Starting
+ru = Запуск
+uk = Запуск
+pl = Uruchamianie
+
+[queue_010]
+en = Done
+ru = Готово
+uk = Готово
+pl = Gotowe
+
+[queue_011]
+en = Cancelled
+ru = Отменено
+uk = Скасовано
+pl = Anulowano
+
+[queue_012]
+en = Error
+ru = Ошибка
+uk = Помилка
+pl = Błąd
+
+[queue_013]
+en = Cancelling…
+ru = Отменяю…
+uk = Скасовую…
+pl = Anuluję…
+
+[queue_014]
+en = Interrupted. Tap “Resume” — the download continues where it stopped.
+ru = Прервано. Нажмите «Продолжить» — загрузка пойдёт с того же места.
+uk = Перервано. Натисніть «Продовжити» — завантаження піде з того самого місця.
+pl = Przerwano. Naciśnij „Wznów” — pobieranie będzie kontynuowane od tego samego miejsca.
+
+[dl_001]
+en = Getting the list of download servers
+ru = Получаю список серверов загрузки
+uk = Отримую список серверів завантаження
+pl = Pobieram listę serwerów pobierania
+
+[dl_002]
+en = Depot key 
+ru = Ключ депо 
+uk = Ключ депо 
+pl = Klucz depotu 
+
+[dl_003]
+en = Depot manifest 
+ru = Манифест депо 
+uk = Маніфест депо 
+pl = Manifest depotu 
+
+[dl_004]
+en = Preparing files
+ru = Подготавливаю файлы
+uk = Готую файли
+pl = Przygotowuję pliki
+
+[dl_005]
+en = Files did not match the manifest after downloading again: 
+ru = Файлы не сошлись с манифестом после повторной загрузки: 
+uk = Файли не збіглися з маніфестом після повторного завантаження: 
+pl = Pliki nie zgadzają się z manifestem po ponownym pobraniu: 
+
+[dl_006]
+en =  (for example, 
+ru =  (например, 
+uk =  (наприклад, 
+pl =  (np. 
+
+[dl_007]
+en = Writing appmanifest
+ru = Записываю appmanifest
+uk = Записую appmanifest
+pl = Zapisuję appmanifest
+
+[dl_008]
+en = Checking files
+ru = Проверяю файлы
+uk = Перевіряю файли
+pl = Sprawdzam pliki
+
+[dl_009]
+en = Checking files 
+ru = Проверяю файлы 
+uk = Перевіряю файли 
+pl = Sprawdzam pliki 
+
+[dl_010]
+en = Steam denied access to depot 
+ru = Steam не дал доступ к депо 
+uk = Steam не дав доступу до депо 
+pl = Steam nie dał dostępu do depotu 
+
+[dl_011]
+en = New manifest of depot 
+ru = Новый манифест депо 
+uk = Новий маніфест депо 
+pl = Nowy manifest depotu 
+
+[dl_012]
+en = Old manifest of depot 
+ru = Старый манифест депо 
+uk = Старий маніфест депо 
+pl = Stary manifest depotu 
+
+[dl_013]
+en = Steam did not give the manifest of the version installed on the computer (depot 
+ru = Steam не отдал манифест версии, которая стоит на компьютере (депо 
+uk = Steam не віддав маніфест версії, яка стоїть на комп’ютері (депо 
+pl = Steam nie udostępnił manifestu wersji zainstalowanej na komputerze (depot 
+
+[dl_014]
+en = Comparing versions
+ru = Сравниваю версии
+uk = Порівнюю версії
+pl = Porównuję wersje
+
+[dl_015]
+en = Writing update files
+ru = Записываю файлы обновления
+uk = Записую файли оновлення
+pl = Zapisuję pliki aktualizacji
+
+[dl_016]
+en = Download
+ru = Загрузка
+uk = Завантаження
+pl = Pobieranie
+
+[epic_001]
+en = Getting the Epic manifest
+ru = Получаю манифест Epic
+uk = Отримую маніфест Epic
+pl = Pobieram manifest Epic
+
+[patch_001]
+en = This is not a Steam appmanifest file
+ru = Это не файл appmanifest Steam
+uk = Це не файл appmanifest Steam
+pl = To nie jest plik appmanifest Steam
+
+[patch_002]
+en = The file has no appid
+ru = В файле нет appid
+uk = У файлі немає appid
+pl = W pliku nie ma appid
+
+[patch_003]
+en = The file has no installdir
+ru = В файле нет installdir
+uk = У файлі немає installdir
+pl = W pliku nie ma installdir
+
+[patch_004]
+en = The file has no installed depots: the game on the computer is not fully installed
+ru = В файле нет установленных депо: игра на компьютере не установлена до конца
+uk = У файлі немає встановлених депо: гру на комп’ютері встановлено не до кінця
+pl = W pliku nie ma zainstalowanych depotów: gra na komputerze nie jest w pełni zainstalowana
+
+[ui_lq]
+en = “
+ru = «
+uk = «
+pl = „
+
+[ui_rq]
+en = ”
+ru = »
+uk = »
+pl = ”
+
+[file_bat]
+en = Install update.bat
+ru = Установить обновление.bat
+uk = Встановити оновлення.bat
+pl = Zainstaluj aktualizację.bat
+
+[file_readme_name]
+en = HOW TO INSTALL.txt
+ru = КАК УСТАНОВИТЬ.txt
+uk = ЯК ВСТАНОВИТИ.txt
+pl = JAK ZAINSTALOWAĆ.txt
+
+[file_hint_name]
+en = HOW TO USE.txt
+ru = КАК ПОЛЬЗОВАТЬСЯ.txt
+uk = ЯК КОРИСТУВАТИСЯ.txt
+pl = JAK KORZYSTAĆ.txt
+
+[file_readme_head]
+en = Update for “%s”: %d → %d\n\n
+ru = Обновление «%s»: %d → %d\n\n
+uk = Оновлення «%s»: %d → %d\n\n
+pl = Aktualizacja „%s”: %d → %d\n\n
+
+[file_readme]
+en = How to install on the computer:\n\n1. Copy this whole folder from the phone to the computer, anywhere (for example, to the desktop).\n2. Close Steam completely: icon next to the clock → right-click → “Exit Steam”.\n3. Double-click “Install update.bat”.\n   The installer finds the game in your Steam libraries, builds the new files from the old ones and from data.bin,\n   checks every file by checksum and updates the appmanifest.\n   If even one file does not match, the game files stay as they were.\n4. Start Steam. The game will be updated, nothing more needs downloading.\n\nYou can delete this folder after installation.\nIf the installation was interrupted (the computer turned off), just run it again.\n
+ru = Как установить на компьютере:\n\n1. Скопируйте с телефона всю эту папку на компьютер, куда угодно (например, на рабочий стол).\n2. Закройте Steam полностью: значок у часов → правой кнопкой → «Выход».\n3. Запустите «Установить обновление.bat» двойным щелчком.\n   Установщик сам найдёт игру в библиотеках Steam, соберёт новые файлы из старых и из data.bin,\n   проверит каждый файл по контрольной сумме и обновит appmanifest.\n   Если хоть один файл не сойдётся, файлы игры останутся как были.\n4. Запустите Steam. Игра будет обновлённой, докачивать ничего не нужно.\n\nПосле установки эту папку можно удалить.\nЕсли установка прервалась (выключился компьютер), просто запустите её ещё раз.\n
+uk = Як встановити на комп’ютері:\n\n1. Скопіюйте з телефона всю цю папку на комп’ютер, куди завгодно (наприклад, на робочий стіл).\n2. Повністю закрийте Steam: значок біля годинника → правою кнопкою → вихід зі Steam.\n3. Запустіть «Встановити оновлення.bat» подвійним клацанням.\n   Інсталятор сам знайде гру в бібліотеках Steam, збере нові файли зі старих і з data.bin,\n   перевірить кожен файл за контрольною сумою й оновить appmanifest.\n   Якщо хоч один файл не збіжиться, файли гри залишаться як були.\n4. Запустіть Steam. Гру буде оновлено, нічого докачувати не потрібно.\n\nПісля установки цю папку можна видалити.\nЯкщо установка перервалася (вимкнувся комп’ютер), просто запустіть її ще раз.\n
+pl = Jak zainstalować na komputerze:\n\n1. Skopiuj z telefonu cały ten folder na komputer, w dowolne miejsce (na przykład na pulpit).\n2. Całkowicie zamknij Steam: ikona obok zegara → prawy przycisk → wyjście ze Steam.\n3. Uruchom „Zainstaluj aktualizację.bat” dwukrotnym kliknięciem.\n   Instalator sam znajdzie grę w bibliotekach Steam, złoży nowe pliki ze starych i z data.bin,\n   sprawdzi każdy plik sumą kontrolną i zaktualizuje appmanifest.\n   Jeśli choć jeden plik się nie zgodzi, pliki gry zostaną bez zmian.\n4. Uruchom Steam. Gra będzie zaktualizowana, nic nie trzeba dopobierać.\n\nPo instalacji ten folder można usunąć.\nJeśli instalacja została przerwana (komputer się wyłączył), po prostu uruchom ją jeszcze raz.\n
+
+[file_hint]
+en = GameCourier updates folder.\n\nPut appmanifest_*.acf files from the computer here. They are in the steamapps folder of the Steam library where the game is installed (usually C:\\Program Files (x86)\\Steam\\steamapps). The number in the file name is the game's Steam ID (for example, 730 is Counter-Strike 2). You can put them all at once: the app shows which games have updates.\n\nUpdates are downloaded here too, each into a folder named after the game. Move such a folder to the computer and run “Install update.bat” in it.\n\nAfter the update is installed, the appmanifest on the computer changes. Before the next update, copy it here again, replacing the old one.\n
+ru = Папка обновлений GameCourier.\n\nСюда кладите файлы appmanifest_*.acf с компьютера. Они лежат в папке steamapps той библиотеки Steam, где стоит игра (обычно C:\\Program Files (x86)\\Steam\\steamapps). Число в имени файла — номер игры в Steam (например, 730 — Counter-Strike 2). Можно класть сразу все: приложение покажет, для каких игр есть обновления.\n\nОбновления скачиваются сюда же, каждое в папку с названием игры. Перенесите такую папку на компьютер и запустите в ней «Установить обновление.bat».\n\nПосле установки обновления appmanifest на компьютере меняется. Перед следующим обновлением скопируйте его сюда заново, с заменой.\n
+uk = Папка оновлень GameCourier.\n\nСюди кладіть файли appmanifest_*.acf з комп’ютера. Вони лежать у папці steamapps тієї бібліотеки Steam, де встановлено гру (зазвичай C:\\Program Files (x86)\\Steam\\steamapps). Число в назві файлу — номер гри в Steam (наприклад, 730 — Counter-Strike 2). Можна класти всі одразу: застосунок покаже, для яких ігор є оновлення.\n\nОновлення завантажуються сюди ж, кожне в папку з назвою гри. Перенесіть таку папку на комп’ютер і запустіть у ній «Встановити оновлення.bat».\n\nПісля установки оновлення appmanifest на комп’ютері змінюється. Перед наступним оновленням скопіюйте його сюди знову, із заміною.\n
+pl = Folder aktualizacji GameCourier.\n\nTutaj wrzucaj pliki appmanifest_*.acf z komputera. Leżą w folderze steamapps tej biblioteki Steam, w której zainstalowana jest gra (zwykle C:\\Program Files (x86)\\Steam\\steamapps). Liczba w nazwie pliku to numer gry w Steam (np. 730 to Counter-Strike 2). Możesz wrzucić wszystkie naraz: aplikacja pokaże, które gry mają aktualizacje.\n\nAktualizacje pobierają się tutaj, każda do folderu z nazwą gry. Przenieś taki folder na komputer i uruchom w nim „Zainstaluj aktualizację.bat”.\n\nPo zainstalowaniu aktualizacji appmanifest na komputerze się zmienia. Przed następną aktualizacją skopiuj go tutaj ponownie, z zastąpieniem.\n
+
+[pc_unexpected]
+en = Unexpected error: {0}
+ru = Непредвиденная ошибка: {0}
+uk = Неочікувана помилка: {0}
+pl = Nieoczekiwany błąd: {0}
+
+[pc_press_enter]
+en = Press Enter to close this window.
+ru = Нажмите Enter, чтобы закрыть окно.
+uk = Натисніть Enter, щоб закрити вікно.
+pl = Naciśnij Enter, aby zamknąć okno.
+
+[pc_error]
+en = ERROR: {0}
+ru = ОШИБКА: {0}
+uk = ПОМИЛКА: {0}
+pl = BŁĄD: {0}
+
+[pc_header]
+en = Update for “{0}”: build {1} → {2}
+ru = Обновление «{0}»: сборка {1} → {2}
+uk = Оновлення «{0}»: збірка {1} → {2}
+pl = Aktualizacja „{0}”: wersja {1} → {2}
+
+[pc_counts]
+en = Changed files: {0}, to delete: {1}
+ru = Изменённых файлов: {0}, удаляемых: {1}
+uk = Змінених файлів: {0}, до видалення: {1}
+pl = Zmienione pliki: {0}, do usunięcia: {1}
+
+[pc_data_short]
+en = data.bin is incomplete ({0} of {1} bytes). Copy the update folder from the phone again.
+ru = Файл data.bin неполный ({0} из {1} байт). Скопируйте папку обновления с телефона ещё раз.
+uk = Файл data.bin неповний ({0} з {1} байт). Скопіюйте папку оновлення з телефона ще раз.
+pl = Plik data.bin jest niekompletny ({0} z {1} bajtów). Skopiuj folder aktualizacji z telefonu jeszcze raz.
+
+[pc_library]
+en = Steam library: {0}
+ru = Библиотека Steam: {0}
+uk = Бібліотека Steam: {0}
+pl = Biblioteka Steam: {0}
+
+[pc_no_game_dir]
+en = Game folder not found: {0}
+ru = Не найдена папка игры: {0}
+uk = Не знайдено папку гри: {0}
+pl = Nie znaleziono folderu gry: {0}
+
+[pc_already]
+en = The game is already updated to build {0}. Nothing to do.
+ru = Игра уже обновлена до сборки {0}. Ничего делать не нужно.
+uk = Гру вже оновлено до збірки {0}. Нічого робити не потрібно.
+pl = Gra jest już zaktualizowana do wersji {0}. Nic nie trzeba robić.
+
+[pc_state_flags]
+en = Note: Steam marked the game as incomplete or waiting for an update (StateFlags {0}). Continuing.
+ru = Внимание: Steam отметил игру как незаконченную или ждущую обновления (StateFlags {0}). Продолжаю.
+uk = Увага: Steam позначив гру як незавершену або таку, що чекає на оновлення (StateFlags {0}). Продовжую.
+pl = Uwaga: Steam oznaczył grę jako niedokończoną lub czekającą na aktualizację (StateFlags {0}). Kontynuuję.
+
+[pc_resume]
+en = Continuing the interrupted installation.
+ru = Продолжаю прерванную установку.
+uk = Продовжую перервану установку.
+pl = Kontynuuję przerwaną instalację.
+
+[pc_done]
+en = Done! The game is updated to build {0}. Start Steam: nothing more needs downloading.
+ru = Готово! Игра обновлена до сборки {0}. Запускайте Steam: докачивать ничего не нужно.
+uk = Готово! Гру оновлено до збірки {0}. Запускайте Steam: нічого докачувати не потрібно.
+pl = Gotowe! Gra zaktualizowana do wersji {0}. Uruchom Steam: nic nie trzeba dopobierać.
+
+[pc_can_delete]
+en = You can delete the update folder now.
+ru = Папку обновления теперь можно удалить.
+uk = Тепер папку оновлення можна видалити.
+pl = Folder aktualizacji można teraz usunąć.
+
+[pc_no_plan]
+en = patch.txt is missing next to the installer. Copy the whole update folder.
+ru = Нет файла patch.txt рядом с установщиком. Скопируйте папку обновления целиком.
+uk = Поруч з інсталятором немає файлу patch.txt. Скопіюйте папку оновлення повністю.
+pl = Obok instalatora brakuje pliku patch.txt. Skopiuj cały folder aktualizacji.
+
+[pc_format]
+en = Unknown update format version: {0}
+ru = Неизвестная версия формата обновления: {0}
+uk = Невідома версія формату оновлення: {0}
+pl = Nieznana wersja formatu aktualizacji: {0}
+
+[pc_plan_broken]
+en = patch.txt is damaged (line {0}: {1}). Copy the update folder again.
+ru = patch.txt повреждён (строка {0}: {1}). Скопируйте папку обновления ещё раз.
+uk = patch.txt пошкоджено (рядок {0}: {1}). Скопіюйте папку оновлення ще раз.
+pl = Plik patch.txt jest uszkodzony (wiersz {0}: {1}). Skopiuj folder aktualizacji jeszcze raz.
+
+[pc_plan_short]
+en = patch.txt is incomplete. Copy the update folder from the phone again.
+ru = patch.txt неполный. Скопируйте папку обновления с телефона ещё раз.
+uk = patch.txt неповний. Скопіюйте папку оновлення з телефона ще раз.
+pl = Plik patch.txt jest niekompletny. Skopiuj folder aktualizacji z telefonu jeszcze raz.
+
+[pc_bad_path]
+en = Invalid path in the update: {0}
+ru = Недопустимый путь в обновлении: {0}
+uk = Неприпустимий шлях в оновленні: {0}
+pl = Niedozwolona ścieżka w aktualizacji: {0}
+
+[pc_no_acf_in]
+en = {1} is not in {0}
+ru = В папке {0} нет {1}
+uk = У папці {0} немає {1}
+pl = W folderze {0} nie ma pliku {1}
+
+[pc_read_failed]
+en = Could not read {0}: {1}
+ru = Не удалось прочитать {0}: {1}
+uk = Не вдалося прочитати {0}: {1}
+pl = Nie udało się odczytać {0}: {1}
+
+[pc_not_found_quiet]
+en = The game was not found in any Steam library.
+ru = Не нашёл игру ни в одной библиотеке Steam.
+uk = Не знайшов гру в жодній бібліотеці Steam.
+pl = Nie znaleziono gry w żadnej bibliotece Steam.
+
+[pc_not_found]
+en = {0} was not found in the Steam libraries.
+ru = Не нашёл {0} в библиотеках Steam.
+uk = Не знайшов {0} у бібліотеках Steam.
+pl = Nie znaleziono {0} w bibliotekach Steam.
+
+[pc_ask_path]
+en = Enter the path to the steamapps folder where the game is installed (for example D:\\SteamLibrary\\steamapps):
+ru = Введите путь к папке steamapps, где установлена игра (например D:\\SteamLibrary\\steamapps):
+uk = Введіть шлях до папки steamapps, де встановлено гру (наприклад D:\\SteamLibrary\\steamapps):
+pl = Podaj ścieżkę do folderu steamapps, w którym zainstalowana jest gra (np. D:\\SteamLibrary\\steamapps):
+
+[pc_no_path]
+en = No path entered.
+ru = Путь не введён.
+uk = Шлях не введено.
+pl = Nie podano ścieżki.
+
+[pc_steam_running_quiet]
+en = Steam is running. Close it and start the installation again.
+ru = Steam запущен. Закройте его и запустите установку снова.
+uk = Steam запущено. Закрийте його і запустіть установку знову.
+pl = Steam jest uruchomiony. Zamknij go i uruchom instalację ponownie.
+
+[pc_steam_running]
+en = Steam is running. Close it completely (icon next to the clock → right-click → “Exit Steam”) and press Enter.
+ru = Steam запущен. Закройте его полностью (значок у часов → правой кнопкой → «Выход») и нажмите Enter.
+uk = Steam запущено. Повністю закрийте його (значок біля годинника → правою кнопкою → вихід зі Steam) і натисніть Enter.
+pl = Steam jest uruchomiony. Zamknij go całkowicie (ikona obok zegara → prawy przycisk → wyjście ze Steam) i naciśnij Enter.
+
+[pc_other_version]
+en = This update was made for another version of the game: the computer has build {0}, but the update is for build {1}.\nCopy a fresh appmanifest_{2}.acf to the phone and download the update again. Game files were not changed.
+ru = Это обновление сделано для другой версии игры: на компьютере сборка {0}, а обновление рассчитано на сборку {1}.\nСкопируйте на телефон свежий appmanifest_{2}.acf и скачайте обновление заново. Файлы игры не изменены.
+uk = Це оновлення зроблено для іншої версії гри: на комп’ютері збірка {0}, а оновлення розраховане на збірку {1}.\nСкопіюйте на телефон свіжий appmanifest_{2}.acf і завантажте оновлення заново. Файли гри не змінено.
+pl = Ta aktualizacja jest dla innej wersji gry: na komputerze jest wersja {0}, a aktualizacja jest przeznaczona dla wersji {1}.\nSkopiuj na telefon aktualny plik appmanifest_{2}.acf i pobierz aktualizację ponownie. Pliki gry nie zostały zmienione.
+
+[pc_no_space]
+en = Not enough space on drive {0}: {1} needed, {2} free.
+ru = Мало места на диске {0}: нужно {1}, свободно {2}.
+uk = Замало місця на диску {0}: потрібно {1}, вільно {2}.
+pl = Za mało miejsca na dysku {0}: potrzeba {1}, wolne {2}.
+
+[pc_locked]
+en = The file is in use by another program: {0}\nClose the game and Steam and start the installation again. Game files were not changed.
+ru = Файл занят другой программой: {0}\nЗакройте игру и Steam и запустите установку снова. Файлы игры не изменены.
+uk = Файл зайнятий іншою програмою: {0}\nЗакрийте гру та Steam і запустіть установку знову. Файли гри не змінено.
+pl = Plik jest używany przez inny program: {0}\nZamknij grę i Steam, a potem uruchom instalację ponownie. Pliki gry nie zostały zmienione.
+
+[pc_no_write_file]
+en = No permission to write to {0}\nRun the installation as administrator. Game files were not changed.
+ru = Нет прав на запись в {0}\nЗапустите установку от имени администратора. Файлы игры не изменены.
+uk = Немає прав на запис у {0}\nЗапустіть установку від імені адміністратора. Файли гри не змінено.
+pl = Brak uprawnień do zapisu w {0}\nUruchom instalację jako administrator. Pliki gry nie zostały zmienione.
+
+[pc_no_write_dir]
+en = No permission to write to the game folder {0}\nRight-click “{1}” → “Run as administrator”. Game files were not changed.
+ru = Нет прав на запись в папку игры {0}\nЗапустите «{1}» правой кнопкой → «Запуск от имени администратора». Файлы игры не изменены.
+uk = Немає прав на запис у папку гри {0}\nЗапустіть «{1}» правою кнопкою → «Запуск від імені адміністратора». Файли гри не змінено.
+pl = Brak uprawnień do zapisu w folderze gry {0}\nKliknij „{1}” prawym przyciskiem → „Uruchom jako administrator”. Pliki gry nie zostały zmienione.
+
+[pc_cant_write_dir]
+en = Cannot write to the game folder {0}: {1}. Game files were not changed.
+ru = Не получается записать в папку игры {0}: {1}. Файлы игры не изменены.
+uk = Не вдається записати в папку гри {0}: {1}. Файли гри не змінено.
+pl = Nie można zapisać w folderze gry {0}: {1}. Pliki gry nie zostały zmienione.
+
+[pc_missing_src]
+en = file {0} is missing
+ru = нет файла {0}
+uk = немає файлу {0}
+pl = brak pliku {0}
+
+[pc_data_broken]
+en = data.bin is damaged
+ru = data.bin повреждён
+uk = data.bin пошкоджено
+pl = plik data.bin jest uszkodzony
+
+[pc_local_differs]
+en = file {0} on the computer differs from build {1}
+ru = файл {0} на компьютере отличается от сборки {1}
+uk = файл {0} на комп’ютері відрізняється від збірки {1}
+pl = plik {0} na komputerze różni się od wersji {1}
+
+[pc_building]
+en = Building files
+ru = Собираю файлы
+uk = Збираю файли
+pl = Składam pliki
+
+[pc_hash_mismatch]
+en = checksum mismatch
+ru = контрольная сумма не совпала
+uk = контрольна сума не збіглася
+pl = suma kontrolna się nie zgadza
+
+[pc_no_write_build]
+en = No permission to write to the game folder. Run the installation as administrator. Game files were not changed.
+ru = Нет прав на запись в папку игры. Запустите установку от имени администратора. Файлы игры не изменены.
+uk = Немає прав на запис у папку гри. Запустіть установку від імені адміністратора. Файли гри не змінено.
+pl = Brak uprawnień do zapisu w folderze gry. Uruchom instalację jako administrator. Pliki gry nie zostały zmienione.
+
+[pc_disk_error]
+en = Disk error while building files: {0}. Game files were not changed.
+ru = Ошибка диска при сборке файлов: {0}. Файлы игры не изменены.
+uk = Помилка диска під час збирання файлів: {0}. Файли гри не змінено.
+pl = Błąd dysku podczas składania plików: {0}. Pliki gry nie zostały zmienione.
+
+[pc_and_more]
+en =   … and {0} more
+ru =   … и ещё {0}
+uk =   … і ще {0}
+pl =   … i jeszcze {0}
+
+[pc_hint_copy]
+en = The update folder was copied with errors. Copy it from the phone again.
+ru = Папка обновления скопировалась с ошибками. Скопируйте её с телефона ещё раз.
+uk = Папка оновлення скопіювалася з помилками. Скопіюйте її з телефона ще раз.
+pl = Folder aktualizacji skopiował się z błędami. Skopiuj go z telefonu jeszcze raz.
+
+[pc_hint_local]
+en = The game files on the computer differ from build {0}. Verify the integrity of the game files in Steam (needs internet) or download the update again.
+ru = Файлы игры на компьютере отличаются от сборки {0}. Проверьте целостность файлов игры в Steam (нужен интернет) или скачайте обновление заново.
+uk = Файли гри на комп’ютері відрізняються від збірки {0}. Перевірте цілісність файлів гри в Steam (потрібен інтернет) або завантажте оновлення заново.
+pl = Pliki gry na komputerze różnią się od wersji {0}. Sprawdź spójność plików gry w Steam (potrzebny internet) albo pobierz aktualizację ponownie.
+
+[pc_hint_manifest]
+en = The built files do not match the manifest. Download the update again.
+ru = Собранные файлы не совпали с манифестом. Скачайте обновление заново.
+uk = Зібрані файли не збіглися з маніфестом. Завантажте оновлення заново.
+pl = Złożone pliki nie zgadzają się z manifestem. Pobierz aktualizację ponownie.
+
+[pc_failed_files]
+en = Files that could not be built: {0}. {1} Game files were not changed.
+ru = Не собрались файлы: {0}. {1} Файлы игры не изменены.
+uk = Не вдалося зібрати файлів: {0}. {1} Файли гри не змінено.
+pl = Nie udało się złożyć plików: {0}. {1} Pliki gry nie zostały zmienione.
+
+[pc_all_built]
+en = Files built and verified: {0}.
+ru = Файлы собраны и проверены: {0}.
+uk = Файли зібрано й перевірено: {0}.
+pl = Pliki złożone i sprawdzone: {0}.
+
+[pc_delete_failed]
+en = Could not delete {0}: {1}
+ru = Не удалось удалить {0}: {1}
+uk = Не вдалося видалити {0}: {1}
+pl = Nie udało się usunąć {0}: {1}
+
+[pc_replaced]
+en = Files replaced: {0}, old files deleted: {1}.
+ru = Заменено файлов: {0}, удалено старых: {1}.
+uk = Замінено файлів: {0}, видалено старих: {1}.
+pl = Zastąpione pliki: {0}, usunięte stare: {1}.
+
+[pc_acf_updated]
+en = appmanifest updated (copy of the old one: {0}).
+ru = appmanifest обновлён (копия старого: {0}).
+uk = appmanifest оновлено (копія старого: {0}).
+pl = Zaktualizowano appmanifest (kopia starego: {0}).
+
+[pc_progress]
+en = {0}: {1}% ({2} of {3})
+ru = {0}: {1}% ({2} из {3})
+uk = {0}: {1}% ({2} з {3})
+pl = {0}: {1}% ({2} z {3})
+
+[pc_gb]
+en =  GB
+ru =  ГБ
+uk =  ГБ
+pl =  GB
+
+[pc_mb]
+en =  MB
+ru =  МБ
+uk =  МБ
+pl =  MB
+
+[pc_kb]
+en =  KB
+ru =  КБ
+uk =  КБ
+pl =  KB
+
