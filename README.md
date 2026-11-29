@@ -12,11 +12,10 @@ data — and move them to a PC that has no internet. Updates for games already o
 **[⬇ Download the latest APK](https://github.com/H-IDE4PDA/GameCourier/releases/latest)** · Android 11+ ·
 package `com.h_ide4pda.gamecourier` · GPL-3.0 · made for the 4PDA forum by H_IDE
 
-![GameCourier](docs/screenshots/real/collage.jpg)
+![GameCourier](docs/screenshots/real/collage_en.jpg)
 
-<sub>Real screenshots: vivo X300, Android 16, Russian interface ([all of them](docs/screenshots/real)).
-The app follows the phone's language; mockups of the screens in
-[English](docs/screenshots/en-collage.png), [Українська](docs/screenshots/uk-collage.png),
+<sub>Real screenshots: vivo X300, Android 16 ([all of them](docs/screenshots/real)). The app follows the
+phone's language; mockups of the screens in [Українська](docs/screenshots/uk-collage.png) and
 [Polski](docs/screenshots/pl-collage.png) are drawn from the app's layout and texts with demo games
 (`tools/mockups/make_mockups.py`).</sub>
 
@@ -32,7 +31,9 @@ The app follows the phone's language; mockups of the screens in
 перенести её на ПК без интернета или обновить игру на компьютере, к которому интернет не подключён.
 Автор — [H_IDE](https://4pda.to/forum/index.php?showuser=4077878), сделано для форума 4PDA.
 
-Скриншоты выше — настоящие: vivo X300, Android 16. Все — в [docs/screenshots/real](docs/screenshots/real).
+![GameCourier](docs/screenshots/real/collage.jpg)
+
+<sub>Настоящие скриншоты: vivo X300, Android 16. Все — в [docs/screenshots/real](docs/screenshots/real).</sub>
 
 Чтобы получать новые версии автоматически, добавьте ссылку на этот репозиторий в
 [Obtainium](https://github.com/ImranR98/Obtainium).
