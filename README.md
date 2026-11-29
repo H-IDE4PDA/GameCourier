@@ -24,7 +24,7 @@ phone's language; mockups of the screens in [Українська](docs/screensh
 ## Русский
 
 **[⬇ Скачать последнюю версию](https://github.com/H-IDE4PDA/GameCourier/releases/latest)** ·
-[тема на 4PDA](https://4pda.to/forum/index.php?showtopic=1130672)
+[тема на 4PDA](https://4pda.to/forum/index.php?showtopic=1130672) · [сайт](https://h-ide4pda.github.io/GameCourier/ru/)
 
 Приложение скачивает ваши игры из Steam и Epic Games на телефон, чтобы потом перенести их на компьютер без
 интернета. Подходит, если нужно скачать игру Steam на телефон там, где есть Wi-Fi или мобильный интернет,
@@ -84,7 +84,7 @@ phone's language; mockups of the screens in [Українська](docs/screensh
 ## English
 
 **[⬇ Download the latest APK](https://github.com/H-IDE4PDA/GameCourier/releases/latest)** ·
-[4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672)
+[4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672) · [website](https://h-ide4pda.github.io/GameCourier/)
 
 The app downloads your Steam and Epic Games games to the phone, so you can move them to a computer without
 internet. Useful when you need to download a Steam game on your phone wherever there is Wi-Fi or mobile data,
