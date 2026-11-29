@@ -134,7 +134,12 @@ SDK=/path/with/android.jar+uber-apk-signer.jar D8JAR=/path/to/r8-or-jadx-all.jar
 GAMECOURIER_KS=/path/release.jks GAMECOURIER_KS_PASS=... ./build.sh
 ```
 
-`build/GameCourier-unsigned-aligned.apk` can be signed with your own key using `apksigner`.
+`build/GameCourier-unsigned-aligned.apk` can be signed with your own key using `apksigner`
+(`APKSIGNER=/path/to/apksigner GAMECOURIER_KS=... GAMECOURIER_KS_ALIAS=... GAMECOURIER_KS_PASS=... ./build.sh`).
+
+Releases are built and signed by GitHub Actions (`.github/workflows/release.yml`) with the release key kept in
+the repository secrets: push a tag `v<versionName>` or run the workflow by hand, and the signed APK appears in
+Releases with its SHA-256 and signing certificate.
 If `mcs` (Mono) is installed, the script also checks that the installer compiles as C# 5, the way the
 compiler built into Windows (.NET Framework 4) builds it.
 

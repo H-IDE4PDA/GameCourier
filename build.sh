@@ -3,7 +3,9 @@
 # Tools (override with environment variables):
 #   SDK    folder with android.jar (API 33+) and uber-apk-signer.jar
 #   D8JAR  a jar that contains com.android.tools.r8.D8 (for example jadx-*-all.jar or r8.jar)
-# Release signing: set GAMECOURIER_KS (keystore path) and GAMECOURIER_KS_PASS; without them the APK is debug-signed.
+# Release signing: GAMECOURIER_KS (keystore), GAMECOURIER_KS_PASS, GAMECOURIER_KS_ALIAS (default gamecourier),
+#   GAMECOURIER_KEY_PASS (default = store password), APKSIGNER (the SDK's apksigner; else uber-apk-signer).
+# Without a keystore the APK is debug-signed with uber-apk-signer, if it is there.
 set -e
 cd "$(dirname "$0")"
 SDK=${SDK:-/home/claude/tools/sdk}
@@ -26,12 +28,22 @@ python3 tools/make_arsc.py com.h_ide4pda.gamecourier build/pk/resources.arsc
 (cd build/pk && zip -q -X ../out/gamecourier-unsigned.apk AndroidManifest.xml classes*.dex && zip -q -X -0 ../out/gamecourier-unsigned.apk resources.arsc res/mipmap-*/ic_launcher.png)
 python3 tools/zipalign.py build/out/gamecourier-unsigned.apk build/GameCourier-unsigned-aligned.apk
 python3 tools/zipalign.py --check build/GameCourier-unsigned-aligned.apk
-if [ -n "$GAMECOURIER_KS" ]; then
+if [ -n "$GAMECOURIER_KS" ] && [ -n "$APKSIGNER" ]; then
+  # release key with the SDK's apksigner (passwords come from the environment, never from the command line)
+  export GAMECOURIER_KEY_PASS=${GAMECOURIER_KEY_PASS:-$GAMECOURIER_KS_PASS}
+  "$APKSIGNER" sign --ks "$GAMECOURIER_KS" --ks-key-alias "${GAMECOURIER_KS_ALIAS:-gamecourier}" \
+    --ks-pass env:GAMECOURIER_KS_PASS --key-pass env:GAMECOURIER_KEY_PASS \
+    --out build/GameCourier.apk build/GameCourier-unsigned-aligned.apk
+  "$APKSIGNER" verify build/GameCourier.apk
+elif [ -n "$GAMECOURIER_KS" ]; then
   java -jar $SDK/uber-apk-signer.jar -a build/out/gamecourier-unsigned.apk -o build/out/signed \
-    --ks "$GAMECOURIER_KS" --ksAlias gamecourier --ksPass "$GAMECOURIER_KS_PASS" --ksKeyPass "$GAMECOURIER_KS_PASS" 2>&1 | grep -E "verified|Successfully|ERROR|FAIL" || true
+    --ks "$GAMECOURIER_KS" --ksAlias "${GAMECOURIER_KS_ALIAS:-gamecourier}" --ksPass "$GAMECOURIER_KS_PASS" --ksKeyPass "${GAMECOURIER_KEY_PASS:-$GAMECOURIER_KS_PASS}" 2>&1 | grep -E "verified|Successfully|ERROR|FAIL" || true
   cp build/out/signed/gamecourier-aligned-signed.apk build/GameCourier.apk
-else
+elif [ -f "$SDK/uber-apk-signer.jar" ]; then
   java -jar $SDK/uber-apk-signer.jar -a build/out/gamecourier-unsigned.apk -o build/out/signed 2>&1 | grep -E "verified|Successfully|ERROR|FAIL" || true
   cp build/out/signed/gamecourier-aligned-debugSigned.apk build/GameCourier.apk
+else
+  echo "No signer: only build/GameCourier-unsigned-aligned.apk was made."
+  exit 0
 fi
 ls -la build/GameCourier.apk
