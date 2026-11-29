@@ -24,14 +24,14 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -89,7 +89,7 @@ jobs:
           echo "SHA-256: \`$SHA\`  " >> "$GITHUB_STEP_SUMMARY"
           echo "Certificate: \`$CERT\`" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: GameCourier-${{ env.VERSION }}
           path: ${{ env.APK }}
