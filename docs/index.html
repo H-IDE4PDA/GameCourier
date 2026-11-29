@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Steam games on your phone and move them to a PC — GameCourier</title>
+<meta name="description" content="Free Android app: download your Steam and Epic Games games on the phone and move them to a PC without internet. PC game updates download as changes only.">
+<link rel="canonical" href="https://h-ide4pda.github.io/GameCourier/">
+<link rel="alternate" hreflang="en" href="https://h-ide4pda.github.io/GameCourier/">
+<link rel="alternate" hreflang="ru" href="https://h-ide4pda.github.io/GameCourier/ru/">
+<link rel="alternate" hreflang="x-default" href="https://h-ide4pda.github.io/GameCourier/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="GameCourier — Steam and Epic games on your phone, then to a PC without internet">
+<meta property="og:description" content="Download your games on the phone wherever there is internet, then copy them to the computer with a cable or a USB stick.">
+<meta property="og:url" content="https://h-ide4pda.github.io/GameCourier/">
+<meta property="og:image" content="https://h-ide4pda.github.io/GameCourier/screenshots/real/collage_en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "GameCourier",
+  "operatingSystem": "Android 11+",
+  "applicationCategory": "UtilitiesApplication",
+  "description": "Downloads your Steam and Epic Games games to an Android phone, so you can move them to a computer without internet.",
+  "downloadUrl": "https://github.com/H-IDE4PDA/GameCourier/releases/latest",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "inLanguage": ["en", "ru", "uk", "pl"],
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "author": {"@type": "Person", "name": "H_IDE"}
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <img src="icon-180.png" alt="" width="40" height="40">
+  <span class="name">GameCourier</span>
+  <nav><a href="ru/" hreflang="ru" lang="ru">Русский</a></nav>
+</header>
+
+<main>
+<h1>How to download a Steam game on your phone and move it to a PC without internet</h1>
+<p class="lead">GameCourier is a free, open-source Android app. It downloads your Steam and Epic Games games to the phone wherever there is Wi-Fi or mobile data, so you can move them to a computer that has no internet. Updates for games already on the PC download as changes only.</p>
+<div class="buttons">
+  <a class="btn main" href="https://github.com/H-IDE4PDA/GameCourier/releases/latest">Download APK</a>
+  <a class="btn" href="https://github.com/H-IDE4PDA/GameCourier">Source code</a>
+  <a class="btn" href="https://4pda.to/forum/index.php?showtopic=1130672">4PDA topic</a>
+</div>
+<p class="meta">Android 11+ · free · no ads · GPL-3.0 license · English, Russian, Ukrainian, Polish</p>
+
+<div class="shots">
+  <img src="screenshots/web/en-1.jpg" width="480" height="989" loading="lazy" alt="Steam library in GameCourier">
+  <img src="screenshots/web/en-2.jpg" width="480" height="989" loading="lazy" alt="Game screen: language, DLC, size, free space">
+  <img src="screenshots/web/en-3.jpg" width="480" height="989" loading="lazy" alt="Downloads: queue, network choice, conditions">
+  <img src="screenshots/web/en-4.jpg" width="480" height="989" loading="lazy" alt="Updating games on the computer: games and builds">
+</div>
+<p class="caption">Real screenshots: vivo X300, Android 16.</p>
+
+<h2>How to move a Steam game from your phone to a computer</h2>
+<ol>
+  <li>Install GameCourier and sign in to your own Steam account: login, password and Steam Guard code.</li>
+  <li>Pick a game you own, its language and DLC. The game downloads from official Steam servers into <code>Download/SteamLibrary/steamapps</code> together with <code>appmanifest_&lt;appid&gt;.acf</code>.</li>
+  <li>Copy the contents of that folder into the <code>steamapps</code> folder of a Steam library on the computer, with a cable or a USB stick. Steam sees the game as installed.</li>
+</ol>
+
+<h2>How to update a Steam game on a computer without internet</h2>
+<ol>
+  <li>On the computer, copy the <code>appmanifest_*.acf</code> files from the <code>steamapps</code> folder (usually <code>C:\Program Files (x86)\Steam\steamapps</code>) to the phone into <code>Download/SteamUpdates</code>.</li>
+  <li>In the app, open "Update a game on the computer" and pick the game. GameCourier compares the version on the computer with the current one and downloads only the changed parts of files.</li>
+  <li>Move the game's folder from <code>SteamUpdates</code> to the computer and run "Install update.bat" in it. The computer needs no internet; every built file is verified, and on any error the game files stay unchanged.</li>
+</ol>
+
+<h2>Features</h2>
+<ul>
+  <li>Downloads from official Steam servers; every chunk and every file is checked against checksums.</li>
+  <li>Game language and owned DLC choice.</li>
+  <li>Epic Games Store (experimental): sign-in on the official Epic page, game downloads.</li>
+  <li>Queue: one download and up to 10 waiting; an interrupted download continues where it stopped.</li>
+  <li>Network: Wi-Fi only, any, or mobile only; traffic counter.</li>
+  <li>Conditions: download only while charging, pause on low battery and when overheating.</li>
+  <li>"Dark screen": the screen stays almost dark, and Wi-Fi does not drop into power saving.</li>
+</ul>
+
+<section class="faq">
+<h2>Questions and answers</h2>
+<h3>Can I download a Steam game on my phone and install it on a PC later?</h3>
+<p>Yes, that is what GameCourier is for. The game downloads to the phone into a ready Steam library folder; you copy it to the computer, and Steam sees the game as installed.</p>
+<h3>Is it legal? Can I download a game I don't own?</h3>
+<p>No, only games you own on your account. The app signs in to your account and downloads files from official Steam servers, the same way Steam does.</p>
+<h3>Is it safe to enter my Steam password?</h3>
+<p>The password goes only to the Steam server, encrypted with Steam's key over a secure connection. The app does not store it. Only sign-in keys stay on the phone, and "Sign out" deletes them. There are no own servers, ads or analytics, and the code is open.</p>
+<h3>Does the computer need internet to update a game?</h3>
+<p>No. The phone downloads the update, and "Install update.bat" installs it on the computer without internet.</p>
+<h3>Can I download games over mobile data?</h3>
+<p>Yes. You choose the network in the settings: Wi-Fi only, any, or mobile only. A counter shows how much traffic went over Wi-Fi and over mobile data.</p>
+<h3>How much space do I need on the phone?</h3>
+<p>As much as the game takes. Before downloading, the app shows the game size and free space and warns you if the space may not be enough.</p>
+<h3>Does it work with Epic Games?</h3>
+<p>Yes, experimentally: sign-in on the official Epic page and game downloads. DLC for Epic games is not downloaded yet.</p>
+<h3>What phone do I need?</h3>
+<p>Android 11 or newer with enough storage for the game. The app follows the phone's language: Russian, Ukrainian, Polish, and English for every other language.</p>
+</section>
+</main>
+
+<footer>
+  <p>GameCourier is free and provided "as is". Author: <a href="https://4pda.to/forum/index.php?showuser=4077878">H_IDE</a>, made for the 4PDA forum.</p>
+  <p>GameCourier is not a product of, and is not affiliated with, Valve Corporation or Epic Games, Inc. Steam is a trademark of Valve Corporation. Epic Games is a trademark of Epic Games, Inc.</p>
+</footer>
+</div>
+</body>
+</html>
