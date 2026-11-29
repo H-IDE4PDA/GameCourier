@@ -638,6 +638,12 @@ ru = есть обновление: сборка
 uk = є оновлення: збірка 
 pl = jest aktualizacja: wersja 
 
+[ui_same_build]
+en = same build, but depots not on the computer: %d
+ru = та же сборка, но на компьютере нет депо: %d
+uk = та сама збірка, але на комп’ютері немає депо: %d
+pl = ta sama wersja, ale na komputerze brak depotów: %d
+
 [ui_136]
 en = could not check: 
 ru = не удалось проверить: 

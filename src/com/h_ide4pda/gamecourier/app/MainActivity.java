@@ -174,6 +174,18 @@ public final class MainActivity extends Activity {
 
     private int dp(float v) { return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()); }
 
+    /** A status line that takes no room while it is empty. */
+    private TextView status(float sp) {
+        final TextView t = text("", sp, false);
+        t.setVisibility(View.GONE);
+        t.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(Editable e) { t.setVisibility(e.length() == 0 ? View.GONE : View.VISIBLE); }
+        });
+        return t;
+    }
+
     private TextView text(String s, float sp, boolean bold) {
         TextView t = new TextView(this);
         t.setText(s);
@@ -296,7 +308,7 @@ public final class MainActivity extends Activity {
         pass.setHint(t(S.UI_016));
         pass.setSingleLine(true);
         pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        final TextView status = text("", 14, false);
+        final TextView status = status(14);
         final Button go = button(t(S.UI_017), null);
         go.setOnClickListener(v -> {
             final String u = user.getText().toString().trim(), p = pass.getText().toString();
@@ -398,7 +410,7 @@ public final class MainActivity extends Activity {
         search.setHint(t(S.UI_038));
         search.setSingleLine(true);
         c.addView(search);
-        final TextView status = text("", 14, false);
+        final TextView status = status(14);
         c.addView(status);
         final ListView list = new ListView(this);
         c.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
@@ -567,7 +579,7 @@ public final class MainActivity extends Activity {
         search.setHint(t(S.UI_038));
         search.setSingleLine(true);
         c.addView(search);
-        final TextView status = text("", 14, false);
+        final TextView status = status(14);
         c.addView(status);
         final ListView list = new ListView(this);
         c.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
@@ -871,7 +883,7 @@ public final class MainActivity extends Activity {
                 + t(S.UI_124)
                 + t(S.UI_125)
                 + t(S.UI_126), 14, false));
-        final TextView status = text("", 14, false);
+        final TextView status = status(14);
         c.addView(status);
         final LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -917,6 +929,12 @@ public final class MainActivity extends Activity {
                     Library.AppDetails app = session.details(in.appId);
                     List<Library.Depot> t = SteamPatch.targets(app, in);
                     if (SteamPatch.upToDate(app, in, t)) note = t(S.UI_134);
+                    else if (app.buildId == in.buildId) {
+                        // the same build: Steam lists depots the computer does not have, which is no game update
+                        note = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_SAME_BUILD, SteamPatch.changedDepots(in, t));
+                        for (Library.Depot d : t) if (!in.depots.containsKey(d.depotId)) Log.i("App " + in.appId + ": depot " + d.depotId
+                                + " (" + d.name + ", lang '" + d.language + "', dlc " + d.dlcAppId + ", " + d.size + " bytes) is not installed on the computer");
+                    }
                     else { note = t(S.UI_135) + app.buildId; updates++; }
                 } catch (Throwable e) {
                     note = t(S.UI_136) + friendlyError(e);

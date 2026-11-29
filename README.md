@@ -8,21 +8,19 @@ that has no internet. Made for the 4PDA forum by H_IDE.
 Version 0.7.0 · Android 11+ · package `com.h_ide4pda.gamecourier` · GPL-3.0 ·
 [4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672)
 
-![GameCourier](docs/screenshots/en-collage.png)
+![GameCourier](docs/screenshots/real/ru-real-collage.jpg)
 
-<sub>Screen mockups drawn from the app's own layout and texts with demo games
-(`tools/mockups/make_mockups.py`), in the colours of a real phone (vivo X300, dark theme); the font and
-small details follow each phone's system theme.
-More: [English](docs/screenshots), [Русский](docs/screenshots/ru-collage.png),
-[Українська](docs/screenshots/uk-collage.png), [Polski](docs/screenshots/pl-collage.png).</sub>
+<sub>Real screenshots: vivo X300, Android 16, Russian interface ([all of them](docs/screenshots/real)).
+The app follows the phone's language; mockups of the screens in
+[English](docs/screenshots/en-collage.png), [Українська](docs/screenshots/uk-collage.png),
+[Polski](docs/screenshots/pl-collage.png) are drawn from the app's layout and texts with demo games
+(`tools/mockups/make_mockups.py`).</sub>
 
 ---
 
 ## Русский
 
-![GameCourier](docs/screenshots/ru-collage.png)
-
-<sub>Макеты экранов по разметке и текстам приложения, с демо-играми, в цветах настоящего телефона (vivo X300, тёмная тема); шрифт и мелкие детали на каждом телефоне — из его системной темы.</sub>
+<sub>Скриншоты выше — настоящие: vivo X300, Android 16. Все — в [docs/screenshots/real](docs/screenshots/real).</sub>
 
 Приложение скачивает ваши игры из Steam и Epic Games на телефон, чтобы потом перенести их на компьютер без
 интернета. Автор — [H_IDE](https://4pda.to/forum/index.php?showuser=4077878), сделано для форума 4PDA.
