@@ -121,6 +121,8 @@ public final class MainActivity extends Activity {
         super.onResume();
         ui.removeCallbacks(ticker);
         ui.post(ticker);
+        // back from the "all files access" switch: show the appmanifest files right away
+        if (screen.equals("updates") && Environment.isExternalStorageManager() && !updatesListed) showLaptopUpdates();
     }
 
     @Override
@@ -809,17 +811,20 @@ public final class MainActivity extends Activity {
     }
 
     /** Storage access is required; notifications and battery exemption are requested once. */
+    /** The system page with the "all files access" switch of this app. */
+    private void openFilesAccess() {
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+        }
+    }
+
     private boolean ensureDownloadPermissions() {
         if (!Environment.isExternalStorageManager()) {
             new AlertDialog.Builder(this).setTitle(t(S.UI_119))
                     .setMessage(t(S.UI_120))
-                    .setPositiveButton(t(S.UI_121), (d, w) -> {
-                        try {
-                            startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())));
-                        } catch (Exception e) {
-                            startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
-                        }
-                    })
+                    .setPositiveButton(t(S.UI_121), (d, w) -> openFilesAccess())
                     .setNegativeButton(t(S.UI_030), null).show();
             return false;
         }
@@ -855,7 +860,10 @@ public final class MainActivity extends Activity {
         return out;
     }
 
+    private boolean updatesListed;
+
     private void showLaptopUpdates() {
+        updatesListed = Environment.isExternalStorageManager();
         LinearLayout c = column();
         c.addView(button(t(S.UI_061), v -> showLibrary(false)));
         c.addView(text(t(S.UI_122), 22, true));
@@ -872,6 +880,8 @@ public final class MainActivity extends Activity {
         setScreen("updates", scroll(c));
         if (!Environment.isExternalStorageManager()) {
             status.setText(t(S.UI_128));
+            // right under the explanation, so the way to the switch is one tap; onResume reloads the list
+            c.addView(button(t(S.UI_ALLOW_FILES), v -> openFilesAccess()), c.indexOfChild(status) + 1);
             return;
         }
         status.setText(t(S.UI_129));

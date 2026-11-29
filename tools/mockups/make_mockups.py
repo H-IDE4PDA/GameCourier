@@ -64,55 +64,56 @@ FACES = '''@font-face{font-family:R;src:url(file://@FONTS@/roboto-cyrillic-400-n
 CSS = FACES + '''
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{width:412px;height:915px;overflow:hidden;background:#131316;color:#e4e1e6;font-family:R,Roboto,'DejaVu Sans','Noto Color Emoji',sans-serif;font-size:14px;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
-.sb{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 26px;font-size:14px;font-weight:500;color:#e4e1e6}
+body{width:412px;height:915px;overflow:hidden;background:#151a1d;color:#808589;font-family:R,Roboto,'DejaVu Sans','Noto Color Emoji',sans-serif;font-size:14px;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+.sb{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 26px;font-size:14px;font-weight:500;color:#f4f8fc;background:#1b1c20}
+.ab{height:56px;flex:none;display:flex;align-items:center;padding:0 16px;font-size:20px;color:#f4f8fc;background:#1b1c20}
 .sb .ic{display:flex;gap:7px;align-items:center}
-.nav{height:22px;flex:none;display:flex;align-items:center;justify-content:center}
-.nav i{display:block;width:108px;height:4px;border-radius:2px;background:#c8c5ca}
+.nav{height:20px;flex:none;display:flex;align-items:center;justify-content:center;background:#000}
+.nav i{display:block;width:144px;height:3px;border-radius:2px;background:#505050}
 .main{flex:1;min-height:0;overflow:hidden;position:relative}
 .col{padding:12px 16px 16px;display:flex;flex-direction:column}
 .fill{height:100%}
 .t{padding:4px 0;white-space:pre-wrap;line-height:1.2;overflow-wrap:anywhere}
 .b{font-weight:700}
 .dim{opacity:.7}
-.btn{margin:6px 4px;min-height:36px;border-radius:20px;background:#35343a;color:#e4e1e6;font-weight:500;font-size:14px;line-height:1.25;
+.btn{margin:6px 4px;min-height:36px;border-radius:3px;background:#5a595e;color:#f3f4f8;font-weight:400;font-size:14px;line-height:1.25;
      display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 16px;white-space:pre-wrap}
 .btn.left{justify-content:flex-start;text-align:left}
 .btn.off{opacity:.38}
 .btn.sm{padding:8px 6px;min-width:40px}
 .row{display:flex;align-items:center}
 .w1{flex:1;min-width:0}
-.edit{margin:4px 4px 6px;height:44px;border-bottom:1px solid #8f8d93;display:flex;align-items:flex-end;padding:0 4px 9px;font-size:18px;color:#8f8d93}
-.edit.val{color:#e4e1e6}
+.edit{margin:4px 4px 6px;height:44px;border-bottom:1px solid #6f7478;display:flex;align-items:flex-end;padding:0 4px 9px;font-size:18px;color:#6f7478}
+.edit.val{color:#e3e4e8}
 .list{flex:1;min-height:0;overflow:hidden}
-.li{min-height:48px;display:flex;align-items:center;padding:0 16px;font-size:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.li{min-height:48px;display:flex;align-items:center;padding:0 16px;font-size:16px;color:#e3e4e8;border-bottom:1px solid rgba(255,255,255,.08)}
 .foot{display:flex;justify-content:center;align-items:center;padding-top:10px;font-size:13px}
 .foot span{padding:8px}
-.spin{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 8px 0 16px;font-size:16px;gap:14px}
+.spin{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 8px 0 16px;font-size:16px;gap:14px;color:#e3e4e8}
 .spin::after{content:'';border:6px solid transparent;border-top:6px solid #c8c5ca;margin-top:6px;margin-right:6px}
-.cb{display:flex;align-items:center;min-height:48px;font-size:14px}
+.cb{display:flex;align-items:center;min-height:48px;font-size:14px;color:#e3e4e8}
 .cb i{flex:none;width:18px;height:18px;border-radius:2px;border:2px solid #c8c5ca;margin:0 14px 0 7px;position:relative}
 .cb.on i{background:#7dd5cf;border-color:#7dd5cf}
 .cb.on i::after{content:'';position:absolute;left:4px;top:0px;width:5px;height:10px;border:solid #003735;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .bar{height:4px;margin:10px 0 6px;background:rgba(125,213,207,.25);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:#7dd5cf}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
-.dlg{width:344px;max-height:820px;background:#2a292f;border-radius:28px;display:flex;flex-direction:column;overflow:hidden}
-.dlg h2{margin:0;padding:24px 24px 4px;font-size:22px;font-weight:400;line-height:1.25}
+.dlg{width:344px;max-height:800px;background:#2a2b2f;border-radius:28px;display:flex;flex-direction:column;overflow:hidden}
+.dlg h2{margin:0;padding:24px 24px 4px;font-size:22px;font-weight:400;line-height:1.25;color:#f4f8fc}
 .dlg .body{overflow:hidden;flex:1;min-height:0}
 .dlg .acts{display:flex;align-items:center;padding:12px 14px 20px;color:#7dd5cf;font-weight:500;font-size:14px;flex-wrap:nowrap;white-space:nowrap}
 .dlg .acts span{padding:10px 6px}
 '''
 
 STATUS = '''<div class="sb"><span>12:30</span><span class="ic">
-<svg width="17" height="13" viewBox="0 0 17 13"><path d="M8.5 13 0 3.6A12.6 12.6 0 0 1 17 3.6z" fill="#e4e1e6"/></svg>
-<svg width="15" height="14" viewBox="0 0 15 14"><path d="M15 0v14H0z" fill="#e4e1e6"/></svg>
-<svg width="24" height="13" viewBox="0 0 24 13"><rect x=".5" y=".5" width="20" height="12" rx="3" fill="none" stroke="#e4e1e6"/><rect x="2" y="2" width="14" height="9" rx="1.5" fill="#e4e1e6"/><rect x="21.5" y="4" width="2" height="5" rx="1" fill="#e4e1e6"/></svg>
+<svg width="17" height="13" viewBox="0 0 17 13"><path d="M8.5 13 0 3.6A12.6 12.6 0 0 1 17 3.6z" fill="#f4f8fc"/></svg>
+<svg width="15" height="14" viewBox="0 0 15 14"><path d="M15 0v14H0z" fill="#f4f8fc"/></svg>
+<svg width="24" height="13" viewBox="0 0 24 13"><rect x=".5" y=".5" width="20" height="12" rx="3" fill="none" stroke="#f4f8fc"/><rect x="2" y="2" width="14" height="9" rx="1.5" fill="#f4f8fc"/><rect x="21.5" y="4" width="2" height="5" rx="1" fill="#f4f8fc"/></svg>
 </span></div>'''
 
 
 def page(content):
-    return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>%s</style></head><body>%s<div class="main">%s</div><div class="nav"><i></i></div></body></html>' % (CSS, STATUS, content)
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>%s</style></head><body>%s<div class="ab">GameCourier</div><div class="main">%s</div><div class="nav"><i></i></div></body></html>' % (CSS, STATUS, content)
 
 
 def text(s, sp, bold=False, dim=False, extra=''):

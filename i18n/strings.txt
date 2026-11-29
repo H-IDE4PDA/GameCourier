@@ -585,10 +585,16 @@ uk = Вибрати файл вручну
 pl = Wybierz plik ręcznie
 
 [ui_128]
-en = To read the Download/SteamUpdates folder, the app needs access to all files: tap “Download” on any game and it will ask. Or choose a file manually.
-ru = Чтобы читать папку Download/SteamUpdates, приложению нужен доступ ко всем файлам: нажмите «Скачать» у любой игры, оно попросит. Или выберите файл вручную.
-uk = Щоб читати папку Download/SteamUpdates, застосунку потрібен доступ до всіх файлів: натисніть «Завантажити» в будь-якої гри, і він попросить. Або виберіть файл вручну.
-pl = Aby czytać folder Download/SteamUpdates, aplikacja potrzebuje dostępu do wszystkich plików: naciśnij „Pobierz” przy dowolnej grze, a poprosi o niego. Albo wybierz plik ręcznie.
+en = To read the Download/SteamUpdates folder, the app needs access to all files. Tap “Allow file access”, turn the switch on and come back here. Or choose a file manually.
+ru = Чтобы читать папку Download/SteamUpdates, приложению нужен доступ ко всем файлам. Нажмите «Разрешить доступ к файлам», включите переключатель и вернитесь сюда. Или выберите файл вручную.
+uk = Щоб читати папку Download/SteamUpdates, застосунку потрібен доступ до всіх файлів. Натисніть «Дозволити доступ до файлів», увімкніть перемикач і поверніться сюди. Або виберіть файл вручну.
+pl = Aby czytać folder Download/SteamUpdates, aplikacja potrzebuje dostępu do wszystkich plików. Naciśnij „Zezwól na dostęp do plików”, włącz przełącznik i wróć tutaj. Albo wybierz plik ręcznie.
+
+[ui_allow_files]
+en = Allow file access
+ru = Разрешить доступ к файлам
+uk = Дозволити доступ до файлів
+pl = Zezwól na dostęp do plików
 
 [ui_129]
 en = Looking for appmanifest files…
