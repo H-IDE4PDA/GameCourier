@@ -77,7 +77,7 @@ import com.h_ide4pda.gamecourier.core.SteamException;
 import com.h_ide4pda.gamecourier.core.SteamPatch;
 
 public final class MainActivity extends Activity {
-    private static final String VERSION = "0.7.0";
+    private static final String VERSION = "0.7.1";
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;

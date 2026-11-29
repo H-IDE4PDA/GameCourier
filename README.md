@@ -5,7 +5,7 @@
 Android app that downloads your Steam and Epic Games games to the phone, so you can move them to a computer
 that has no internet. Made for the 4PDA forum by H_IDE.
 
-Version 0.7.0 · Android 11+ · package `com.h_ide4pda.gamecourier` · GPL-3.0 ·
+Version 0.7.1 · Android 11+ · package `com.h_ide4pda.gamecourier` · GPL-3.0 ·
 [4PDA topic](https://4pda.to/forum/index.php?showtopic=1130672)
 
 ![GameCourier](docs/screenshots/real/ru-real-collage.jpg)

@@ -26,6 +26,8 @@ public final class Library {
         public String name;
         public String oslist = "", osarch = "", language = "";
         public boolean lowViolence;
+        /** Content only for Steam Deck (config "steamdeck" 1): Steam on Windows does not download it. */
+        public boolean steamDeck;
         public int dlcAppId;
         public long manifestGid;
         public long size, downloadSize;
@@ -179,7 +181,7 @@ public final class Library {
         return parseDetails(appId, info, ownedApps, ownedDepots);
     }
 
-    static AppDetails parseDetails(int appId, KV info, Set<Integer> ownedApps, Set<Integer> ownedDepots) {
+    public static AppDetails parseDetails(int appId, KV info, Set<Integer> ownedApps, Set<Integer> ownedDepots) {
         AppDetails d = new AppDetails();
         d.appId = appId;
         d.name = info.get("common").str("name");
@@ -201,6 +203,7 @@ public final class Library {
             dp.osarch = nz(cfg.str("osarch"));
             dp.language = nz(cfg.str("language"));
             dp.lowViolence = cfg.bool("lowviolence");
+            dp.steamDeck = cfg.bool("steamdeck");
             dp.dlcAppId = (int) c.num("dlcappid", 0);
             dp.encryptedManifest = c.get("encryptedmanifests").valid();
             KV pub = c.get("manifests").get("public");
@@ -252,6 +255,7 @@ public final class Library {
             if (!d.osarch.isEmpty() && !d.osarch.equals("64") && has64) continue;
             if (!d.language.isEmpty() && !d.language.equalsIgnoreCase(language)) continue;
             if (d.lowViolence) continue;
+            if (d.steamDeck) continue;
             if (d.dlcAppId != 0 && !includeDlc) continue;
             if (!d.owned) continue;
             out.add(d);
