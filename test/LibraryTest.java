@@ -40,6 +40,34 @@ public class LibraryTest {
         for (Library.Depot d : t) tids.add(d.depotId);
         check("update targets are the installed depots only: " + tids, tids.equals(Arrays.asList(1128921, 2873470)));
         check("same build is up to date", SteamPatch.upToDate(app, in, t));
+
+        // DLC choice: one owned DLC with Windows files, one not owned, two listed DLC without files of their own
+        String dlcVdf = "\"500\" {\n"
+                + " \"common\" { \"name\" \"Game\" }\n"
+                + " \"config\" { \"installdir\" \"Game\" }\n"
+                + " \"extended\" { \"listofdlc\" \"501,502,503,504\" }\n"
+                + " \"depots\" {\n"
+                + "  \"500\" { \"config\" { \"oslist\" \"windows\" } \"manifests\" { \"public\" { \"gid\" \"1\" \"size\" \"100\" } } }\n"
+                + "  \"5011\" { \"name\" \"Game - Expansion\" \"config\" { \"oslist\" \"windows\" } \"dlcappid\" \"501\" \"manifests\" { \"public\" { \"gid\" \"2\" \"size\" \"40\" } } }\n"
+                + "  \"5021\" { \"config\" { \"oslist\" \"windows\" } \"dlcappid\" \"502\" \"manifests\" { \"public\" { \"gid\" \"3\" \"size\" \"30\" } } }\n"
+                + "  \"branches\" { \"public\" { \"buildid\" \"7\" } }\n"
+                + " }\n"
+                + "}\n";
+        Library.AppDetails g = Library.parseDetails(500, KV.parseText(dlcVdf.getBytes(StandardCharsets.UTF_8)),
+                new HashSet<>(Arrays.asList(500, 501, 503)), new HashSet<>(Arrays.asList(500, 5011)));
+        check("two DLC with files of their own", g.dlcs.size() == 2);
+        check("owned DLC named from its depot", g.dlcs.get(0).appId == 501 && g.dlcs.get(0).owned && g.dlcs.get(0).name.equals("Game - Expansion"));
+        check("DLC not on the account is marked so", g.dlcs.get(1).appId == 502 && !g.dlcs.get(1).owned && g.dlcs.get(1).name.equals("DLC 502"));
+        check("two listed DLC have no files: " + g.dlcWithoutFiles, g.dlcWithoutFiles == 2);
+        List<Integer> none = new ArrayList<>(), with = new ArrayList<>();
+        for (Library.Depot d : Library.select(g, "english", Collections.<Integer>emptySet())) none.add(d.depotId);
+        for (Library.Depot d : Library.select(g, "english", new HashSet<>(Arrays.asList(501, 502)))) with.add(d.depotId);
+        check("no DLC chosen: game only " + none, none.equals(Arrays.asList(500)));
+        check("chosen DLC come along, a DLC not on the account never does: " + with, with.equals(Arrays.asList(500, 5011)));
+
+        String acf2 = "\"AppState\" { \"appid\" \"500\" \"installdir\" \"Game\" \"buildid\" \"6\" \"LastUpdated\" \"1764000000\""
+                + " \"InstalledDepots\" { \"500\" { \"manifest\" \"1\" } } }";
+        check("time of the last update on the computer is read", SteamPatch.parseAcf(acf2.getBytes(StandardCharsets.UTF_8)).lastUpdated == 1764000000L);
         System.out.println(fails == 0 ? "LIBRARY TEST PASSED" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

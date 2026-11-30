@@ -1,5 +1,13 @@
 # GameCourier changelog
 
+## 0.8.0 — 2026-11-30
+- DLC choice: the game screen lists every DLC that has files of its own, with its size, and you pick which to
+  download. DLC on your account (bought separately, part of the game's edition, or free DLC added to the library)
+  are checked; DLC that are not on the account are shown but cannot be downloaded. The screen also says how many
+  DLC have no files of their own: there is nothing to download for them.
+- "Update a game on the computer" shows what's new: the game's Steam announcements posted after the computer last
+  updated the game, patch notes first, with a link to the full text.
+
 ## 0.7.1 — 2026-11-29
 - Depots meant only for Steam Deck are no longer downloaded. Steam on Windows doesn't install them, but
   GameCourier downloaded them along with the regular game files: for EVERSPACE 2 that was about 30 GB extra

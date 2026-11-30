@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -36,6 +37,16 @@ public final class Library {
         public boolean encryptedManifest;
     }
 
+    /** A DLC that has files of its own (depots) in this game. */
+    public static final class Dlc {
+        public final int appId;
+        public String name;
+        /** On the account: bought separately, part of the game's edition, or a free DLC added to the library. */
+        public boolean owned;
+        public final List<Depot> depots = new ArrayList<>();
+        Dlc(int appId) { this.appId = appId; }
+    }
+
     public static final class AppDetails {
         public int appId;
         public String name;
@@ -46,6 +57,10 @@ public final class Library {
         public final List<String> languages = new ArrayList<>();
         /** Languages the game supports according to its store data (may live in shared depots). */
         public final List<String> supportedLanguages = new ArrayList<>();
+        /** DLC with Windows files of their own, in Steam's order. */
+        public final List<Dlc> dlcs = new ArrayList<>();
+        /** DLC of the game with nothing of their own to download (their content is usually in the game's files). */
+        public int dlcWithoutFiles;
     }
 
     private final CMClient cm;
@@ -178,7 +193,22 @@ public final class Library {
         if (!packagesLoaded) loadPackages(null);
         KV info = appInfo(Collections.singletonList(appId)).get(appId);
         if (info == null) throw new IOException("Steam returned no information for app " + appId);
-        return parseDetails(appId, info, ownedApps, ownedDepots);
+        AppDetails d = parseDetails(appId, info, ownedApps, ownedDepots);
+        List<Integer> dlcIds = new ArrayList<>();
+        for (Dlc x : d.dlcs) dlcIds.add(x.appId);
+        if (!dlcIds.isEmpty()) {
+            try {
+                Map<Integer, KV> names = appInfo(dlcIds);
+                for (Dlc x : d.dlcs) {
+                    KV i = names.get(x.appId);
+                    String n = i == null ? null : i.get("common").str("name");
+                    if (n != null && !n.trim().isEmpty()) x.name = n.trim();
+                }
+            } catch (IOException e) {
+                Log.w("DLC names unavailable: " + e.getMessage());
+            }
+        }
+        return d;
     }
 
     public static AppDetails parseDetails(int appId, KV info, Set<Integer> ownedApps, Set<Integer> ownedDepots) {
@@ -225,6 +255,27 @@ public final class Library {
         }
         if (langs.remove("english")) d.languages.add("english");
         d.languages.addAll(langs);
+        Map<Integer, Dlc> dlcs = new LinkedHashMap<>();
+        for (Depot dp : d.depots) {
+            if (dp.dlcAppId == 0 || dp.shared || dp.manifestGid == 0 || !windows(dp) || dp.steamDeck || dp.lowViolence) continue;
+            Dlc x = dlcs.get(dp.dlcAppId);
+            if (x == null) dlcs.put(dp.dlcAppId, x = new Dlc(dp.dlcAppId));
+            x.depots.add(dp);
+            if (dp.owned) x.owned = true;
+            if (x.name == null && dp.name != null && !dp.name.trim().isEmpty()) x.name = dp.name.trim();
+        }
+        for (Dlc x : dlcs.values()) {
+            if (ownedApps.contains(x.appId)) x.owned = true;
+            if (x.name == null) x.name = "DLC " + x.appId;
+        }
+        d.dlcs.addAll(dlcs.values());
+        String list = info.get("extended").str("listofdlc");
+        if (list != null) {
+            Set<Integer> listed = new LinkedHashSet<>();
+            for (String id : list.split(",")) addInt(listed, id);
+            listed.removeAll(dlcs.keySet());
+            d.dlcWithoutFiles = listed.size();
+        }
         Set<String> sup = new LinkedHashSet<>();
         for (KV l : info.get("common").get("supported_languages").children) {
             if (l.value == null && !"false".equalsIgnoreCase(l.str("supported"))) sup.add(l.name.toLowerCase(Locale.US));
@@ -240,8 +291,13 @@ public final class Library {
         return d;
     }
 
-    /** Depots Steam on 64-bit Windows would install for this language. */
+    /** Depots Steam on 64-bit Windows would install for this language, with every owned DLC or none. */
     public static List<Depot> select(AppDetails app, String language, boolean includeDlc) {
+        return select(app, language, includeDlc ? null : Collections.<Integer>emptySet());
+    }
+
+    /** Depots Steam on 64-bit Windows would install for this language; dlcApps = the DLC to include (null = every owned one). */
+    public static List<Depot> select(AppDetails app, String language, Set<Integer> dlcApps) {
         boolean has64 = false;
         for (Depot d : app.depots) if (d.osarch.equals("64") && windows(d)) has64 = true;
         // If the language has no depots of its own, take the English ones (the text then lives in shared files).
@@ -256,7 +312,7 @@ public final class Library {
             if (!d.language.isEmpty() && !d.language.equalsIgnoreCase(language)) continue;
             if (d.lowViolence) continue;
             if (d.steamDeck) continue;
-            if (d.dlcAppId != 0 && !includeDlc) continue;
+            if (d.dlcAppId != 0 && dlcApps != null && !dlcApps.contains(d.dlcAppId)) continue;
             if (!d.owned) continue;
             out.add(d);
         }

@@ -58,9 +58,12 @@ import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -77,7 +80,7 @@ import com.h_ide4pda.gamecourier.core.SteamException;
 import com.h_ide4pda.gamecourier.core.SteamPatch;
 
 public final class MainActivity extends Activity {
-    private static final String VERSION = "0.7.1";
+    private static final String VERSION = "0.8.0";
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;
@@ -739,12 +742,50 @@ public final class MainActivity extends Activity {
         langNote.setAlpha(0.7f);
         c.addView(langNote);
 
-        boolean hasDlc = false;
-        for (Library.Depot d : app.depots) if (d.dlcAppId != 0 && d.owned) hasDlc = true;
-        final CheckBox dlc = new CheckBox(this);
-        dlc.setText(t(S.UI_104));
-        dlc.setChecked(true);
-        if (hasDlc) c.addView(dlc);
+        // DLC: one box per DLC with files of its own; DLC not on the account are shown but cannot be picked.
+        final Map<Library.Dlc, CheckBox> dlcBoxes = new LinkedHashMap<>();
+        final boolean[] syncing = {false};
+        CheckBox allDlc = null;
+        if (!app.dlcs.isEmpty() || app.dlcWithoutFiles > 0) {
+            c.addView(text(t(S.UI_DLC_TITLE), 14, true));
+            int owned = 0, notOwned = 0;
+            for (Library.Dlc x : app.dlcs) { if (x.owned) owned++; else notOwned++; }
+            if (owned > 0) {
+                TextView hint = text(t(S.UI_DLC_HINT), 12, false);
+                hint.setAlpha(0.7f);
+                c.addView(hint);
+            }
+            if (owned > 1) {
+                allDlc = new CheckBox(this);
+                allDlc.setText(t(S.UI_DLC_ALL));
+                allDlc.setChecked(true);
+                c.addView(allDlc);
+            }
+            for (Library.Dlc x : app.dlcs) {
+                CheckBox b = new CheckBox(this);
+                if (x.owned) {
+                    b.setChecked(true);
+                    dlcBoxes.put(x, b);
+                } else {
+                    b.setText(x.name + t(S.UI_DLC_NOT_OWNED));
+                    b.setChecked(false);
+                    b.setEnabled(false);
+                }
+                c.addView(b);
+            }
+            StringBuilder note = new StringBuilder();
+            if (notOwned > 0) note.append(t(S.UI_DLC_FREE));
+            if (app.dlcWithoutFiles > 0) {
+                if (note.length() > 0) note.append('\n');
+                note.append(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_DLC_NO_FILES, app.dlcWithoutFiles));
+            }
+            if (note.length() > 0) {
+                TextView n = text(note.toString(), 12, false);
+                n.setAlpha(0.7f);
+                c.addView(n);
+            }
+        }
+        final CheckBox allBox = allDlc;
 
         final TextView summary = text("", 14, false);
         c.addView(summary);
@@ -756,7 +797,13 @@ public final class MainActivity extends Activity {
 
         final Runnable recalc = () -> {
             String l = langs.get(Math.max(0, lang.getSelectedItemPosition()));
-            List<Library.Depot> sel = Library.select(app, l, dlc.isChecked());
+            List<Library.Depot> sel = Library.select(app, l, chosenDlc(dlcBoxes));
+            for (Map.Entry<Library.Dlc, CheckBox> e : dlcBoxes.entrySet()) {
+                long sz = 0;
+                for (Library.Depot d : Library.select(app, l, java.util.Collections.singleton(e.getKey().appId)))
+                    if (d.dlcAppId == e.getKey().appId) sz += d.size;
+                e.getValue().setText(e.getKey().name + (sz > 0 ? " — " + size(sz) : ""));
+            }
             langNote.setText(app.languages.contains(l)
                     ? t(S.UI_105)
                     : t(S.UI_106));
@@ -781,10 +828,31 @@ public final class MainActivity extends Activity {
             @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { recalc.run(); }
             @Override public void onNothingSelected(AdapterView<?> p) { }
         });
-        dlc.setOnCheckedChangeListener((b, x) -> recalc.run());
+        for (CheckBox b : dlcBoxes.values()) {
+            b.setOnCheckedChangeListener((v, x) -> {
+                if (syncing[0]) return;
+                if (allBox != null) {
+                    boolean every = true;
+                    for (CheckBox o : dlcBoxes.values()) if (!o.isChecked()) every = false;
+                    syncing[0] = true;
+                    allBox.setChecked(every);
+                    syncing[0] = false;
+                }
+                recalc.run();
+            });
+        }
+        if (allBox != null) {
+            allBox.setOnCheckedChangeListener((v, x) -> {
+                if (syncing[0]) return;
+                syncing[0] = true;
+                for (CheckBox o : dlcBoxes.values()) o.setChecked(x);
+                syncing[0] = false;
+                recalc.run();
+            });
+        }
         go.setOnClickListener(v -> {
             String l = langs.get(Math.max(0, lang.getSelectedItemPosition()));
-            List<Library.Depot> sel = Library.select(app, l, dlc.isChecked());
+            List<Library.Depot> sel = Library.select(app, l, chosenDlc(dlcBoxes));
             Job j = new Job();
             j.kind = "steam";
             j.appId = app.appId;
@@ -796,6 +864,12 @@ public final class MainActivity extends Activity {
         });
         recalc.run();
         setScreen("game", scroll(c));
+    }
+
+    private static Set<Integer> chosenDlc(Map<Library.Dlc, CheckBox> boxes) {
+        Set<Integer> out = new HashSet<>();
+        for (Map.Entry<Library.Dlc, CheckBox> e : boxes.entrySet()) if (e.getValue().isChecked()) out.add(e.getKey().appId);
+        return out;
     }
 
     /** The download button either starts at once or joins the queue. */
@@ -1010,6 +1084,14 @@ public final class MainActivity extends Activity {
         final Button go = button(DownloadService.queue(this).busy() ? downloadLabel() : t(S.UI_149), null);
         go.setEnabled(false);
         c.addView(go);
+        final TextView newsTitle = text("", 16, true);
+        newsTitle.setVisibility(View.GONE);
+        c.addView(newsTitle);
+        final TextView news = text("", 13, false);
+        news.setVisibility(View.GONE);
+        news.setAutoLinkMask(android.text.util.Linkify.WEB_URLS);
+        news.setTextIsSelectable(true);
+        c.addView(news);
         final TextView depotsText = text("", 12, false);
         depotsText.setAlpha(0.7f);
         c.addView(depotsText);
@@ -1046,6 +1128,7 @@ public final class MainActivity extends Activity {
                             + (SteamPatch.alreadyDownloaded(new File(DownloadService.updatesRoot(), SteamPatch.folderName(app, in)), in.appId, in.buildId, app.buildId)
                                ? t(S.UI_164) : ""));
                     go.setEnabled(true);
+                    loadNews(newsTitle, news, in);
                     go.setOnClickListener(v -> {
                         Job j = new Job();
                         j.kind = "steam-patch";
@@ -1061,6 +1144,43 @@ public final class MainActivity extends Activity {
                 Log.e("Update check failed", t);
                 ui.post(() -> { if (screen.equals("update")) info.setText(t(S.UI_042) + friendlyError(t)); });
             }
+        });
+    }
+
+    /** "What's new": the game's Steam announcements posted after the computer last updated it. */
+    private void loadNews(final TextView title, final TextView body, final SteamPatch.Installed in) {
+        title.setText(t(S.UI_NEWS_TITLE));
+        title.setVisibility(View.VISIBLE);
+        body.setText(t(S.UI_NEWS_LOADING));
+        body.setVisibility(View.VISIBLE);
+        bg.execute(() -> {
+            String out;
+            try {
+                List<com.h_ide4pda.gamecourier.core.SteamNews.Item> items =
+                        com.h_ide4pda.gamecourier.core.SteamNews.since(in.appId, in.lastUpdated);
+                java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM,
+                        Locale.forLanguageTag(com.h_ide4pda.gamecourier.core.I18n.lang()));
+                StringBuilder sb = new StringBuilder();
+                if (in.lastUpdated <= 0) sb.append(t(S.UI_NEWS_LATEST)).append("\n\n");
+                if (items.isEmpty()) {
+                    sb.append(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_NEWS_NONE, df.format(new java.util.Date(in.lastUpdated * 1000))));
+                }
+                for (com.h_ide4pda.gamecourier.core.SteamNews.Item i : items) {
+                    sb.append(df.format(new java.util.Date(i.date * 1000))).append(" · ").append(i.title).append('\n');
+                    String txt = i.text;
+                    if (txt.length() > 900) txt = txt.substring(0, 900).trim() + "…";
+                    if (!txt.isEmpty()) sb.append(txt).append('\n');
+                    if (!i.url.isEmpty()) sb.append(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_NEWS_MORE, i.url)).append('\n');
+                    sb.append('\n');
+                }
+                sb.append(t(S.UI_NEWS_NOTE));
+                out = sb.toString();
+            } catch (Throwable e) {
+                Log.w("Steam news failed: " + e);
+                out = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_NEWS_ERROR, friendlyError(e));
+            }
+            final String text = out;
+            ui.post(() -> { if (screen.equals("update")) body.setText(text); });
         });
     }
 

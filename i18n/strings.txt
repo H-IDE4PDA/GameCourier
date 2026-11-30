@@ -440,12 +440,6 @@ ru = Язык игры
 uk = Мова гри
 pl = Język gry
 
-[ui_104]
-en = Download purchased DLCs
-ru = Скачать купленные DLC
-uk = Завантажити придбані DLC
-pl = Pobierz kupione DLC
-
 [ui_105]
 en = The game has separate files for this language; they will be downloaded.
 ru = Для этого языка у игры есть отдельные файлы, скачаются они.
@@ -2420,3 +2414,80 @@ ru =  КБ
 uk =  КБ
 pl =  KB
 
+[ui_dlc_title]
+en = DLC
+ru = DLC
+uk = DLC
+pl = DLC
+
+[ui_dlc_hint]
+en = Checked DLC are on your account: bought separately, part of the game's edition, or free DLC added to the library.
+ru = Отмечены DLC, которые есть на аккаунте: купленные отдельно, входящие в издание игры или бесплатные, добавленные в библиотеку.
+uk = Позначено DLC, які є на акаунті: придбані окремо, що входять до видання гри, або безкоштовні, додані до бібліотеки.
+pl = Zaznaczone są DLC na koncie: kupione osobno, wchodzące w skład edycji gry lub darmowe, dodane do biblioteki.
+
+[ui_dlc_all]
+en = All DLC on the account
+ru = Все DLC на аккаунте
+uk = Усі DLC на акаунті
+pl = Wszystkie DLC na koncie
+
+[ui_dlc_not_owned]
+en =  — not on the account
+ru =  — нет на аккаунте
+uk =  — немає на акаунті
+pl =  — brak na koncie
+
+[ui_dlc_free]
+en = DLC that are not on the account are not downloaded. Add a free DLC to your library in the Steam store first.
+ru = DLC, которых нет на аккаунте, не скачиваются. Бесплатное DLC сначала добавьте в библиотеку в магазине Steam.
+uk = DLC, яких немає на акаунті, не завантажуються. Безкоштовне DLC спершу додайте до бібліотеки в магазині Steam.
+pl = DLC, których nie ma na koncie, nie są pobierane. Darmowe DLC najpierw dodaj do biblioteki w sklepie Steam.
+
+[ui_dlc_no_files]
+en = DLC without files of their own: %d. There is nothing to download for them; their content is usually in the game's files.
+ru = DLC без своих файлов: %d. Скачивать для них нечего — обычно их содержимое уже в файлах игры.
+uk = DLC без власних файлів: %d. Завантажувати для них нічого — зазвичай їхній вміст уже у файлах гри.
+pl = DLC bez własnych plików: %d. Nie ma czego pobierać — ich zawartość zwykle jest już w plikach gry.
+
+[ui_news_title]
+en = What's new (Steam news)
+ru = Что нового (новости Steam)
+uk = Що нового (новини Steam)
+pl = Co nowego (aktualności Steam)
+
+[ui_news_loading]
+en = Loading Steam news…
+ru = Загружаю новости Steam…
+uk = Завантажую новини Steam…
+pl = Wczytuję aktualności Steam…
+
+[ui_news_latest]
+en = The date of the update on the computer is unknown, so these are the latest posts:
+ru = Дата обновления на компьютере неизвестна, поэтому здесь последние записи:
+uk = Дата оновлення на комп’ютері невідома, тому тут останні записи:
+pl = Data aktualizacji na komputerze jest nieznana, więc tu są ostatnie wpisy:
+
+[ui_news_none]
+en = Steam news has no posts after the last update on the computer (%s).
+ru = В новостях Steam нет записей после последнего обновления на компьютере (%s).
+uk = У новинах Steam немає записів після останнього оновлення на комп’ютері (%s).
+pl = W aktualnościach Steam nie ma wpisów po ostatniej aktualizacji na komputerze (%s).
+
+[ui_news_more]
+en = Full text: %s
+ru = Полностью: %s
+uk = Повністю: %s
+pl = Całość: %s
+
+[ui_news_note]
+en = Taken from the game's announcements on Steam; what goes there is up to the developer.
+ru = Взято из объявлений игры в Steam; что туда писать, решает разработчик.
+uk = Взято з оголошень гри в Steam; що туди писати, вирішує розробник.
+pl = Pobrane z ogłoszeń gry w Steam; ich treść zależy od twórcy gry.
+
+[ui_news_error]
+en = Could not load Steam news: %s
+ru = Не удалось загрузить новости Steam: %s
+uk = Не вдалося завантажити новини Steam: %s
+pl = Nie udało się wczytać aktualności Steam: %s

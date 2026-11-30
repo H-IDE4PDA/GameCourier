@@ -77,284 +77,296 @@ public final class S {
     public static final int UI_101 = 70;
     public static final int UI_102 = 71;
     public static final int UI_103 = 72;
-    public static final int UI_104 = 73;
-    public static final int UI_105 = 74;
-    public static final int UI_106 = 75;
-    public static final int UI_107 = 76;
-    public static final int UI_108 = 77;
-    public static final int UI_109 = 78;
-    public static final int UI_110 = 79;
-    public static final int UI_111 = 80;
-    public static final int UI_112 = 81;
-    public static final int UI_113 = 82;
-    public static final int UI_114 = 83;
-    public static final int UI_115 = 84;
-    public static final int UI_116 = 85;
-    public static final int UI_117 = 86;
-    public static final int UI_118 = 87;
-    public static final int UI_119 = 88;
-    public static final int UI_120 = 89;
-    public static final int UI_121 = 90;
-    public static final int UI_122 = 91;
-    public static final int UI_123 = 92;
-    public static final int UI_124 = 93;
-    public static final int UI_125 = 94;
-    public static final int UI_126 = 95;
-    public static final int UI_127 = 96;
-    public static final int UI_128 = 97;
-    public static final int UI_ALLOW_FILES = 98;
-    public static final int UI_129 = 99;
-    public static final int UI_130 = 100;
-    public static final int UI_131 = 101;
-    public static final int UI_132 = 102;
-    public static final int UI_133 = 103;
-    public static final int UI_134 = 104;
-    public static final int UI_135 = 105;
-    public static final int UI_SAME_BUILD = 106;
-    public static final int UI_136 = 107;
-    public static final int UI_137 = 108;
-    public static final int UI_138 = 109;
-    public static final int UI_139 = 110;
-    public static final int UI_140 = 111;
-    public static final int UI_141 = 112;
-    public static final int UI_142 = 113;
-    public static final int UI_143 = 114;
-    public static final int UI_144 = 115;
-    public static final int UI_145 = 116;
-    public static final int UI_146 = 117;
-    public static final int UI_147 = 118;
-    public static final int UI_148 = 119;
-    public static final int UI_149 = 120;
-    public static final int UI_150 = 121;
-    public static final int UI_151 = 122;
-    public static final int UI_152 = 123;
-    public static final int UI_153 = 124;
-    public static final int UI_154 = 125;
-    public static final int UI_155 = 126;
-    public static final int UI_156 = 127;
-    public static final int UI_157 = 128;
-    public static final int UI_158 = 129;
-    public static final int UI_159 = 130;
-    public static final int UI_160 = 131;
-    public static final int UI_161 = 132;
-    public static final int UI_162 = 133;
-    public static final int UI_163 = 134;
-    public static final int UI_164 = 135;
-    public static final int UI_165 = 136;
-    public static final int UI_166 = 137;
-    public static final int UI_167 = 138;
-    public static final int UI_168 = 139;
-    public static final int UI_169 = 140;
-    public static final int UI_170 = 141;
-    public static final int UI_171 = 142;
-    public static final int UI_172 = 143;
-    public static final int UI_173 = 144;
-    public static final int UI_174 = 145;
-    public static final int UI_175 = 146;
-    public static final int UI_176 = 147;
-    public static final int UI_177 = 148;
-    public static final int UI_178 = 149;
-    public static final int UI_179 = 150;
-    public static final int UI_180 = 151;
-    public static final int UI_181 = 152;
-    public static final int UI_182 = 153;
-    public static final int UI_183 = 154;
-    public static final int UI_184 = 155;
-    public static final int UI_185 = 156;
-    public static final int UI_186 = 157;
-    public static final int UI_187 = 158;
-    public static final int UI_188 = 159;
-    public static final int UI_189 = 160;
-    public static final int UI_190 = 161;
-    public static final int UI_191 = 162;
-    public static final int UI_192 = 163;
-    public static final int UI_193 = 164;
-    public static final int UI_194 = 165;
-    public static final int UI_195 = 166;
-    public static final int UI_196 = 167;
-    public static final int UI_197 = 168;
-    public static final int UI_198 = 169;
-    public static final int UI_199 = 170;
-    public static final int UI_200 = 171;
-    public static final int UI_201 = 172;
-    public static final int UI_202 = 173;
-    public static final int UI_203 = 174;
-    public static final int UI_204 = 175;
-    public static final int UI_205 = 176;
-    public static final int UI_206 = 177;
-    public static final int UI_207 = 178;
-    public static final int UI_208 = 179;
-    public static final int UI_209 = 180;
-    public static final int UI_210 = 181;
-    public static final int UI_211 = 182;
-    public static final int UI_212 = 183;
-    public static final int UI_213 = 184;
-    public static final int UI_214 = 185;
-    public static final int UI_215 = 186;
-    public static final int UI_216 = 187;
-    public static final int UI_217 = 188;
-    public static final int UI_218 = 189;
-    public static final int UI_219 = 190;
-    public static final int UI_220 = 191;
-    public static final int UI_221 = 192;
-    public static final int UI_222 = 193;
-    public static final int UI_223 = 194;
-    public static final int UI_224 = 195;
-    public static final int UI_225 = 196;
-    public static final int UI_226 = 197;
-    public static final int UI_227 = 198;
-    public static final int UI_228 = 199;
-    public static final int UI_229 = 200;
-    public static final int UI_230 = 201;
-    public static final int UI_231 = 202;
-    public static final int UI_232 = 203;
-    public static final int UI_233 = 204;
-    public static final int UI_234 = 205;
-    public static final int UI_235 = 206;
-    public static final int UI_236 = 207;
-    public static final int UI_237 = 208;
-    public static final int UI_238 = 209;
-    public static final int UI_239 = 210;
-    public static final int UI_240 = 211;
-    public static final int UI_241 = 212;
-    public static final int UI_242 = 213;
-    public static final int UI_243 = 214;
-    public static final int UI_244 = 215;
-    public static final int UI_245 = 216;
-    public static final int UI_246 = 217;
-    public static final int UI_247 = 218;
-    public static final int UI_248 = 219;
-    public static final int UI_249 = 220;
-    public static final int UI_250 = 221;
-    public static final int UI_251 = 222;
-    public static final int UI_252 = 223;
-    public static final int UI_253 = 224;
-    public static final int UI_254 = 225;
-    public static final int UI_255 = 226;
-    public static final int UI_256 = 227;
-    public static final int UI_257 = 228;
-    public static final int UI_258 = 229;
-    public static final int UI_259 = 230;
-    public static final int UI_260 = 231;
-    public static final int UI_261 = 232;
-    public static final int UI_262 = 233;
-    public static final int UI_263 = 234;
-    public static final int UI_264 = 235;
-    public static final int UI_265 = 236;
-    public static final int UI_266 = 237;
-    public static final int UI_267 = 238;
-    public static final int UI_268 = 239;
-    public static final int UI_269 = 240;
-    public static final int UI_270 = 241;
-    public static final int UI_271 = 242;
-    public static final int UI_272 = 243;
-    public static final int UI_273 = 244;
-    public static final int UI_274 = 245;
-    public static final int UI_275 = 246;
-    public static final int UI_276 = 247;
-    public static final int UI_277 = 248;
-    public static final int UI_278 = 249;
-    public static final int UI_279 = 250;
-    public static final int UI_280 = 251;
-    public static final int UI_281 = 252;
-    public static final int UI_282 = 253;
-    public static final int UI_283 = 254;
-    public static final int UI_284 = 255;
-    public static final int UI_285 = 256;
-    public static final int UI_286 = 257;
-    public static final int UI_287 = 258;
-    public static final int UI_288 = 259;
-    public static final int UI_289 = 260;
-    public static final int UI_290 = 261;
-    public static final int UI_291 = 262;
-    public static final int UI_292 = 263;
-    public static final int UI_293 = 264;
-    public static final int UI_294 = 265;
-    public static final int UI_295 = 266;
-    public static final int UI_296 = 267;
-    public static final int SVC_001 = 268;
-    public static final int SVC_002 = 269;
-    public static final int SVC_003 = 270;
-    public static final int SVC_004 = 271;
-    public static final int SVC_005 = 272;
-    public static final int SVC_006 = 273;
-    public static final int SVC_007 = 274;
-    public static final int SVC_008 = 275;
-    public static final int SVC_009 = 276;
-    public static final int SVC_010 = 277;
-    public static final int SVC_011 = 278;
-    public static final int SVC_012 = 279;
-    public static final int SVC_013 = 280;
-    public static final int SVC_014 = 281;
-    public static final int SVC_015 = 282;
-    public static final int SVC_016 = 283;
-    public static final int SVC_017 = 284;
-    public static final int SVC_018 = 285;
-    public static final int SVC_019 = 286;
-    public static final int NET_001 = 287;
-    public static final int NET_002 = 288;
-    public static final int NET_003 = 289;
-    public static final int NET_004 = 290;
-    public static final int NET_005 = 291;
-    public static final int NET_006 = 292;
-    public static final int NET_007 = 293;
-    public static final int NET_008 = 294;
-    public static final int NET_009 = 295;
-    public static final int NET_010 = 296;
-    public static final int NET_011 = 297;
-    public static final int NET_012 = 298;
-    public static final int NET_013 = 299;
-    public static final int NET_014 = 300;
-    public static final int NET_015 = 301;
-    public static final int NET_016 = 302;
-    public static final int NET_017 = 303;
-    public static final int NET_018 = 304;
-    public static final int NET_019 = 305;
-    public static final int STEAM_001 = 306;
-    public static final int EPICS_001 = 307;
-    public static final int QUEUE_001 = 308;
-    public static final int QUEUE_002 = 309;
-    public static final int QUEUE_003 = 310;
-    public static final int QUEUE_004 = 311;
-    public static final int QUEUE_005 = 312;
-    public static final int QUEUE_006 = 313;
-    public static final int QUEUE_007 = 314;
-    public static final int QUEUE_008 = 315;
-    public static final int QUEUE_009 = 316;
-    public static final int QUEUE_010 = 317;
-    public static final int QUEUE_011 = 318;
-    public static final int QUEUE_012 = 319;
-    public static final int QUEUE_013 = 320;
-    public static final int QUEUE_014 = 321;
-    public static final int DL_001 = 322;
-    public static final int DL_002 = 323;
-    public static final int DL_003 = 324;
-    public static final int DL_004 = 325;
-    public static final int DL_005 = 326;
-    public static final int DL_006 = 327;
-    public static final int DL_007 = 328;
-    public static final int DL_008 = 329;
-    public static final int DL_009 = 330;
-    public static final int DL_010 = 331;
-    public static final int DL_011 = 332;
-    public static final int DL_012 = 333;
-    public static final int DL_013 = 334;
-    public static final int DL_014 = 335;
-    public static final int DL_015 = 336;
-    public static final int DL_016 = 337;
-    public static final int EPIC_001 = 338;
-    public static final int PATCH_001 = 339;
-    public static final int PATCH_002 = 340;
-    public static final int PATCH_003 = 341;
-    public static final int PATCH_004 = 342;
-    public static final int UI_LQ = 343;
-    public static final int UI_RQ = 344;
-    public static final int FILE_BAT = 345;
-    public static final int FILE_README_NAME = 346;
-    public static final int FILE_HINT_NAME = 347;
-    public static final int FILE_README_HEAD = 348;
-    public static final int FILE_README = 349;
-    public static final int FILE_HINT = 350;
+    public static final int UI_105 = 73;
+    public static final int UI_106 = 74;
+    public static final int UI_107 = 75;
+    public static final int UI_108 = 76;
+    public static final int UI_109 = 77;
+    public static final int UI_110 = 78;
+    public static final int UI_111 = 79;
+    public static final int UI_112 = 80;
+    public static final int UI_113 = 81;
+    public static final int UI_114 = 82;
+    public static final int UI_115 = 83;
+    public static final int UI_116 = 84;
+    public static final int UI_117 = 85;
+    public static final int UI_118 = 86;
+    public static final int UI_119 = 87;
+    public static final int UI_120 = 88;
+    public static final int UI_121 = 89;
+    public static final int UI_122 = 90;
+    public static final int UI_123 = 91;
+    public static final int UI_124 = 92;
+    public static final int UI_125 = 93;
+    public static final int UI_126 = 94;
+    public static final int UI_127 = 95;
+    public static final int UI_128 = 96;
+    public static final int UI_ALLOW_FILES = 97;
+    public static final int UI_129 = 98;
+    public static final int UI_130 = 99;
+    public static final int UI_131 = 100;
+    public static final int UI_132 = 101;
+    public static final int UI_133 = 102;
+    public static final int UI_134 = 103;
+    public static final int UI_135 = 104;
+    public static final int UI_SAME_BUILD = 105;
+    public static final int UI_136 = 106;
+    public static final int UI_137 = 107;
+    public static final int UI_138 = 108;
+    public static final int UI_139 = 109;
+    public static final int UI_140 = 110;
+    public static final int UI_141 = 111;
+    public static final int UI_142 = 112;
+    public static final int UI_143 = 113;
+    public static final int UI_144 = 114;
+    public static final int UI_145 = 115;
+    public static final int UI_146 = 116;
+    public static final int UI_147 = 117;
+    public static final int UI_148 = 118;
+    public static final int UI_149 = 119;
+    public static final int UI_150 = 120;
+    public static final int UI_151 = 121;
+    public static final int UI_152 = 122;
+    public static final int UI_153 = 123;
+    public static final int UI_154 = 124;
+    public static final int UI_155 = 125;
+    public static final int UI_156 = 126;
+    public static final int UI_157 = 127;
+    public static final int UI_158 = 128;
+    public static final int UI_159 = 129;
+    public static final int UI_160 = 130;
+    public static final int UI_161 = 131;
+    public static final int UI_162 = 132;
+    public static final int UI_163 = 133;
+    public static final int UI_164 = 134;
+    public static final int UI_165 = 135;
+    public static final int UI_166 = 136;
+    public static final int UI_167 = 137;
+    public static final int UI_168 = 138;
+    public static final int UI_169 = 139;
+    public static final int UI_170 = 140;
+    public static final int UI_171 = 141;
+    public static final int UI_172 = 142;
+    public static final int UI_173 = 143;
+    public static final int UI_174 = 144;
+    public static final int UI_175 = 145;
+    public static final int UI_176 = 146;
+    public static final int UI_177 = 147;
+    public static final int UI_178 = 148;
+    public static final int UI_179 = 149;
+    public static final int UI_180 = 150;
+    public static final int UI_181 = 151;
+    public static final int UI_182 = 152;
+    public static final int UI_183 = 153;
+    public static final int UI_184 = 154;
+    public static final int UI_185 = 155;
+    public static final int UI_186 = 156;
+    public static final int UI_187 = 157;
+    public static final int UI_188 = 158;
+    public static final int UI_189 = 159;
+    public static final int UI_190 = 160;
+    public static final int UI_191 = 161;
+    public static final int UI_192 = 162;
+    public static final int UI_193 = 163;
+    public static final int UI_194 = 164;
+    public static final int UI_195 = 165;
+    public static final int UI_196 = 166;
+    public static final int UI_197 = 167;
+    public static final int UI_198 = 168;
+    public static final int UI_199 = 169;
+    public static final int UI_200 = 170;
+    public static final int UI_201 = 171;
+    public static final int UI_202 = 172;
+    public static final int UI_203 = 173;
+    public static final int UI_204 = 174;
+    public static final int UI_205 = 175;
+    public static final int UI_206 = 176;
+    public static final int UI_207 = 177;
+    public static final int UI_208 = 178;
+    public static final int UI_209 = 179;
+    public static final int UI_210 = 180;
+    public static final int UI_211 = 181;
+    public static final int UI_212 = 182;
+    public static final int UI_213 = 183;
+    public static final int UI_214 = 184;
+    public static final int UI_215 = 185;
+    public static final int UI_216 = 186;
+    public static final int UI_217 = 187;
+    public static final int UI_218 = 188;
+    public static final int UI_219 = 189;
+    public static final int UI_220 = 190;
+    public static final int UI_221 = 191;
+    public static final int UI_222 = 192;
+    public static final int UI_223 = 193;
+    public static final int UI_224 = 194;
+    public static final int UI_225 = 195;
+    public static final int UI_226 = 196;
+    public static final int UI_227 = 197;
+    public static final int UI_228 = 198;
+    public static final int UI_229 = 199;
+    public static final int UI_230 = 200;
+    public static final int UI_231 = 201;
+    public static final int UI_232 = 202;
+    public static final int UI_233 = 203;
+    public static final int UI_234 = 204;
+    public static final int UI_235 = 205;
+    public static final int UI_236 = 206;
+    public static final int UI_237 = 207;
+    public static final int UI_238 = 208;
+    public static final int UI_239 = 209;
+    public static final int UI_240 = 210;
+    public static final int UI_241 = 211;
+    public static final int UI_242 = 212;
+    public static final int UI_243 = 213;
+    public static final int UI_244 = 214;
+    public static final int UI_245 = 215;
+    public static final int UI_246 = 216;
+    public static final int UI_247 = 217;
+    public static final int UI_248 = 218;
+    public static final int UI_249 = 219;
+    public static final int UI_250 = 220;
+    public static final int UI_251 = 221;
+    public static final int UI_252 = 222;
+    public static final int UI_253 = 223;
+    public static final int UI_254 = 224;
+    public static final int UI_255 = 225;
+    public static final int UI_256 = 226;
+    public static final int UI_257 = 227;
+    public static final int UI_258 = 228;
+    public static final int UI_259 = 229;
+    public static final int UI_260 = 230;
+    public static final int UI_261 = 231;
+    public static final int UI_262 = 232;
+    public static final int UI_263 = 233;
+    public static final int UI_264 = 234;
+    public static final int UI_265 = 235;
+    public static final int UI_266 = 236;
+    public static final int UI_267 = 237;
+    public static final int UI_268 = 238;
+    public static final int UI_269 = 239;
+    public static final int UI_270 = 240;
+    public static final int UI_271 = 241;
+    public static final int UI_272 = 242;
+    public static final int UI_273 = 243;
+    public static final int UI_274 = 244;
+    public static final int UI_275 = 245;
+    public static final int UI_276 = 246;
+    public static final int UI_277 = 247;
+    public static final int UI_278 = 248;
+    public static final int UI_279 = 249;
+    public static final int UI_280 = 250;
+    public static final int UI_281 = 251;
+    public static final int UI_282 = 252;
+    public static final int UI_283 = 253;
+    public static final int UI_284 = 254;
+    public static final int UI_285 = 255;
+    public static final int UI_286 = 256;
+    public static final int UI_287 = 257;
+    public static final int UI_288 = 258;
+    public static final int UI_289 = 259;
+    public static final int UI_290 = 260;
+    public static final int UI_291 = 261;
+    public static final int UI_292 = 262;
+    public static final int UI_293 = 263;
+    public static final int UI_294 = 264;
+    public static final int UI_295 = 265;
+    public static final int UI_296 = 266;
+    public static final int SVC_001 = 267;
+    public static final int SVC_002 = 268;
+    public static final int SVC_003 = 269;
+    public static final int SVC_004 = 270;
+    public static final int SVC_005 = 271;
+    public static final int SVC_006 = 272;
+    public static final int SVC_007 = 273;
+    public static final int SVC_008 = 274;
+    public static final int SVC_009 = 275;
+    public static final int SVC_010 = 276;
+    public static final int SVC_011 = 277;
+    public static final int SVC_012 = 278;
+    public static final int SVC_013 = 279;
+    public static final int SVC_014 = 280;
+    public static final int SVC_015 = 281;
+    public static final int SVC_016 = 282;
+    public static final int SVC_017 = 283;
+    public static final int SVC_018 = 284;
+    public static final int SVC_019 = 285;
+    public static final int NET_001 = 286;
+    public static final int NET_002 = 287;
+    public static final int NET_003 = 288;
+    public static final int NET_004 = 289;
+    public static final int NET_005 = 290;
+    public static final int NET_006 = 291;
+    public static final int NET_007 = 292;
+    public static final int NET_008 = 293;
+    public static final int NET_009 = 294;
+    public static final int NET_010 = 295;
+    public static final int NET_011 = 296;
+    public static final int NET_012 = 297;
+    public static final int NET_013 = 298;
+    public static final int NET_014 = 299;
+    public static final int NET_015 = 300;
+    public static final int NET_016 = 301;
+    public static final int NET_017 = 302;
+    public static final int NET_018 = 303;
+    public static final int NET_019 = 304;
+    public static final int STEAM_001 = 305;
+    public static final int EPICS_001 = 306;
+    public static final int QUEUE_001 = 307;
+    public static final int QUEUE_002 = 308;
+    public static final int QUEUE_003 = 309;
+    public static final int QUEUE_004 = 310;
+    public static final int QUEUE_005 = 311;
+    public static final int QUEUE_006 = 312;
+    public static final int QUEUE_007 = 313;
+    public static final int QUEUE_008 = 314;
+    public static final int QUEUE_009 = 315;
+    public static final int QUEUE_010 = 316;
+    public static final int QUEUE_011 = 317;
+    public static final int QUEUE_012 = 318;
+    public static final int QUEUE_013 = 319;
+    public static final int QUEUE_014 = 320;
+    public static final int DL_001 = 321;
+    public static final int DL_002 = 322;
+    public static final int DL_003 = 323;
+    public static final int DL_004 = 324;
+    public static final int DL_005 = 325;
+    public static final int DL_006 = 326;
+    public static final int DL_007 = 327;
+    public static final int DL_008 = 328;
+    public static final int DL_009 = 329;
+    public static final int DL_010 = 330;
+    public static final int DL_011 = 331;
+    public static final int DL_012 = 332;
+    public static final int DL_013 = 333;
+    public static final int DL_014 = 334;
+    public static final int DL_015 = 335;
+    public static final int DL_016 = 336;
+    public static final int EPIC_001 = 337;
+    public static final int PATCH_001 = 338;
+    public static final int PATCH_002 = 339;
+    public static final int PATCH_003 = 340;
+    public static final int PATCH_004 = 341;
+    public static final int UI_LQ = 342;
+    public static final int UI_RQ = 343;
+    public static final int FILE_BAT = 344;
+    public static final int FILE_README_NAME = 345;
+    public static final int FILE_HINT_NAME = 346;
+    public static final int FILE_README_HEAD = 347;
+    public static final int FILE_README = 348;
+    public static final int FILE_HINT = 349;
+    public static final int UI_DLC_TITLE = 350;
+    public static final int UI_DLC_HINT = 351;
+    public static final int UI_DLC_ALL = 352;
+    public static final int UI_DLC_NOT_OWNED = 353;
+    public static final int UI_DLC_FREE = 354;
+    public static final int UI_DLC_NO_FILES = 355;
+    public static final int UI_NEWS_TITLE = 356;
+    public static final int UI_NEWS_LOADING = 357;
+    public static final int UI_NEWS_LATEST = 358;
+    public static final int UI_NEWS_NONE = 359;
+    public static final int UI_NEWS_MORE = 360;
+    public static final int UI_NEWS_NOTE = 361;
+    public static final int UI_NEWS_ERROR = 362;
 
     static String[] en() {
         return new String[]{
@@ -431,7 +443,6 @@ public final class S {
             " · folder “",
             "” · build ",
             "Game language",
-            "Download purchased DLCs",
             "The game has separate files for this language; they will be downloaded.",
             "This language is in the game's common files. The choice is written to the install file, and Steam will start the game in this language.",
             "Depots to download:\n",
@@ -709,6 +720,19 @@ public final class S {
             "Update for “%s”: %d → %d\n\n",
             "How to install on the computer:\n\n1. Copy this whole folder from the phone to the computer, anywhere (for example, to the desktop).\n2. Close Steam completely: icon next to the clock → right-click → “Exit Steam”.\n3. Double-click “Install update.bat”.\n   The installer finds the game in your Steam libraries, builds the new files from the old ones and from data.bin,\n   checks every file by checksum and updates the appmanifest.\n   If even one file does not match, the game files stay as they were.\n4. Start Steam. The game will be updated, nothing more needs downloading.\n\nYou can delete this folder after installation.\nIf the installation was interrupted (the computer turned off), just run it again.\n",
             "GameCourier updates folder.\n\nPut appmanifest_*.acf files from the computer here. They are in the steamapps folder of the Steam library where the game is installed (usually C:\\Program Files (x86)\\Steam\\steamapps). The number in the file name is the game's Steam ID (for example, 730 is Counter-Strike 2). You can put them all at once: the app shows which games have updates.\n\nUpdates are downloaded here too, each into a folder named after the game. Move such a folder to the computer and run “Install update.bat” in it.\n\nAfter the update is installed, the appmanifest on the computer changes. Before the next update, copy it here again, replacing the old one.\n",
+            "DLC",
+            "Checked DLC are on your account: bought separately, part of the game's edition, or free DLC added to the library.",
+            "All DLC on the account",
+            " — not on the account",
+            "DLC that are not on the account are not downloaded. Add a free DLC to your library in the Steam store first.",
+            "DLC without files of their own: %d. There is nothing to download for them; their content is usually in the game's files.",
+            "What's new (Steam news)",
+            "Loading Steam news…",
+            "The date of the update on the computer is unknown, so these are the latest posts:",
+            "Steam news has no posts after the last update on the computer (%s).",
+            "Full text: %s",
+            "Taken from the game's announcements on Steam; what goes there is up to the developer.",
+            "Could not load Steam news: %s",
         };
     }
 
@@ -787,7 +811,6 @@ public final class S {
             " · папка «",
             "» · сборка ",
             "Язык игры",
-            "Скачать купленные DLC",
             "Для этого языка у игры есть отдельные файлы, скачаются они.",
             "Этот язык лежит в общих файлах игры. Выбор запишется в файл установки, и Steam запустит игру на этом языке.",
             "Депо для загрузки:\n",
@@ -1065,6 +1088,19 @@ public final class S {
             "Обновление «%s»: %d → %d\n\n",
             "Как установить на компьютере:\n\n1. Скопируйте с телефона всю эту папку на компьютер, куда угодно (например, на рабочий стол).\n2. Закройте Steam полностью: значок у часов → правой кнопкой → «Выход».\n3. Запустите «Установить обновление.bat» двойным щелчком.\n   Установщик сам найдёт игру в библиотеках Steam, соберёт новые файлы из старых и из data.bin,\n   проверит каждый файл по контрольной сумме и обновит appmanifest.\n   Если хоть один файл не сойдётся, файлы игры останутся как были.\n4. Запустите Steam. Игра будет обновлённой, докачивать ничего не нужно.\n\nПосле установки эту папку можно удалить.\nЕсли установка прервалась (выключился компьютер), просто запустите её ещё раз.\n",
             "Папка обновлений GameCourier.\n\nСюда кладите файлы appmanifest_*.acf с компьютера. Они лежат в папке steamapps той библиотеки Steam, где стоит игра (обычно C:\\Program Files (x86)\\Steam\\steamapps). Число в имени файла — номер игры в Steam (например, 730 — Counter-Strike 2). Можно класть сразу все: приложение покажет, для каких игр есть обновления.\n\nОбновления скачиваются сюда же, каждое в папку с названием игры. Перенесите такую папку на компьютер и запустите в ней «Установить обновление.bat».\n\nПосле установки обновления appmanifest на компьютере меняется. Перед следующим обновлением скопируйте его сюда заново, с заменой.\n",
+            "DLC",
+            "Отмечены DLC, которые есть на аккаунте: купленные отдельно, входящие в издание игры или бесплатные, добавленные в библиотеку.",
+            "Все DLC на аккаунте",
+            " — нет на аккаунте",
+            "DLC, которых нет на аккаунте, не скачиваются. Бесплатное DLC сначала добавьте в библиотеку в магазине Steam.",
+            "DLC без своих файлов: %d. Скачивать для них нечего — обычно их содержимое уже в файлах игры.",
+            "Что нового (новости Steam)",
+            "Загружаю новости Steam…",
+            "Дата обновления на компьютере неизвестна, поэтому здесь последние записи:",
+            "В новостях Steam нет записей после последнего обновления на компьютере (%s).",
+            "Полностью: %s",
+            "Взято из объявлений игры в Steam; что туда писать, решает разработчик.",
+            "Не удалось загрузить новости Steam: %s",
         };
     }
 
@@ -1143,7 +1179,6 @@ public final class S {
             " · папка «",
             "» · збірка ",
             "Мова гри",
-            "Завантажити придбані DLC",
             "Для цієї мови в гри є окремі файли, завантажаться вони.",
             "Ця мова міститься в загальних файлах гри. Вибір запишеться у файл установки, і Steam запустить гру цією мовою.",
             "Депо для завантаження:\n",
@@ -1421,6 +1456,19 @@ public final class S {
             "Оновлення «%s»: %d → %d\n\n",
             "Як встановити на комп’ютері:\n\n1. Скопіюйте з телефона всю цю папку на комп’ютер, куди завгодно (наприклад, на робочий стіл).\n2. Повністю закрийте Steam: значок біля годинника → правою кнопкою → вихід зі Steam.\n3. Запустіть «Встановити оновлення.bat» подвійним клацанням.\n   Інсталятор сам знайде гру в бібліотеках Steam, збере нові файли зі старих і з data.bin,\n   перевірить кожен файл за контрольною сумою й оновить appmanifest.\n   Якщо хоч один файл не збіжиться, файли гри залишаться як були.\n4. Запустіть Steam. Гру буде оновлено, нічого докачувати не потрібно.\n\nПісля установки цю папку можна видалити.\nЯкщо установка перервалася (вимкнувся комп’ютер), просто запустіть її ще раз.\n",
             "Папка оновлень GameCourier.\n\nСюди кладіть файли appmanifest_*.acf з комп’ютера. Вони лежать у папці steamapps тієї бібліотеки Steam, де встановлено гру (зазвичай C:\\Program Files (x86)\\Steam\\steamapps). Число в назві файлу — номер гри в Steam (наприклад, 730 — Counter-Strike 2). Можна класти всі одразу: застосунок покаже, для яких ігор є оновлення.\n\nОновлення завантажуються сюди ж, кожне в папку з назвою гри. Перенесіть таку папку на комп’ютер і запустіть у ній «Встановити оновлення.bat».\n\nПісля установки оновлення appmanifest на комп’ютері змінюється. Перед наступним оновленням скопіюйте його сюди знову, із заміною.\n",
+            "DLC",
+            "Позначено DLC, які є на акаунті: придбані окремо, що входять до видання гри, або безкоштовні, додані до бібліотеки.",
+            "Усі DLC на акаунті",
+            " — немає на акаунті",
+            "DLC, яких немає на акаунті, не завантажуються. Безкоштовне DLC спершу додайте до бібліотеки в магазині Steam.",
+            "DLC без власних файлів: %d. Завантажувати для них нічого — зазвичай їхній вміст уже у файлах гри.",
+            "Що нового (новини Steam)",
+            "Завантажую новини Steam…",
+            "Дата оновлення на комп’ютері невідома, тому тут останні записи:",
+            "У новинах Steam немає записів після останнього оновлення на комп’ютері (%s).",
+            "Повністю: %s",
+            "Взято з оголошень гри в Steam; що туди писати, вирішує розробник.",
+            "Не вдалося завантажити новини Steam: %s",
         };
     }
 
@@ -1499,7 +1547,6 @@ public final class S {
             " · folder „",
             "” · wersja ",
             "Język gry",
-            "Pobierz kupione DLC",
             "Gra ma dla tego języka osobne pliki i to one zostaną pobrane.",
             "Ten język jest we wspólnych plikach gry. Wybór zostanie zapisany w pliku instalacji, a Steam uruchomi grę w tym języku.",
             "Depoty do pobrania:\n",
@@ -1777,6 +1824,19 @@ public final class S {
             "Aktualizacja „%s”: %d → %d\n\n",
             "Jak zainstalować na komputerze:\n\n1. Skopiuj z telefonu cały ten folder na komputer, w dowolne miejsce (na przykład na pulpit).\n2. Całkowicie zamknij Steam: ikona obok zegara → prawy przycisk → wyjście ze Steam.\n3. Uruchom „Zainstaluj aktualizację.bat” dwukrotnym kliknięciem.\n   Instalator sam znajdzie grę w bibliotekach Steam, złoży nowe pliki ze starych i z data.bin,\n   sprawdzi każdy plik sumą kontrolną i zaktualizuje appmanifest.\n   Jeśli choć jeden plik się nie zgodzi, pliki gry zostaną bez zmian.\n4. Uruchom Steam. Gra będzie zaktualizowana, nic nie trzeba dopobierać.\n\nPo instalacji ten folder można usunąć.\nJeśli instalacja została przerwana (komputer się wyłączył), po prostu uruchom ją jeszcze raz.\n",
             "Folder aktualizacji GameCourier.\n\nTutaj wrzucaj pliki appmanifest_*.acf z komputera. Leżą w folderze steamapps tej biblioteki Steam, w której zainstalowana jest gra (zwykle C:\\Program Files (x86)\\Steam\\steamapps). Liczba w nazwie pliku to numer gry w Steam (np. 730 to Counter-Strike 2). Możesz wrzucić wszystkie naraz: aplikacja pokaże, które gry mają aktualizacje.\n\nAktualizacje pobierają się tutaj, każda do folderu z nazwą gry. Przenieś taki folder na komputer i uruchom w nim „Zainstaluj aktualizację.bat”.\n\nPo zainstalowaniu aktualizacji appmanifest na komputerze się zmienia. Przed następną aktualizacją skopiuj go tutaj ponownie, z zastąpieniem.\n",
+            "DLC",
+            "Zaznaczone są DLC na koncie: kupione osobno, wchodzące w skład edycji gry lub darmowe, dodane do biblioteki.",
+            "Wszystkie DLC na koncie",
+            " — brak na koncie",
+            "DLC, których nie ma na koncie, nie są pobierane. Darmowe DLC najpierw dodaj do biblioteki w sklepie Steam.",
+            "DLC bez własnych plików: %d. Nie ma czego pobierać — ich zawartość zwykle jest już w plikach gry.",
+            "Co nowego (aktualności Steam)",
+            "Wczytuję aktualności Steam…",
+            "Data aktualizacji na komputerze jest nieznana, więc tu są ostatnie wpisy:",
+            "W aktualnościach Steam nie ma wpisów po ostatniej aktualizacji na komputerze (%s).",
+            "Całość: %s",
+            "Pobrane z ogłoszeń gry w Steam; ich treść zależy od twórcy gry.",
+            "Nie udało się wczytać aktualności Steam: %s",
         };
     }
 }

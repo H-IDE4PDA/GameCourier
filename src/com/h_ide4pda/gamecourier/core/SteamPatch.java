@@ -30,6 +30,8 @@ public final class SteamPatch {
     public static final class Installed {
         public int appId;
         public long buildId;
+        /** When Steam last updated the game on the computer (unix seconds; 0 if unknown). */
+        public long lastUpdated;
         public String name, installDir, language, betaKey;
         public final LinkedHashMap<Integer, Long> depots = new LinkedHashMap<>();
         public final Map<Integer, Long> sizes = new HashMap<>();
@@ -43,6 +45,7 @@ public final class SteamPatch {
         in.appId = (int) root.num("appid", 0);
         if (in.appId == 0) throw new IOException(t(S.PATCH_002));
         in.buildId = root.num("buildid", 0);
+        in.lastUpdated = root.num("LastUpdated", 0);
         in.name = root.str("name");
         in.installDir = root.str("installdir");
         if (in.installDir == null || in.installDir.isEmpty()) throw new IOException(t(S.PATCH_003));

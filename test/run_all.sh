@@ -13,7 +13,7 @@ javac -nowarn -encoding UTF-8 -d build/test $(find src/com/h_ide4pda/gamecourier
 trap 'kill $(cat /tmp/fake_steam.pid /tmp/fake_epic.pid) 2>/dev/null' EXIT
 sleep 2
 J="java -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8 -cp build/test"
-$J ChunkTests && $J ManifestTests && $J CodeTest && $J QueueTest && $J LibraryTest
+$J ChunkTests && $J ManifestTests && $J CodeTest && $J QueueTest && $J LibraryTest && $J NewsTest
 rm -rf /tmp/gc-it /tmp/gc-epic /tmp/gc-patch
 $J IntegrationTest /tmp/fake_expected.json /tmp/gc-it
 $J EpicTest /tmp/epic_expected.json /tmp/gc-epic
