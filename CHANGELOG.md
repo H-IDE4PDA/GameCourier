@@ -1,5 +1,11 @@
 # GameCourier changelog
 
+## 0.8.1 — 2026-11-30
+- When the game on the computer is already up to date, "Update a game on the computer" shows the latest patch notes
+  from Steam news.
+- Back from a game returns to the library with the same search text and list position.
+- The search field has a ✕ button that clears it.
+
 ## 0.8.0 — 2026-11-30
 - DLC choice: the game screen lists every DLC that has files of its own, with its size, and you pick which to
   download. DLC on your account (bought separately, part of the game's edition, or free DLC added to the library)

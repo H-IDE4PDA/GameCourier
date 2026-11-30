@@ -2491,3 +2491,21 @@ en = Could not load Steam news: %s
 ru = Не удалось загрузить новости Steam: %s
 uk = Не вдалося завантажити новини Steam: %s
 pl = Nie udało się wczytać aktualności Steam: %s
+
+[ui_news_latest_title]
+en = Latest changes (Steam news)
+ru = Последние изменения (новости Steam)
+uk = Останні зміни (новини Steam)
+pl = Ostatnie zmiany (aktualności Steam)
+
+[ui_news_empty]
+en = Steam news has no posts for this game.
+ru = В новостях Steam нет записей об этой игре.
+uk = У новинах Steam немає записів про цю гру.
+pl = W aktualnościach Steam nie ma wpisów o tej grze.
+
+[ui_search_clear]
+en = Clear search
+ru = Очистить поиск
+uk = Очистити пошук
+pl = Wyczyść wyszukiwanie

@@ -367,6 +367,9 @@ public final class S {
     public static final int UI_NEWS_MORE = 360;
     public static final int UI_NEWS_NOTE = 361;
     public static final int UI_NEWS_ERROR = 362;
+    public static final int UI_NEWS_LATEST_TITLE = 363;
+    public static final int UI_NEWS_EMPTY = 364;
+    public static final int UI_SEARCH_CLEAR = 365;
 
     static String[] en() {
         return new String[]{
@@ -733,6 +736,9 @@ public final class S {
             "Full text: %s",
             "Taken from the game's announcements on Steam; what goes there is up to the developer.",
             "Could not load Steam news: %s",
+            "Latest changes (Steam news)",
+            "Steam news has no posts for this game.",
+            "Clear search",
         };
     }
 
@@ -1101,6 +1107,9 @@ public final class S {
             "Полностью: %s",
             "Взято из объявлений игры в Steam; что туда писать, решает разработчик.",
             "Не удалось загрузить новости Steam: %s",
+            "Последние изменения (новости Steam)",
+            "В новостях Steam нет записей об этой игре.",
+            "Очистить поиск",
         };
     }
 
@@ -1469,6 +1478,9 @@ public final class S {
             "Повністю: %s",
             "Взято з оголошень гри в Steam; що туди писати, вирішує розробник.",
             "Не вдалося завантажити новини Steam: %s",
+            "Останні зміни (новини Steam)",
+            "У новинах Steam немає записів про цю гру.",
+            "Очистити пошук",
         };
     }
 
@@ -1837,6 +1849,9 @@ public final class S {
             "Całość: %s",
             "Pobrane z ogłoszeń gry w Steam; ich treść zależy od twórcy gry.",
             "Nie udało się wczytać aktualności Steam: %s",
+            "Ostatnie zmiany (aktualności Steam)",
+            "W aktualnościach Steam nie ma wpisów o tej grze.",
+            "Wyczyść wyszukiwanie",
         };
     }
 }

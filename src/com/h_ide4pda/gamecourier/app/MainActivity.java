@@ -80,13 +80,16 @@ import com.h_ide4pda.gamecourier.core.SteamException;
 import com.h_ide4pda.gamecourier.core.SteamPatch;
 
 public final class MainActivity extends Activity {
-    private static final String VERSION = "0.8.0";
+    private static final String VERSION = "0.8.1";
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;
     private SteamSession session;
     private EpicSession epic;
     private String screen = "";
+    /** Search text and list position of each library, kept while the app runs (back from a game returns to them). */
+    private final String[] query = {"", ""};
+    private final int[] listPos = {0, 0}, listTop = {0, 0};
     private Library.AppDetails currentApp;
     private AlertDialog guardDialog;
     private Runnable poller;
@@ -409,10 +412,7 @@ public final class MainActivity extends Activity {
         View banner = downloadBanner();
         if (banner != null) c.addView(banner);
         c.addView(button(t(S.UI_037), v -> showLaptopUpdates()));
-        final EditText search = new EditText(this);
-        search.setHint(t(S.UI_038));
-        search.setSingleLine(true);
-        c.addView(search);
+        final EditText search = searchBox(c, 0);
         final TextView status = status(14);
         c.addView(status);
         final ListView list = new ListView(this);
@@ -438,12 +438,9 @@ public final class MainActivity extends Activity {
             }
             adapter.notifyDataSetChanged();
         };
-        search.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int a, int b2, int c2) { }
-            @Override public void onTextChanged(CharSequence s, int a, int b2, int c2) { }
-            @Override public void afterTextChanged(Editable e) { apply.run(); }
-        });
+        watchSearch(search, 0, list, apply);
         list.setOnItemClickListener((AdapterView<?> parent, View view, int pos, long id) -> {
+            rememberPosition(0, list);
             if (pos < shown.size()) openGame(shown.get(pos), status);
         });
 
@@ -468,6 +465,7 @@ public final class MainActivity extends Activity {
         refresh.setOnClickListener(v -> doRefresh.run());
         setScreen("library", c);
         apply.run();
+        list.setSelectionFromTop(listPos[0], listTop[0]);
         if (forceRefresh || session.cachedGames() == null) doRefresh.run();
     }
 
@@ -578,10 +576,7 @@ public final class MainActivity extends Activity {
         View banner = downloadBanner();
         if (banner != null) c.addView(banner);
         c.addView(button(t(S.UI_037), v -> showLaptopUpdates()));
-        final EditText search = new EditText(this);
-        search.setHint(t(S.UI_038));
-        search.setSingleLine(true);
-        c.addView(search);
+        final EditText search = searchBox(c, 1);
         final TextView status = status(14);
         c.addView(status);
         final ListView list = new ListView(this);
@@ -603,12 +598,9 @@ public final class MainActivity extends Activity {
             }
             adapter.notifyDataSetChanged();
         };
-        search.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s2, int a, int b2, int c2) { }
-            @Override public void onTextChanged(CharSequence s2, int a, int b2, int c2) { }
-            @Override public void afterTextChanged(Editable e) { apply.run(); }
-        });
+        watchSearch(search, 1, list, apply);
         list.setOnItemClickListener((AdapterView<?> parent, View view, int pos, long id) -> {
+            rememberPosition(1, list);
             if (pos < shown.size()) showEpicGame(shown.get(pos));
         });
         final Runnable doRefresh = () -> {
@@ -631,6 +623,7 @@ public final class MainActivity extends Activity {
         refresh.setOnClickListener(v -> doRefresh.run());
         setScreen("epiclibrary", c);
         apply.run();
+        list.setSelectionFromTop(listPos[1], listTop[1]);
         if (forceRefresh || epic.cachedGames() == null) doRefresh.run();
     }
 
@@ -1119,6 +1112,7 @@ public final class MainActivity extends Activity {
                     }
                     if (SteamPatch.upToDate(app, in, targets)) {
                         info.setText(t(S.UI_157) + app.buildId + t(S.UI_158));
+                        loadNews(newsTitle, news, in, true);
                         return;
                     }
                     info.setText(t(S.UI_159) + app.buildId + t(S.UI_160) + SteamPatch.changedDepots(in, targets)
@@ -1128,7 +1122,7 @@ public final class MainActivity extends Activity {
                             + (SteamPatch.alreadyDownloaded(new File(DownloadService.updatesRoot(), SteamPatch.folderName(app, in)), in.appId, in.buildId, app.buildId)
                                ? t(S.UI_164) : ""));
                     go.setEnabled(true);
-                    loadNews(newsTitle, news, in);
+                    loadNews(newsTitle, news, in, false);
                     go.setOnClickListener(v -> {
                         Job j = new Job();
                         j.kind = "steam-patch";
@@ -1147,9 +1141,12 @@ public final class MainActivity extends Activity {
         });
     }
 
-    /** "What's new": the game's Steam announcements posted after the computer last updated it. */
-    private void loadNews(final TextView title, final TextView body, final SteamPatch.Installed in) {
-        title.setText(t(S.UI_NEWS_TITLE));
+    /**
+     * "What's new": the game's Steam announcements posted after the computer last updated it;
+     * {@code latest}: the game is up to date, so only the newest patch notes.
+     */
+    private void loadNews(final TextView title, final TextView body, final SteamPatch.Installed in, final boolean latest) {
+        title.setText(t(latest ? S.UI_NEWS_LATEST_TITLE : S.UI_NEWS_TITLE));
         title.setVisibility(View.VISIBLE);
         body.setText(t(S.UI_NEWS_LOADING));
         body.setVisibility(View.VISIBLE);
@@ -1157,13 +1154,16 @@ public final class MainActivity extends Activity {
             String out;
             try {
                 List<com.h_ide4pda.gamecourier.core.SteamNews.Item> items =
-                        com.h_ide4pda.gamecourier.core.SteamNews.since(in.appId, in.lastUpdated);
+                        com.h_ide4pda.gamecourier.core.SteamNews.since(in.appId, latest ? 0 : in.lastUpdated);
+                if (latest && items.size() > 1) items = items.subList(0, 1);
                 java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM,
                         Locale.forLanguageTag(com.h_ide4pda.gamecourier.core.I18n.lang()));
                 StringBuilder sb = new StringBuilder();
-                if (in.lastUpdated <= 0) sb.append(t(S.UI_NEWS_LATEST)).append("\n\n");
+                if (!latest && in.lastUpdated <= 0) sb.append(t(S.UI_NEWS_LATEST)).append("\n\n");
                 if (items.isEmpty()) {
-                    sb.append(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_NEWS_NONE, df.format(new java.util.Date(in.lastUpdated * 1000))));
+                    sb.append(latest || in.lastUpdated <= 0 ? t(S.UI_NEWS_EMPTY)
+                            : com.h_ide4pda.gamecourier.core.I18n.f(S.UI_NEWS_NONE, df.format(new java.util.Date(in.lastUpdated * 1000))));
+                    sb.append("\n\n");
                 }
                 for (com.h_ide4pda.gamecourier.core.SteamNews.Item i : items) {
                     sb.append(df.format(new java.util.Date(i.date * 1000))).append(" · ").append(i.title).append('\n');
@@ -1598,6 +1598,45 @@ public final class MainActivity extends Activity {
         }
         mark.run();
         return r;
+    }
+
+    /** Search field with a clear button; starts with the text the user left in this library (0 Steam, 1 Epic). */
+    private EditText searchBox(LinearLayout parent, int which) {
+        LinearLayout r = row();
+        final EditText search = new EditText(this);
+        search.setHint(t(S.UI_038));
+        search.setSingleLine(true);
+        search.setText(query[which]);
+        search.setSelection(search.getText().length());
+        r.addView(search, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        final Button clear = small("✕", v -> search.setText(""));
+        clear.setContentDescription(t(S.UI_SEARCH_CLEAR));
+        clear.setVisibility(query[which].isEmpty() ? View.GONE : View.VISIBLE);
+        r.addView(clear);
+        search.setTag(clear);
+        parent.addView(r);
+        return search;
+    }
+
+    private void watchSearch(final EditText search, final int which, final ListView list, final Runnable apply) {
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b2, int c2) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b2, int c2) { }
+            @Override public void afterTextChanged(Editable e) {
+                query[which] = e.toString();
+                listPos[which] = 0;
+                listTop[which] = 0;
+                ((View) search.getTag()).setVisibility(e.length() == 0 ? View.GONE : View.VISIBLE);
+                apply.run();
+                list.setSelection(0);
+            }
+        });
+    }
+
+    private void rememberPosition(int which, ListView list) {
+        listPos[which] = list.getFirstVisiblePosition();
+        View first = list.getChildAt(0);
+        listTop[which] = first == null ? 0 : first.getTop() - list.getPaddingTop();
     }
 
     private Button small(String label, View.OnClickListener l) {
