@@ -365,6 +365,11 @@ public final class S {
     public static final int FILE_BAT_EPIC = 358;
     public static final int UI_EPIC_PC = 359;
     public static final int UI_EPIC_DONE = 360;
+    public static final int UI_LANG_FALLBACK = 361;
+    public static final int UI_LANG_FIX_NOTE = 362;
+    public static final int UI_LANG_FIX = 363;
+    public static final int UI_LANG_FIX_GO = 364;
+    public static final int SVC_LANG_FIX = 365;
 
     static String[] en() {
         return new String[]{
@@ -729,6 +734,11 @@ public final class S {
             "Add to Epic Games Launcher.bat",
             "On the computer (experimental): copy the game folder to where the game will live, for example C:\\Games, and run “Add to Epic Games Launcher.bat” in it. It registers the game in the launcher without downloading it. The launcher must be installed, and signing in to it needs the internet.",
             "Done! The game is in Download/EpicGames/%1$s on the phone.\n\nOn the computer (experimental):\n1. Copy the folder “%1$s” to where the game will live, for example C:\\Games.\n2. Close Epic Games Launcher and run “Add to Epic Games Launcher.bat” in that folder. It registers the game in the launcher without downloading anything.\n3. Start the launcher and sign in (needs the internet): the game should be in the installed list. If the launcher offers to verify the files, let it.\n\nIf the launcher does not see the game, the backup way (needs the internet for a few minutes):\n1. In the launcher, start installing the game into a folder, for example C:\\Program Files\\Epic Games.\n2. When 2–3%% is downloaded, cancel the installation.\n3. Copy the folder “%1$s” from the phone into that folder and replace the files.\n4. Start the installation into the same folder again: the launcher checks the files and downloads only what is missing.",
+            "The game has files for some languages, but none for this one: the English files will be downloaded, and the install file will say English, otherwise Steam would delete the game once online. If the game has this language, pick it in the game's own settings.",
+            "⚠ language %s in the appmanifest: Steam will delete the game, open to fix",
+            "⚠ The appmanifest on the computer says the game language is %1$s, but the game has no files for it, only for other languages. Once online, Steam will delete the game's files. The update installer will change the language to %2$s (the game's language is then chosen in its own settings). Or close Steam and replace %1$s with %2$s in appmanifest_%3$d.acf by hand.",
+            "Download the fix",
+            "\nThe installer will also change the game language in the appmanifest from %1$s to %2$s.",
         };
     }
 
@@ -1095,6 +1105,11 @@ public final class S {
             "Добавить в Epic Games Launcher.bat",
             "На компьютере (экспериментально): скопируйте папку игры туда, где она будет лежать, например в C:\\Games, и запустите в ней «Добавить в Epic Games Launcher.bat». Он пропишет игру в лаунчер, ничего не скачивая. Нужен установленный Epic Games Launcher, а для входа в него — интернет.",
             "Готово! Игра лежит в Download/EpicGames/%1$s на телефоне.\n\nНа компьютере (экспериментально):\n1. Скопируйте папку «%1$s» туда, где игра будет лежать, например в C:\\Games.\n2. Закройте Epic Games Launcher и запустите в этой папке «Добавить в Epic Games Launcher.bat». Он пропишет игру в лаунчер, ничего не скачивая.\n3. Запустите лаунчер и войдите в аккаунт (нужен интернет): игра должна быть в списке установленных. Если лаунчер предложит проверить файлы — согласитесь.\n\nЕсли лаунчер не увидел игру, запасной способ (нужен интернет на несколько минут):\n1. В лаунчере начните установку игры в папку, например C:\\Program Files\\Epic Games.\n2. Когда скачается 2–3%%, отмените установку.\n3. Скопируйте папку «%1$s» с телефона в эту папку и замените файлы.\n4. Снова запустите установку в ту же папку: лаунчер проверит файлы и докачает только недостающее.",
+            "У игры есть файлы для отдельных языков, но не для этого: скачаются английские файлы, и в файл установки запишется английский — иначе Steam, выйдя в интернет, удалит игру. Если в игре есть этот язык, выберите его в её настройках.",
+            "⚠ язык %s в appmanifest: Steam удалит игру, откройте, чтобы исправить",
+            "⚠ В appmanifest на компьютере язык игры — %1$s, но у игры нет файлов для него, есть только для других языков. Выйдя в интернет, Steam удалит файлы игры. Установщик обновления поменяет язык на %2$s (язык в самой игре потом выбирается в её настройках). Или закройте Steam и замените %1$s на %2$s в appmanifest_%3$d.acf вручную.",
+            "Скачать исправление",
+            "\nУстановщик также поменяет язык игры в appmanifest с %1$s на %2$s.",
         };
     }
 
@@ -1461,6 +1476,11 @@ public final class S {
             "Додати до Epic Games Launcher.bat",
             "На комп’ютері (експериментально): скопіюйте теку гри туди, де вона лежатиме, наприклад у C:\\Games, і запустіть у ній «Додати до Epic Games Launcher.bat». Він пропише гру в лаунчер, нічого не завантажуючи. Потрібен встановлений Epic Games Launcher, а для входу в нього — інтернет.",
             "Готово! Гра лежить у Download/EpicGames/%1$s на телефоні.\n\nНа комп’ютері (експериментально):\n1. Скопіюйте теку «%1$s» туди, де гра лежатиме, наприклад у C:\\Games.\n2. Закрийте Epic Games Launcher і запустіть у цій теці «Додати до Epic Games Launcher.bat». Він пропише гру в лаунчер, нічого не завантажуючи.\n3. Запустіть лаунчер і увійдіть в акаунт (потрібен інтернет): гра має бути в списку встановлених. Якщо лаунчер запропонує перевірити файли — погодьтеся.\n\nЯкщо лаунчер не побачив гру, запасний спосіб (потрібен інтернет на кілька хвилин):\n1. У лаунчері почніть установку гри в теку, наприклад C:\\Program Files\\Epic Games.\n2. Коли завантажиться 2–3%%, скасуйте установку.\n3. Скопіюйте теку «%1$s» з телефона в цю теку із заміною файлів.\n4. Знову запустіть установку в ту саму теку: лаунчер перевірить файли й докачає лише те, чого бракує.",
+            "У гри є файли для окремих мов, але не для цієї: завантажаться англійські файли, і у файл установки запишеться англійська — інакше Steam, вийшовши в інтернет, видалить гру. Якщо в грі є ця мова, виберіть її в її налаштуваннях.",
+            "⚠ мова %s в appmanifest: Steam видалить гру, відкрийте, щоб виправити",
+            "⚠ В appmanifest на комп’ютері мова гри — %1$s, але гра не має файлів для неї, є лише для інших мов. Вийшовши в інтернет, Steam видалить файли гри. Інсталятор оновлення змінить мову на %2$s (мову в самій грі потім вибирають у її налаштуваннях). Або закрийте Steam і замініть %1$s на %2$s в appmanifest_%3$d.acf вручну.",
+            "Завантажити виправлення",
+            "\nІнсталятор також змінить мову гри в appmanifest з %1$s на %2$s.",
         };
     }
 
@@ -1827,6 +1847,11 @@ public final class S {
             "Dodaj do Epic Games Launcher.bat",
             "Na komputerze (eksperymentalnie): skopiuj folder gry tam, gdzie ma się znajdować, np. do C:\\Games, i uruchom w nim „Dodaj do Epic Games Launcher.bat”. Wpisze grę do launchera bez pobierania. Potrzebny jest zainstalowany Epic Games Launcher, a do logowania — internet.",
             "Gotowe! Gra jest w Download/EpicGames/%1$s na telefonie.\n\nNa komputerze (eksperymentalnie):\n1. Skopiuj folder „%1$s” tam, gdzie gra ma się znajdować, np. do C:\\Games.\n2. Zamknij Epic Games Launcher i uruchom w tym folderze „Dodaj do Epic Games Launcher.bat”. Wpisze grę do launchera bez pobierania.\n3. Uruchom launcher i zaloguj się (potrzebny internet): gra powinna być na liście zainstalowanych. Jeśli launcher zaproponuje sprawdzenie plików — zgódź się.\n\nJeśli launcher nie widzi gry, sposób zapasowy (potrzebny internet na kilka minut):\n1. W launcherze rozpocznij instalację gry w folderze, np. C:\\Program Files\\Epic Games.\n2. Gdy pobierze się 2–3%%, anuluj instalację.\n3. Skopiuj folder „%1$s” z telefonu do tego folderu i zastąp pliki.\n4. Ponownie uruchom instalację w tym samym folderze: launcher sprawdzi pliki i pobierze tylko brakujące.",
+            "Gra ma pliki dla niektórych języków, ale nie dla tego: zostaną pobrane pliki angielskie, a w pliku instalacji zostanie zapisany angielski — inaczej Steam po połączeniu z internetem usunie grę. Jeśli gra ma ten język, wybierz go w jej ustawieniach.",
+            "⚠ język %s w appmanifest: Steam usunie grę, otwórz, aby naprawić",
+            "⚠ W appmanifest na komputerze językiem gry jest %1$s, ale gra nie ma dla niego plików, tylko dla innych języków. Po połączeniu z internetem Steam usunie pliki gry. Instalator aktualizacji zmieni język na %2$s (język w samej grze wybiera się potem w jej ustawieniach). Albo zamknij Steam i zamień ręcznie %1$s na %2$s w appmanifest_%3$d.acf.",
+            "Pobierz poprawkę",
+            "\nInstalator zmieni też język gry w appmanifest z %1$s na %2$s.",
         };
     }
 }

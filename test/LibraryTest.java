@@ -65,6 +65,42 @@ public class LibraryTest {
         check("no DLC chosen: game only " + none, none.equals(Arrays.asList(500)));
         check("chosen DLC come along, a DLC not on the account never does: " + with, with.equals(Arrays.asList(500, 5011)));
 
+        // METAL GEAR SOLID V (287700): English and Japanese depots only, DLC without files of their own
+        String mgsVdf = "\"287700\" {\n"
+                + " \"common\" { \"name\" \"METAL GEAR SOLID V: THE PHANTOM PAIN\" \"supported_languages\" { \"english\" { \"supported\" \"true\" } \"russian\" { \"supported\" \"true\" } \"japanese\" { \"supported\" \"true\" } } }\n"
+                + " \"config\" { \"installdir\" \"MGS_TPP\" }\n"
+                + " \"depots\" {\n"
+                + "  \"287701\" { \"config\" { \"oslist\" \"windows\" \"language\" \"english\" } \"manifests\" { \"public\" { \"gid\" \"1506669297791974057\" \"size\" \"31106322849\" } } }\n"
+                + "  \"287702\" { \"config\" { \"oslist\" \"windows\" \"language\" \"japanese\" } \"manifests\" { \"public\" { \"gid\" \"77\" \"size\" \"31000000000\" } } }\n"
+                + "  \"406540\" { \"dlcappid\" \"406540\" }\n"
+                + "  \"branches\" { \"public\" { \"buildid\" \"24176213\" } }\n"
+                + " }\n"
+                + "}\n";
+        Library.AppDetails mgs = Library.parseDetails(287700, KV.parseText(mgsVdf.getBytes(StandardCharsets.UTF_8)),
+                new HashSet<>(Arrays.asList(287700)), new HashSet<>(Arrays.asList(287701, 287702)));
+        check("MGS V in Russian installs as English", Library.installLanguage(mgs, "russian").equals("english")
+                && Library.installLanguage(mgs, "Russian").equals("english"));
+        check("MGS V keeps English and Japanese", Library.installLanguage(mgs, "english").equals("english") && Library.installLanguage(mgs, "japanese").equals("japanese"));
+        List<Integer> mgsIds = new ArrayList<>();
+        for (Library.Depot d : Library.select(mgs, "russian", true)) mgsIds.add(d.depotId);
+        check("MGS V in Russian downloads the English depot: " + mgsIds, mgsIds.equals(Arrays.asList(287701)));
+        check("a game without language depots keeps the language", Library.installLanguage(app, "russian").equals("russian")
+                && Library.installLanguage(g, "polish").equals("polish"));
+
+        // the computer got MGS V from GameCourier 0.7.2 with "russian" in the appmanifest: the update fixes the language
+        String mgsAcf = "\"AppState\" { \"appid\" \"287700\" \"name\" \"METAL GEAR SOLID V: THE PHANTOM PAIN\" \"installdir\" \"MGS_TPP\""
+                + " \"buildid\" \"24176213\" \"StateFlags\" \"4\" \"InstalledDepots\" { \"287701\" { \"manifest\" \"1506669297791974057\" \"size\" \"31106322849\" } }"
+                + " \"UserConfig\" { \"language\" \"russian\" } \"MountedConfig\" { \"language\" \"russian\" } }";
+        SteamPatch.Installed mgsIn = SteamPatch.parseAcf(mgsAcf.getBytes(StandardCharsets.UTF_8));
+        List<Library.Depot> mgsT = SteamPatch.targets(mgs, mgsIn);
+        check("MGS V: up to date, language to fix", mgsT.size() == 1 && SteamPatch.upToDate(mgs, mgsIn, mgsT)
+                && "english".equals(SteamPatch.languageFix(mgs, mgsIn)));
+        SteamPatch.Plan mgsPlan = SteamPatch.plan(mgsIn, mgs, mgsT, new HashMap<>(), new HashMap<>());
+        check("MGS V: the fix is a plan with no files and a LANG line", mgsPlan.text.contains("\nLANG\trussian\tenglish\n")
+                && mgsPlan.dataSize == 0 && mgsPlan.changedFiles == 0 && mgsPlan.deletedFiles == 0 && "english".equals(mgsPlan.languageTo));
+        check("EVERSPACE 2 in Russian needs no fix", SteamPatch.languageFix(app, in) == null
+                && !SteamPatch.plan(in, app, t, new HashMap<>(), new HashMap<>()).text.contains("LANG"));
+
         String acf2 = "\"AppState\" { \"appid\" \"500\" \"installdir\" \"Game\" \"buildid\" \"6\" \"LastUpdated\" \"1764000000\""
                 + " \"InstalledDepots\" { \"500\" { \"manifest\" \"1\" } } }";
         check("time of the last update on the computer is read", SteamPatch.parseAcf(acf2.getBytes(StandardCharsets.UTF_8)).lastUpdated == 1764000000L);

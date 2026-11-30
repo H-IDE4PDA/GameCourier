@@ -705,8 +705,10 @@ public final class Downloader {
             d.add("size", String.valueOf(e.getValue().totalOriginalSize));
             if (e.getKey().dlcAppId != 0) d.add("dlcappid", String.valueOf(e.getKey().dlcAppId));
         }
-        root.addSection("UserConfig").add("language", language);
-        root.addSection("MountedConfig").add("language", language);
+        // Steam picks depots by this language, so it is the language of the depots installed (see installLanguage).
+        String lang = Library.installLanguage(app, language);
+        root.addSection("UserConfig").add("language", lang);
+        root.addSection("MountedConfig").add("language", lang);
         File f = appManifestFile();
         f.getParentFile().mkdirs();
         writeFile(f, root.toText().getBytes(StandardCharsets.UTF_8));

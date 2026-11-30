@@ -118,7 +118,7 @@ public class EpicTest {
         String[] q = {"--yes", "--lang", "en"};
 
         Out o = egl(exe, alphaDir, new File(root, "no-launcher"), null, q);
-        check("no launcher: refused", o.rc == 1 && o.text.contains("no-launcher") && o.text.contains("was not found"));
+        check("no launcher: refused", o.rc == 1 && o.text.contains("was not found"));
         File empty = new File(root, "plain folder");
         empty.mkdirs();
         o = egl(exe, empty, data, null, q);
@@ -154,6 +154,73 @@ public class EpicTest {
         check("yes replaces it (Russian messages)", o.rc == 0 && o.text.contains("Готово") && items(data).size() == 2
                 && !new File(data, "0123456789ABCDEF0123456789ABCDEF.item").exists());
         checkEntry(new File(data, guid + ".item"), alphaDir, null);
+
+        // the new launcher (2026): installed games are lines in installations.jsonl in its data folder
+        File v2 = new File(root, "eglv2");
+        v2.mkdirs();
+        o = eglNew(exe, moved, v2, null, q);
+        check("new launcher without a game list: refused", o.rc == 1 && o.text.contains("installations.jsonl"));
+        Map<String, Object> tpl = Json.obj(Json.parse("{\"x\":" + read(new File(new File(alphaDir, "GameCourier"), "egl.item")) + "}"), "x");
+        String header = "{\"version\":1,\"writtenAt\":\"2026-11-24T13:01:11Z\",\"entries\":2}\n";
+        String gta = "{\"installationId\":\"567C2A155CCF3CA1D6AFB3AFF3962325\",\"complete\":true,\"dir\":\"D:\\\\EpicGames\\\\GTAVEnhanced\",\"platform\":\"Windows\","
+                + "\"namespace\":\"b0cd075465c44f87be3b505ac04a2e46\",\"itemId\":\"122e5e90b7b8424d930be8bc1a7e05fb\",\"artifactId\":\"8769e24080ea413b8ebca3f1b8c50951\","
+                + "\"version\":\"1.0.1158.16_v7\",\"tags\":[\"\"],\"sidecar\":{\"revision\":0},\"launchCommand\":\"\",\"launchExecutable\":\"PlayGTAV.exe\",\"writtenAt\":\"2026-11-21T19:00:36Z\"}\n";
+        String gone = "{\"installationId\":\"4C755DD2C0C9643488EC8B9AEDE9EE41\",\"deleted\":true,\"writtenAt\":\"2026-11-18T14:59:28Z\"}\n";
+        File list = new File(v2, "installations.jsonl");
+        String before = header + gta + gone;
+        Files.write(list.toPath(), before.getBytes(StandardCharsets.UTF_8));
+        File oldData = new File(root, "egl-data-unused");
+        oldData.mkdirs();
+        o = eglBoth(exe, moved, v2, oldData, q);
+        String after = read(list);
+        check("new launcher: registered, the old launcher's folder untouched", o.rc == 0 && o.text.contains("installations.jsonl.backup") && items(oldData).isEmpty());
+        check("new launcher: earlier lines kept, one line added", after.startsWith(before) && after.endsWith("\n")
+                && after.substring(before.length()).split("\n").length == 1);
+        Map<String, Object> e = Json.obj(Json.parse("{\"x\":" + after.substring(before.length()).trim() + "}"), "x");
+        check("new launcher line laid out like the launcher's own", new ArrayList<>(e.keySet()).equals(Arrays.asList("installationId", "complete", "dir", "platform",
+                "namespace", "itemId", "artifactId", "version", "tags", "sidecar", "launchCommand", "launchExecutable", "writtenAt")));
+        check("new launcher line values", guid.equals(e.get("installationId")) && Boolean.TRUE.equals(e.get("complete"))
+                && moved.getAbsolutePath().equals(e.get("dir")) && "Windows".equals(e.get("platform"))
+                && tpl.get("CatalogNamespace").equals(e.get("namespace")) && tpl.get("CatalogItemId").equals(e.get("itemId"))
+                && tpl.get("AppName").equals(e.get("artifactId")) && tpl.get("AppVersionString").equals(e.get("version"))
+                && tpl.get("LaunchExecutable").equals(e.get("launchExecutable")) && "".equals(e.get("launchCommand"))
+                && Arrays.asList("").equals(e.get("tags")) && ((Number) Json.obj(e, "sidecar").get("revision")).intValue() == 0
+                && String.valueOf(e.get("writtenAt")).matches("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ"));
+        check("non-ASCII folder written as is", after.contains("Мои игры"));
+        check("manifest in .egstore, backup of the list", Arrays.equals(Files.readAllBytes(new File(new File(moved, ".egstore"), guid + ".manifest").toPath()),
+                Files.readAllBytes(new File(new File(moved, "GameCourier"), "egl.manifest").toPath()))
+                && read(new File(new File(moved, "GameCourier"), "installations.jsonl.backup")).equals(before));
+
+        // again in the same folder: the same installation, no "deleted" line
+        o = eglNew(exe, moved, v2, null, q);
+        String again = read(list).substring(after.length());
+        check("same folder again: one line, same installation", o.rc == 0 && again.split("\n").length == 1 && again.contains("\"installationId\":\"" + guid + "\"")
+                && !again.contains("deleted"));
+
+        // the copy in another folder: asked first; "no" changes nothing
+        String beforeAsk = read(list);
+        o = eglNew(exe, alphaDir, v2, "n\n", "--lang", "en");
+        check("new launcher: asks before moving the game's entry; no keeps it", o.rc == 1 && o.text.contains("Мои игры") && o.text.contains("Cancelled")
+                && read(list).equals(beforeAsk));
+        o = eglNew(exe, alphaDir, v2, null, q);
+        String moveLines = read(list).substring(beforeAsk.length());
+        check("moved to the other folder: the same installation now points there", o.rc == 0 && moveLines.split("\n").length == 1
+                && moveLines.contains("\"dir\":\"" + alphaDir.getAbsolutePath() + "\""));
+
+        // the launcher's own entry for this folder (an installation it started): its id is kept
+        String own = "{\"installationId\":\"AAAABBBBCCCCDDDDEEEEFFFF00001111\",\"complete\":false,\"dir\":\"" + gammaDir.getParentFile().getAbsolutePath() + "/Other\","
+                + "\"platform\":\"Windows\",\"namespace\":\"x\",\"itemId\":\"y\",\"artifactId\":\"z\",\"tags\":[\"\"],\"pendingVersion\":\"1\",\"writtenAt\":\"2026-11-30T10:00:00Z\"}";
+        String ownHere = "{\"installationId\":\"0123456789ABCDEF0123456789ABCDEF\",\"complete\":false,\"dir\":\"" + alphaDir.getAbsolutePath() + "\",\"platform\":\"Windows\","
+                + "\"namespace\":\"" + tpl.get("CatalogNamespace") + "\",\"itemId\":\"" + tpl.get("CatalogItemId") + "\",\"artifactId\":\"" + tpl.get("AppName") + "\","
+                + "\"tags\":[\"\"],\"pendingVersion\":\"" + tpl.get("AppVersionString") + "\",\"pendingTags\":[\"\"],\"sidecar\":{\"revision\":0},"
+                + "\"launchCommand\":\"\",\"launchExecutable\":\"x.exe\",\"writtenAt\":\"2026-11-30T10:01:00Z\"}";
+        Files.write(list.toPath(), (header + own + "\n" + ownHere).getBytes(StandardCharsets.UTF_8));   // no newline at the end
+        o = eglNew(exe, alphaDir, v2, null, q);
+        String[] lines = read(list).split("\n");
+        check("the launcher's own installation in this folder is completed, other games untouched", o.rc == 0 && lines.length == 4 && lines[2].equals(ownHere)
+                && lines[3].contains("\"installationId\":\"0123456789ABCDEF0123456789ABCDEF\",\"complete\":true")
+                && !read(list).contains("\"deleted\"")
+                && new File(new File(alphaDir, ".egstore"), "0123456789ABCDEF0123456789ABCDEF.manifest").isFile());
     }
 
     /** The installed entry is the template with the three locations filled in. */
@@ -179,6 +246,19 @@ public class EpicTest {
     }
 
     static final class Out { int rc; String text; }
+
+    static Out eglNew(File exe, File dir, File data, String input, String... extra) throws Exception {
+        List<String> cmd = new ArrayList<>(Arrays.asList("mono", exe.getPath(), "--egl", dir.getPath() + "/.", "--egl-new-data", data.getPath()));
+        cmd.addAll(Arrays.asList(extra));
+        return runOut(input, cmd.toArray(new String[0]));
+    }
+
+    static Out eglBoth(File exe, File dir, File newData, File oldData, String... extra) throws Exception {
+        List<String> cmd = new ArrayList<>(Arrays.asList("mono", exe.getPath(), "--egl", dir.getPath() + "/.", "--egl-new-data", newData.getPath(),
+                "--egl-data", oldData.getPath()));
+        cmd.addAll(Arrays.asList(extra));
+        return runOut(null, cmd.toArray(new String[0]));
+    }
 
     static Out egl(File exe, File dir, File data, String input, String... extra) throws Exception {
         List<String> cmd = new ArrayList<>(Arrays.asList("mono", exe.getPath(), "--egl", dir.getPath() + "/.", "--egl-data", data.getPath()));

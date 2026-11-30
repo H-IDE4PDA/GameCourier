@@ -80,7 +80,7 @@ import com.h_ide4pda.gamecourier.core.SteamException;
 import com.h_ide4pda.gamecourier.core.SteamPatch;
 
 public final class MainActivity extends Activity {
-    private static final String VERSION = "0.7.2";
+    private static final String VERSION = "0.7.3";
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;
@@ -798,8 +798,8 @@ public final class MainActivity extends Activity {
                     if (d.dlcAppId == e.getKey().appId) sz += d.size;
                 e.getValue().setText(e.getKey().name + (sz > 0 ? " — " + size(sz) : ""));
             }
-            langNote.setText(app.languages.contains(l)
-                    ? t(S.UI_105)
+            langNote.setText(app.languages.contains(l) ? t(S.UI_105)
+                    : !Library.installLanguage(app, l).equalsIgnoreCase(l) ? t(S.UI_LANG_FALLBACK)
                     : t(S.UI_106));
             long size = 0, dl = 0;
             StringBuilder sb = new StringBuilder(t(S.UI_107));
@@ -996,7 +996,11 @@ public final class MainActivity extends Activity {
                 try {
                     Library.AppDetails app = session.details(in.appId);
                     List<Library.Depot> t = SteamPatch.targets(app, in);
-                    if (SteamPatch.upToDate(app, in, t)) note = t(S.UI_134);
+                    if (SteamPatch.upToDate(app, in, t) && SteamPatch.languageFix(app, in) != null) {
+                        note = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_LANG_FIX_NOTE, in.language);
+                        updates++;
+                    }
+                    else if (SteamPatch.upToDate(app, in, t)) note = t(S.UI_134);
                     else if (app.buildId == in.buildId) {
                         // the same build: Steam lists depots the computer does not have, which is no game update
                         note = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_SAME_BUILD, SteamPatch.changedDepots(in, t));
@@ -1111,19 +1115,30 @@ public final class MainActivity extends Activity {
                         info.setText(t(S.UI_156));
                         return;
                     }
-                    if (SteamPatch.upToDate(app, in, targets)) {
+                    String langFix = SteamPatch.languageFix(app, in);
+                    String langText = langFix == null ? "" : com.h_ide4pda.gamecourier.core.I18n.f(S.UI_LANG_FIX, in.language, langFix, in.appId);
+                    boolean upToDate = SteamPatch.upToDate(app, in, targets);
+                    if (upToDate && langFix == null) {
                         info.setText(t(S.UI_157) + app.buildId + t(S.UI_158));
                         loadNews(newsTitle, news, in, true);
                         return;
                     }
-                    info.setText(t(S.UI_159) + app.buildId + t(S.UI_160) + SteamPatch.changedDepots(in, targets)
-                            + t(S.UI_112) + targets.size() + t(S.UI_161)
-                            + t(S.UI_162) + NetworkGate.label(NetworkGate.mode(this)) + "\n"
-                            + t(S.UI_163) + SteamPatch.folderName(app, in)
-                            + (SteamPatch.alreadyDownloaded(new File(DownloadService.updatesRoot(), SteamPatch.folderName(app, in)), in.appId, in.buildId, app.buildId)
-                               ? t(S.UI_164) : ""));
+                    if (upToDate) {
+                        // Nothing to download, but the computer's appmanifest needs the language fixed: an update with no files does it.
+                        info.setText(t(S.UI_157) + app.buildId + "\n\n" + langText + "\n\n"
+                                + t(S.UI_163) + SteamPatch.folderName(app, in));
+                        go.setText(t(S.UI_LANG_FIX_GO));
+                    } else {
+                        info.setText(t(S.UI_159) + app.buildId + t(S.UI_160) + SteamPatch.changedDepots(in, targets)
+                                + t(S.UI_112) + targets.size() + t(S.UI_161)
+                                + t(S.UI_162) + NetworkGate.label(NetworkGate.mode(this)) + "\n"
+                                + t(S.UI_163) + SteamPatch.folderName(app, in)
+                                + (SteamPatch.alreadyDownloaded(new File(DownloadService.updatesRoot(), SteamPatch.folderName(app, in)), in.appId, in.buildId, app.buildId)
+                                   ? t(S.UI_164) : "")
+                                + (langText.isEmpty() ? "" : "\n\n" + langText));
+                    }
                     go.setEnabled(true);
-                    loadNews(newsTitle, news, in, false);
+                    loadNews(newsTitle, news, in, upToDate);
                     go.setOnClickListener(v -> {
                         Job j = new Job();
                         j.kind = "steam-patch";

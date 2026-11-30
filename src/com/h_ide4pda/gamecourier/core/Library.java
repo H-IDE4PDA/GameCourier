@@ -296,14 +296,29 @@ public final class Library {
         return select(app, language, includeDlc ? null : Collections.<Integer>emptySet());
     }
 
+    /**
+     * The language to install with and to write into the appmanifest. Steam picks depots by that language: a depot
+     * for another language is left out. So when a game has depots for some languages and none for this one, Steam
+     * would install none of them and delete the English files that are on the disk (METAL GEAR SOLID V: English and
+     * Japanese depots, "russian" in the appmanifest). Such a game is installed as English; a language it has in its
+     * common files is then chosen in the game's own settings. A game with no language depots keeps the language.
+     */
+    public static String installLanguage(AppDetails app, String language) {
+        String l = language == null || language.trim().isEmpty() ? "english" : language.trim().toLowerCase(Locale.US);
+        boolean otherLanguages = false;
+        for (Depot d : app.depots) {
+            if (d.language.isEmpty() || !windows(d)) continue;
+            if (d.language.equalsIgnoreCase(l)) return l;
+            if (!d.shared && d.manifestGid != 0) otherLanguages = true;
+        }
+        return otherLanguages ? "english" : l;
+    }
+
     /** Depots Steam on 64-bit Windows would install for this language; dlcApps = the DLC to include (null = every owned one). */
     public static List<Depot> select(AppDetails app, String language, Set<Integer> dlcApps) {
         boolean has64 = false;
         for (Depot d : app.depots) if (d.osarch.equals("64") && windows(d)) has64 = true;
-        // If the language has no depots of its own, take the English ones (the text then lives in shared files).
-        boolean langHasDepot = false;
-        for (Depot d : app.depots) if (d.language.equalsIgnoreCase(language)) langHasDepot = true;
-        if (!langHasDepot) language = "english";
+        language = installLanguage(app, language);
         List<Depot> out = new ArrayList<>();
         for (Depot d : app.depots) {
             if (d.shared || d.manifestGid == 0) continue;

@@ -95,6 +95,16 @@ public final class SteamPatch {
         return out;
     }
 
+    /**
+     * The language the computer's appmanifest should have instead of its own, or null when it is right. Games
+     * downloaded by GameCourier before 0.7.3 may carry a language Steam installs no depots for, so Steam deletes
+     * their files once it is online (see Library.installLanguage); the update fixes that.
+     */
+    public static String languageFix(Library.AppDetails app, Installed in) {
+        String l = Library.installLanguage(app, in.language);
+        return l.equalsIgnoreCase(in.language) ? null : l;
+    }
+
     public static boolean upToDate(Library.AppDetails app, Installed in, List<Library.Depot> targets) {
         if (app.buildId != in.buildId) return false;
         for (Library.Depot d : targets) {
@@ -128,6 +138,8 @@ public final class SteamPatch {
         public long dataSize;
         public final List<Needed> needed = new ArrayList<>();
         public int changedFiles, deletedFiles, reusedChunks;
+        /** Set when the update also fixes the appmanifest's language (see languageFix). */
+        public String languageFrom, languageTo;
         public long changedBytes;
     }
 
@@ -218,6 +230,12 @@ public final class SteamPatch {
         h.append("GAMECOURIER-PATCH\t1\n");
         h.append("APP\t").append(from.appId).append('\t').append(from.installDir).append('\t').append(oneLine(app.name)).append('\n');
         h.append("BUILD\t").append(from.buildId).append('\t').append(app.buildId).append('\n');
+        String lang = languageFix(app, from);
+        if (lang != null) {
+            h.append("LANG\t").append(from.language).append('\t').append(lang).append('\n');
+            p.languageFrom = from.language;
+            p.languageTo = lang;
+        }
         for (Library.Depot d : targets) {
             Long old = from.depots.get(d.depotId);
             DepotManifest m = newM.get(d.depotId);

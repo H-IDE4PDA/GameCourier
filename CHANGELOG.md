@@ -1,5 +1,18 @@
 # GameCourier changelog
 
+## 0.7.3 — 2026-11-30
+- Steam: a game that has files only for some languages, none for the one chosen (METAL GEAR SOLID V: English and
+  Japanese), got the English files but the chosen language in its appmanifest. Once online, Steam then installed no
+  files for that language and deleted the game's files. Now the appmanifest gets the language of the files
+  downloaded (English), and the game screen says so; the language in the game itself is chosen in its settings.
+- Games already copied to a computer with such a language: "Update a game on the computer" warns about it and makes
+  an update with no files whose installer fixes the language. Or by hand: close Steam and in
+  `steamapps\appmanifest_<appid>.acf` replace the language with `english` in `UserConfig` and `MountedConfig`.
+- Epic Games (experimental): "Add to Epic Games Launcher.bat" works with the new Epic Games Launcher (installed per
+  user in AppData\Local since autumn 2026): it adds the game to the launcher's list of installed games. The old
+  launcher still gets its entry as before. The launcher is found through the registry, not by one fixed path, and a
+  copy of its game list is kept in the game's GameCourier folder.
+
 ## 0.7.2 — 2026-11-30
 - DLC choice: the game screen lists every DLC that has files of its own, with its size, and you pick which to
   download. DLC on your account (bought separately, part of the game's edition, or free DLC added to the library)

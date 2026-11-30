@@ -246,6 +246,39 @@ public class PatchTest {
                 && !new File(patchDir, "Установить обновление.bat").exists() && !new File(patchDir, "КАК УСТАНОВИТЬ.txt").exists());
         I18n.setLanguage("ru");
 
+        // ---------------------------------------------------------------- 6. a language Steam installs no depots for
+        // The computer has the English depot, but its appmanifest says "german" (GameCourier before 0.7.3): this game has
+        // depots for English and Russian only, so Steam would install neither and delete the English files. An update
+        // with no files fixes the language.
+        File wrongLaptop = new File(work, "laptop-language");
+        copyTree(laptop, wrongLaptop);
+        File wrongAcf = new File(wrongLaptop, "steamapps/appmanifest_1000.acf");
+        KV w = KV.parseText(Files.readAllBytes(wrongAcf.toPath()));
+        w.get("InstalledDepots").children.removeIf(k -> k.name.equals("1003"));
+        w.get("InstalledDepots").addSection("1002").add("manifest", String.valueOf(g2.get("1002"))).add("size", String.valueOf(s2.get("1002")));
+        for (String sec : new String[]{"UserConfig", "MountedConfig"}) if (w.get(sec).valid()) w.get(sec).get("language").value = "german";
+        Files.write(wrongAcf.toPath(), w.toText().getBytes(StandardCharsets.UTF_8));
+        SteamPatch.Installed wl = SteamPatch.parseAcf(Files.readAllBytes(wrongAcf.toPath()));
+        List<Library.Depot> wt = SteamPatch.targets(app2, wl);
+        check("wrong language: up to date, language to fix", SteamPatch.upToDate(app2, wl, wt) && "english".equals(SteamPatch.languageFix(app2, wl)));
+        Downloader fix = new Downloader(cm, app2, wt, wl.language, new File(work, "updates-language"), quiet());
+        fix.setPatchFrom(wl);
+        fix.run();
+        File fixDir = fix.patchDir();
+        String fixPlan = new String(Files.readAllBytes(new File(fixDir, "patch.txt").toPath()), StandardCharsets.UTF_8);
+        check("language fix: a plan with no files", fixPlan.contains("\nLANG\tgerman\tenglish\n") && fixPlan.contains("\nDATA\t0\n")
+                && fix.lastPlan().changedFiles == 0 && new File(fixDir, "data.bin").isFile() && new File(fixDir, "data.bin").length() == 0
+                && "english".equals(fix.lastPlan().languageTo));
+        Output lo = apply(exe, fixDir, new File(wrongLaptop, "steamapps"));
+        KV fixed = KV.parseText(Files.readAllBytes(wrongAcf.toPath()));
+        check("installer fixed the language", lo.rc == 0 && lo.text.contains("german → english")
+                && "english".equals(fixed.get("UserConfig").str("language")) && "english".equals(fixed.get("MountedConfig").str("language"))
+                && new File(fixDir, "appmanifest_1000_778.acf.backup").isFile() && "778".equals(fixed.str("buildid")));
+        lo = apply(exe, fixDir, new File(wrongLaptop, "steamapps"));
+        check("second run: nothing more to do", lo.rc == 0 && lo.text.contains("уже обновлена") && !lo.text.contains("german →"));
+        SteamPatch.Installed fl = SteamPatch.parseAcf(Files.readAllBytes(wrongAcf.toPath()));
+        check("the phone sees nothing to fix now", SteamPatch.languageFix(app2, fl) == null && SteamPatch.upToDate(app2, fl, SteamPatch.targets(app2, fl)));
+
         cm.disconnect();
         System.out.println(fails == 0 ? "PATCH TEST PASSED" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);

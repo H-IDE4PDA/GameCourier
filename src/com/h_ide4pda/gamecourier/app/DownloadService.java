@@ -324,7 +324,7 @@ public final class DownloadService extends Service {
                     if (!from.betaKey.isEmpty() && !from.betaKey.equalsIgnoreCase("public"))
                         throw new IOException(t(S.UI_154) + from.betaKey + t(S.SVC_008));
                     if (targets.isEmpty()) throw new IOException(t(S.SVC_009));
-                    if (SteamPatch.upToDate(app, from, targets)) {
+                    if (SteamPatch.upToDate(app, from, targets) && SteamPatch.languageFix(app, from) == null) {
                         job.patchSummary = t(S.SVC_010) + app.buildId + t(S.SVC_011);
                         job.gameDir = null;
                         return DownloadQueue.DONE;
@@ -353,7 +353,8 @@ public final class DownloadService extends Service {
                 if (plan != null) {
                     job.patchSummary = t(S.SVC_013) + plan.changedFiles + " (" + MainActivity.size(plan.changedBytes) + ")"
                             + t(S.SVC_014) + plan.deletedFiles + t(S.SVC_015) + MainActivity.size(plan.dataSize)
-                            + t(S.SVC_016) + plan.reusedChunks;
+                            + t(S.SVC_016) + plan.reusedChunks
+                            + (plan.languageTo != null ? com.h_ide4pda.gamecourier.core.I18n.f(S.SVC_LANG_FIX, plan.languageFrom, plan.languageTo) : "");
                 }
             }
             if (stopped) return job.cancel ? DownloadQueue.CANCELLED : DownloadQueue.PAUSED;

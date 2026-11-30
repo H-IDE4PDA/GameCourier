@@ -1,7 +1,7 @@
 // GameCourier: installs a game update downloaded on the phone into the Steam library of this computer.
 // The installer .bat next to it ("Install update.bat" and its translations) compiles this file with the C# compiler that ships with Windows
 // (.NET Framework 4) and runs it. Nothing is changed until every new file is built and verified.
-// With --egl it instead adds an Epic game folder downloaded on the phone to Epic Games Launcher ("Add to Epic Games Launcher.bat").
+// With --egl it instead adds an Epic game folder downloaded on the phone to Epic Games Launcher, old or new ("Add to Epic Games Launcher.bat").
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -9,6 +9,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.Win32;
 
 public static class GameCourierPatch
 {
@@ -21,6 +22,7 @@ public static class GameCourierPatch
     sealed class Plan
     {
         public string AppId, InstallDir, Name, FromBuild, ToBuild;
+        public string LangFrom, LangTo;   // LANG: the appmanifest's language that makes Steam delete the game, and the right one
         public long DataSize = -1;
         public List<DepotItem> Depots = new List<DepotItem>();
         public List<FileItem> Files = new List<FileItem>();
@@ -95,6 +97,9 @@ public static class GameCourierPatch
     const int EGL_CANCELLED = 60;
     const int EGL_ACCESS = 61;
     const int EGL_DONE = 62;
+    const int LANG_FIXED = 63;
+    const int EGL_NO_LIST = 64;
+    const int EGL_BACKUP = 65;
     static readonly string[] Langs = { "en", "ru", "uk", "pl" };
     static readonly string[][] Texts = {
         new string[] {
@@ -154,13 +159,16 @@ public static class GameCourierPatch
             "Adding “{0}” to Epic Games Launcher\nGame folder: {1}",
             "The GameCourier folder inside the game folder has no data for Epic Games Launcher. Download the game again with GameCourier 0.7.2 or newer and copy the whole folder.",
             "The game files are incomplete: {0} was not found. Copy the whole game folder from the phone.",
-            "Epic Games Launcher was not found on this computer (no folder {0}). Install it, start it once, and run this file again.",
+            "Epic Games Launcher was not found on this computer. Install it, start it once, and run this file again.",
             "Epic Games Launcher is running. Close it completely (icon next to the clock → right-click → “Exit”) and press Enter.",
             "Epic Games Launcher is running; close it and try again.",
             "The launcher already lists this game in {0}. Replace that entry with this folder? Files in the other folder are not deleted. (y/n)",
             "Cancelled. Nothing was changed.",
             "No permission to write to {0}. Run this file as administrator (right-click → “Run as administrator”).",
             "Done: the game is added to Epic Games Launcher.\nStart the launcher and sign in (needs the internet): the game should be in the installed list. If the launcher offers to verify the files, let it.",
+            "Game language in the appmanifest: {0} → {1}. With {0}, Steam would delete the game's files: the game has no files for that language. The language in the game itself is chosen in its settings.",
+            "Epic Games Launcher has no list of installed games yet (installations.jsonl in {0}). Start the launcher, sign in, close it and run this file again. If that does not help, use the backup way from the app's instructions.",
+            "A copy of the launcher's game list: {0}\nIf something goes wrong, close the launcher and copy it back as {1}",
         },
         new string[] {
             "Установить обновление.bat",
@@ -219,13 +227,16 @@ public static class GameCourierPatch
             "Добавление «{0}» в Epic Games Launcher\nПапка игры: {1}",
             "В папке GameCourier внутри папки игры нет данных для Epic Games Launcher. Скачайте игру заново в GameCourier 0.7.2 или новее и скопируйте папку целиком.",
             "Файлы игры неполные: не найден {0}. Скопируйте с телефона папку игры целиком.",
-            "Epic Games Launcher не найден на этом компьютере (нет папки {0}). Установите его, запустите один раз и снова запустите этот файл.",
+            "Epic Games Launcher не найден на этом компьютере. Установите его, запустите один раз и снова запустите этот файл.",
             "Epic Games Launcher запущен. Закройте его полностью (значок у часов → правой кнопкой → «Выход») и нажмите Enter.",
             "Epic Games Launcher запущен; закройте его и попробуйте снова.",
             "В лаунчере эта игра уже записана в папке {0}. Заменить запись на эту папку? Файлы в той папке не удаляются. (y/n)",
             "Отменено. Ничего не изменено.",
             "Нет прав на запись в {0}. Запустите этот файл от имени администратора (правой кнопкой → «Запуск от имени администратора»).",
             "Готово: игра добавлена в Epic Games Launcher.\nЗапустите лаунчер и войдите в аккаунт (нужен интернет): игра должна быть в списке установленных. Если лаунчер предложит проверить файлы — согласитесь.",
+            "Язык игры в appmanifest: {0} → {1}. С языком {0} Steam удалил бы файлы игры: у игры нет файлов для этого языка. Язык в самой игре выбирается в её настройках.",
+            "У Epic Games Launcher ещё нет списка установленных игр (installations.jsonl в {0}). Запустите лаунчер, войдите в аккаунт, закройте его и снова запустите этот файл. Если не поможет — используйте запасной способ из инструкции в приложении.",
+            "Копия списка игр лаунчера: {0}\nЕсли что-то пойдёт не так, закройте лаунчер и скопируйте её обратно как {1}",
         },
         new string[] {
             "Встановити оновлення.bat",
@@ -284,13 +295,16 @@ public static class GameCourierPatch
             "Додавання «{0}» до Epic Games Launcher\nТека гри: {1}",
             "У теці GameCourier усередині теки гри немає даних для Epic Games Launcher. Завантажте гру заново в GameCourier 0.7.2 або новішому і скопіюйте теку повністю.",
             "Файли гри неповні: не знайдено {0}. Скопіюйте з телефона теку гри повністю.",
-            "Epic Games Launcher не знайдено на цьому комп’ютері (немає теки {0}). Встановіть його, запустіть один раз і знову запустіть цей файл.",
+            "Epic Games Launcher не знайдено на цьому комп’ютері. Встановіть його, запустіть один раз і знову запустіть цей файл.",
             "Epic Games Launcher запущено. Повністю закрийте його (значок біля годинника → правою кнопкою → «Вихід») і натисніть Enter.",
             "Epic Games Launcher запущено; закрийте його і спробуйте знову.",
             "У лаунчері ця гра вже записана в теці {0}. Замінити запис на цю теку? Файли в тій теці не видаляються. (y/n)",
             "Скасовано. Нічого не змінено.",
             "Немає прав на запис у {0}. Запустіть цей файл від імені адміністратора (правою кнопкою → «Запуск від імені адміністратора»).",
             "Готово: гру додано до Epic Games Launcher.\nЗапустіть лаунчер і увійдіть в акаунт (потрібен інтернет): гра має бути в списку встановлених. Якщо лаунчер запропонує перевірити файли — погодьтеся.",
+            "Мова гри в appmanifest: {0} → {1}. З мовою {0} Steam видалив би файли гри: гра не має файлів для цієї мови. Мову в самій грі вибирають у її налаштуваннях.",
+            "У Epic Games Launcher ще немає списку встановлених ігор (installations.jsonl у {0}). Запустіть лаунчер, увійдіть в акаунт, закрийте його і знову запустіть цей файл. Якщо не допоможе — скористайтеся запасним способом з інструкції в застосунку.",
+            "Копія списку ігор лаунчера: {0}\nЯкщо щось піде не так, закрийте лаунчер і скопіюйте її назад як {1}",
         },
         new string[] {
             "Zainstaluj aktualizację.bat",
@@ -349,13 +363,16 @@ public static class GameCourierPatch
             "Dodawanie „{0}” do Epic Games Launcher\nFolder gry: {1}",
             "Folder GameCourier w folderze gry nie zawiera danych dla Epic Games Launcher. Pobierz grę ponownie w GameCourier 0.7.2 lub nowszym i skopiuj cały folder.",
             "Pliki gry są niekompletne: nie znaleziono {0}. Skopiuj z telefonu cały folder gry.",
-            "Nie znaleziono Epic Games Launcher na tym komputerze (brak folderu {0}). Zainstaluj go, uruchom raz i ponownie uruchom ten plik.",
+            "Nie znaleziono Epic Games Launcher na tym komputerze. Zainstaluj go, uruchom raz i ponownie uruchom ten plik.",
             "Epic Games Launcher jest uruchomiony. Zamknij go całkowicie (ikona obok zegara → prawy przycisk → „Zakończ”) i naciśnij Enter.",
             "Epic Games Launcher jest uruchomiony; zamknij go i spróbuj ponownie.",
             "Launcher ma już tę grę w folderze {0}. Zastąpić wpis tym folderem? Pliki w tamtym folderze nie zostaną usunięte. (y/n)",
             "Anulowano. Nic nie zostało zmienione.",
             "Brak uprawnień do zapisu w {0}. Uruchom ten plik jako administrator (prawy przycisk → „Uruchom jako administrator”).",
             "Gotowe: gra została dodana do Epic Games Launcher.\nUruchom launcher i zaloguj się (potrzebny internet): gra powinna być na liście zainstalowanych. Jeśli launcher zaproponuje sprawdzenie plików — zgódź się.",
+            "Język gry w appmanifest: {0} → {1}. Z językiem {0} Steam usunąłby pliki gry: gra nie ma plików dla tego języka. Język w samej grze wybiera się w jej ustawieniach.",
+            "Epic Games Launcher nie ma jeszcze listy zainstalowanych gier (installations.jsonl w {0}). Uruchom launcher, zaloguj się, zamknij go i ponownie uruchom ten plik. Jeśli to nie pomoże, użyj sposobu zapasowego z instrukcji w aplikacji.",
+            "Kopia listy gier launchera: {0}\nJeśli coś pójdzie nie tak, zamknij launcher i skopiuj ją z powrotem jako {1}",
         },
     };
     // @@STRINGS-END
@@ -398,7 +415,7 @@ public static class GameCourierPatch
 
     static int Run(string[] args)
     {
-        string dir = null, steamappsArg = null, eglDataArg = null;
+        string dir = null, steamappsArg = null, eglDataArg = null, eglNewDataArg = null;
         bool stopAfterBuild = false, egl = false;
         for (int i = 0; i < args.Length; i++)
         {
@@ -407,12 +424,13 @@ public static class GameCourierPatch
             else if (args[i] == "--test-stop-after-build") stopAfterBuild = true;
             else if (args[i] == "--steamapps" && i + 1 < args.Length) steamappsArg = args[++i];
             else if (args[i] == "--egl-data" && i + 1 < args.Length) eglDataArg = args[++i];
+            else if (args[i] == "--egl-new-data" && i + 1 < args.Length) eglNewDataArg = args[++i];
             else if (args[i] == "--lang" && i + 1 < args.Length) i++;
             else if (dir == null) dir = args[i];
         }
         if (dir == null) dir = AppDomain.CurrentDomain.BaseDirectory;
         dir = Path.GetFullPath(dir);
-        if (egl) return AddToEpicLauncher(dir, eglDataArg);
+        if (egl) return AddToEpicLauncher(dir, eglDataArg, eglNewDataArg);
 
         Plan plan = ReadPlan(Path.Combine(dir, "patch.txt"));
         Console.WriteLine(F(HEADER, plan.Name, plan.FromBuild, plan.ToBuild));
@@ -441,7 +459,9 @@ public static class GameCourierPatch
         {
             if (AlreadyUpdated(plan, acf))
             {
-                Console.WriteLine(F(ALREADY, plan.ToBuild));
+                // Files are up to date; a wrong language in the appmanifest is still fixed (games from GameCourier before 0.7.3).
+                if (LanguageToFix(plan, acf) != null) UpdateAcf(plan, acf, acfPath, dir);
+                else Console.WriteLine(F(ALREADY, plan.ToBuild));
                 return 0;
             }
             CheckVersion(plan, acf);
@@ -490,6 +510,7 @@ public static class GameCourierPatch
                     case "GAMECOURIER-PATCH": if (f[1] != "1") throw new PatchError(F(FORMAT, f[1])); break;
                     case "APP": p.AppId = f[1]; p.InstallDir = f[2]; p.Name = f.Length > 3 ? f[3] : f[2]; break;
                     case "BUILD": p.FromBuild = f[1]; p.ToBuild = f[2]; break;
+                    case "LANG": p.LangFrom = f[1]; p.LangTo = f[2]; break;
                     case "DEPOT":
                         DepotItem d = new DepotItem();
                         d.Id = f[1]; d.OldGid = f[2]; d.NewGid = f[3]; d.Size = f[4]; d.Dlc = f[5];
@@ -600,13 +621,47 @@ public static class GameCourierPatch
     static void AddLib(List<string> list, string p) { AddRoot(list, p); }
 
     // ---- Epic Games Launcher ----
-    // The launcher keeps one {GUID}.item per installed game in %PROGRAMDATA%\Epic\EpicGamesLauncher\Data\Manifests and the
-    // build manifest with a .mancpn in <game>\.egstore. The phone leaves all three in <game>\GameCourier (the entry with
-    // @@INSTALL@@ in place of the game folder); this puts them where the launcher reads them, as Legendary's EGL sync does.
+    // The phone leaves in <game>\GameCourier the build manifest, a .mancpn and the old launcher's entry (egl.item, with
+    // @@INSTALL@@ in place of the game folder). Which launcher is installed is read from the registry:
+    //  - the new launcher (2026, installed per user in %LOCALAPPDATA%\Epic Games\Launcher) names its data folder in
+    //    HKCU\Software\Epic Games\EpicGamesLauncher\AppDataPath and lists installed games in installations.jsonl there,
+    //    one JSON object per line, appended; the build manifest goes to <game>\.egstore\<installationId>.manifest;
+    //  - the old launcher keeps a {GUID}.item per game in <AppDataPath from HKLM>\Manifests (by default
+    //    %PROGRAMDATA%\Epic\EpicGamesLauncher\Data\Manifests) and .manifest + .mancpn in <game>\.egstore, as Legendary's EGL sync writes them.
 
     const string EGL_INSTALL = "@@INSTALL@@";
+    const string EGL_KEY = "Software\\Epic Games\\EpicGamesLauncher";
 
-    static int AddToEpicLauncher(string dir, string dataArg)
+    static string RegValue(RegistryHive hive, RegistryView view, string key, string name)
+    {
+        try
+        {
+            using (RegistryKey root = RegistryKey.OpenBaseKey(hive, view))
+            using (RegistryKey k = root.OpenSubKey(key))
+                return k == null ? null : k.GetValue(name) as string;
+        }
+        catch { return null; }
+    }
+
+    /** Data folder of the new launcher, or null. */
+    static string NewLauncherData()
+    {
+        string p = RegValue(RegistryHive.CurrentUser, RegistryView.Default, EGL_KEY, "AppDataPath");
+        return !string.IsNullOrEmpty(p) && Directory.Exists(p) ? p : null;
+    }
+
+    /** Manifests folder of the old launcher, or null. */
+    static string OldLauncherManifests()
+    {
+        string d = RegValue(RegistryHive.LocalMachine, RegistryView.Registry32, EGL_KEY, "AppDataPath");
+        if (string.IsNullOrEmpty(d)) d = RegValue(RegistryHive.LocalMachine, RegistryView.Registry64, EGL_KEY, "AppDataPath");
+        if (string.IsNullOrEmpty(d))
+            d = Path.Combine(Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic"), "EpicGamesLauncher"), "Data");
+        string m = Path.Combine(d, "Manifests");
+        return Directory.Exists(m) ? m : null;
+    }
+
+    static int AddToEpicLauncher(string dir, string dataArg, string newDataArg)
     {
         dir = dir.TrimEnd('\\', '/');
         string tools = Path.Combine(dir, "GameCourier");
@@ -621,11 +676,15 @@ public static class GameCourierPatch
         if (!string.IsNullOrEmpty(exe) && !File.Exists(Path.Combine(dir, exe.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar))))
             throw new PatchError(F(EGL_EXE_MISSING, exe));
 
-        string data = dataArg;
-        if (data == null)
-            data = Path.Combine(Path.Combine(Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                "Epic"), "EpicGamesLauncher"), "Data"), "Manifests");
-        if (!Directory.Exists(data)) throw new PatchError(F(EGL_NOT_INSTALLED, data));
+        // --egl-data / --egl-new-data (tests) name the folders instead of the registry.
+        string newData = newDataArg, data = dataArg;
+        if (newData == null && data == null)
+        {
+            newData = NewLauncherData();
+            if (newData == null) data = OldLauncherManifests();
+        }
+        if (newData != null) return AddToNewLauncher(dir, tools, item, manifest, app, guid, newData);
+        if (data == null || !Directory.Exists(data)) throw new PatchError(T(EGL_NOT_INSTALLED));
         WaitForLauncherToClose();
 
         // Entries of the same game: one for this folder is replaced quietly, one for another folder only if the user agrees.
@@ -674,6 +733,98 @@ public static class GameCourierPatch
         catch (UnauthorizedAccessException) { throw new PatchError(F(EGL_ACCESS, data)); }
         Console.WriteLine(T(EGL_DONE));
         return 0;
+    }
+
+    static int AddToNewLauncher(string dir, string tools, string item, string manifest, string app, string guid, string data)
+    {
+        string list = Path.Combine(data, "installations.jsonl");
+        if (!File.Exists(list)) throw new PatchError(F(EGL_NO_LIST, data));
+        string ns = JsonStr(item, "CatalogNamespace") ?? "", itemId = JsonStr(item, "CatalogItemId") ?? "";
+        string version = JsonStr(item, "AppVersionString") ?? "", exe = JsonStr(item, "LaunchExecutable") ?? "", cmd = JsonStr(item, "LaunchCommand") ?? "";
+        if (ns.Length == 0 || itemId.Length == 0 || version.Length == 0) throw new PatchError(T(EGL_NO_DATA));
+        WaitForLauncherToClose();
+
+        // The last line of each installation is its state. This game in this folder keeps its installation;
+        // in another folder it is removed (a "deleted" line, as the launcher writes) if the user agrees.
+        List<string> order = new List<string>();
+        Dictionary<string, string> last = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string line in File.ReadAllLines(list, Encoding.UTF8))
+        {
+            string id = JsonStr(line, "installationId");
+            if (string.IsNullOrEmpty(id)) continue;
+            if (!last.ContainsKey(id)) order.Add(id);
+            last[id] = line;
+        }
+        string useId = null;
+        List<string> remove = new List<string>();
+        foreach (string id in order)
+        {
+            string line = last[id];
+            if (Regex.IsMatch(line, "\"deleted\"\\s*:\\s*true")) continue;
+            if (JsonStr(line, "artifactId") != app || JsonStr(line, "namespace") != ns) continue;
+            string other = (JsonStr(line, "dir") ?? "").TrimEnd('\\', '/');
+            if (SamePath(other, dir)) { useId = id; continue; }
+            if (!Quiet)
+            {
+                Console.WriteLine(F(EGL_REPLACE, other));
+                string answer = Console.ReadLine();
+                if (answer == null || !answer.Trim().StartsWith("y", StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine(T(EGL_CANCELLED));
+                    return 1;
+                }
+            }
+            remove.Add(id);
+        }
+        if (useId == null) useId = guid;
+        remove.Remove(useId);   // a copy of this folder registered elsewhere has the same id: the new line replaces it
+
+        string now = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+        StringBuilder add = new StringBuilder();
+        foreach (string id in remove)
+            add.Append("{\"installationId\":").Append(JsonQuote(id)).Append(",\"deleted\":true,\"writtenAt\":").Append(JsonQuote(now)).Append("}\n");
+        add.Append("{\"installationId\":").Append(JsonQuote(useId)).Append(",\"complete\":true,\"dir\":").Append(JsonQuote(dir))
+            .Append(",\"platform\":\"Windows\",\"namespace\":").Append(JsonQuote(ns)).Append(",\"itemId\":").Append(JsonQuote(itemId))
+            .Append(",\"artifactId\":").Append(JsonQuote(app)).Append(",\"version\":").Append(JsonQuote(version))
+            .Append(",\"tags\":[\"\"],\"sidecar\":{\"revision\":0},\"launchCommand\":").Append(JsonQuote(cmd))
+            .Append(",\"launchExecutable\":").Append(JsonQuote(exe)).Append(",\"writtenAt\":").Append(JsonQuote(now)).Append("}\n");
+
+        string egstore = Path.Combine(dir, ".egstore");
+        try
+        {
+            Directory.CreateDirectory(egstore);
+            File.Copy(manifest, Path.Combine(egstore, useId + ".manifest"), true);
+        }
+        catch (UnauthorizedAccessException) { throw new PatchError(F(EGL_ACCESS, egstore)); }
+
+        string backup = Path.Combine(tools, "installations.jsonl.backup");
+        try
+        {
+            File.Copy(list, backup, true);
+            byte[] old = File.ReadAllBytes(list);
+            string text = add.ToString();
+            if (old.Length > 0 && old[old.Length - 1] != (byte)'\n') text = "\n" + text;
+            byte[] bytes = new UTF8Encoding(false).GetBytes(text);
+            using (FileStream fs = new FileStream(list, FileMode.Append, FileAccess.Write)) fs.Write(bytes, 0, bytes.Length);
+        }
+        catch (UnauthorizedAccessException) { throw new PatchError(F(EGL_ACCESS, list)); }
+        Console.WriteLine(T(EGL_DONE));
+        Console.WriteLine(F(EGL_BACKUP, backup, list));
+        return 0;
+    }
+
+    /** A JSON string as the new launcher writes it: quotes, backslashes and control characters escaped, the rest as is. */
+    static string JsonQuote(string s)
+    {
+        StringBuilder b = new StringBuilder("\"");
+        foreach (char c in s)
+        {
+            if (c == '"') b.Append("\\\"");
+            else if (c == '\\') b.Append("\\\\");
+            else if (c < 0x20) b.Append("\\u").Append(((int)c).ToString("x4"));
+            else b.Append(c);
+        }
+        return b.Append('"').ToString();
     }
 
     static void WaitForLauncherToClose()
@@ -1024,11 +1175,35 @@ public static class GameCourierPatch
         long sum = 0;
         foreach (Vdf e in inst.Children) { long v; if (long.TryParse(e.Str("size"), out v)) sum += v; }
         if (sum > 0) acf.Set("SizeOnDisk", sum.ToString());
+        string oldLang = LanguageToFix(plan, acf);
+        if (oldLang != null)
+        {
+            foreach (string name in new string[] { "UserConfig", "MountedConfig" })
+            {
+                Vdf sec = acf.Get(name);
+                if (sec == null) { sec = new Vdf(name, null); acf.Children.Add(sec); }
+                sec.Set("language", plan.LangTo);
+            }
+        }
         string tmp = acfPath + ".sdlnew";
         File.WriteAllText(tmp, acf.ToText(), new UTF8Encoding(false));
         ClearReadOnly(acfPath);
         File.Replace(tmp, acfPath, null);
         Console.WriteLine(F(ACF_UPDATED, Path.GetFileName(backup)));
+        if (oldLang != null) Console.WriteLine(F(LANG_FIXED, oldLang, plan.LangTo));
+    }
+
+    /** The appmanifest's language when the plan says Steam would delete the game with it, otherwise null. */
+    static string LanguageToFix(Plan plan, Vdf acf)
+    {
+        if (plan.LangTo == null) return null;
+        foreach (string name in new string[] { "MountedConfig", "UserConfig" })
+        {
+            Vdf sec = acf.Get(name);
+            string l = sec != null ? sec.Str("language") : null;
+            if (!string.IsNullOrEmpty(l) && !string.Equals(l, plan.LangTo, StringComparison.OrdinalIgnoreCase)) return l;
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------- misc

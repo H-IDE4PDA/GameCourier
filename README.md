@@ -53,7 +53,7 @@ phone's language; mockups of the screens in [Українська](docs/screensh
   ошибке файлы игры не меняются.
 - **Epic Games Store (экспериментально):** вход через официальную страницу Epic, загрузка игр в
   `Download/EpicGames`. Скопируйте папку игры на ПК и запустите в ней `Добавить в Epic Games Launcher.bat`:
-  он пропишет игру в лаунчер как установленную, так же как EGL sync в Legendary. Запасной способ: начать
+  он пропишет игру в лаунчер как установленную (подходит и новый лаунчер 2026 года, и старый). Запасной способ: начать
   установку в лаунчере, отменить на 2–3%, заменить файлы скачанными и снова запустить установку в ту же папку.
 - **Очередь:** одна активная загрузка и до 10 в ожидании. Пауза, отмена, порядок; после обрыва загрузка
   продолжается с того же места.
@@ -112,7 +112,7 @@ The app follows the phone's language: Russian, Ukrainian, Polish, and English fo
   any error the game files stay unchanged.
 - **Epic Games Store (experimental):** sign-in on the official Epic page, game downloads into
   `Download/EpicGames`. Copy the game folder to the PC and run `Add to Epic Games Launcher.bat` in it: it adds
-  the game to the launcher as installed, the same way Legendary's EGL sync does. The backup way: start the
+  the game to the launcher as installed (both the new 2026 launcher and the old one). The backup way: start the
   installation in the launcher, cancel at 2–3%, replace the files with the downloaded ones and start the
   installation into the same folder again.
 - **Queue:** one active download and up to 10 waiting. Pause, cancel, reorder; an interrupted download

@@ -21,6 +21,17 @@ def lit(text):
         parts.append('"' + ''.join(s) + '"')
     return '\n            + '.join(parts) if parts else '""'
 
+def lit_parts(text, limit=30000):
+    """The text as several literals: a class file keeps a string constant of at most 65535 bytes."""
+    chunks, cur, size = [], [], 0
+    for line in text.splitlines(keepends=True):
+        n = len(line.encode('utf-8')) + line.count('\0')
+        if cur and size + n > limit:
+            chunks.append(''.join(cur)); cur, size = [], 0
+        cur.append(line); size += n
+    if cur: chunks.append(''.join(cur))
+    return ',\n        '.join(lit(c) for c in chunks)
+
 cs = open(os.path.join(here, 'apply.cs'), encoding='utf-8').read()
 bat = open(os.path.join(here, 'install.bat'), encoding='ascii').read()
 bat_epic = open(os.path.join(here, 'install_epic.bat'), encoding='ascii').read()
@@ -36,7 +47,16 @@ public final class PatchTool {
 
     private static final String EPIC_BAT = %s;
 
-    public static final String SOURCE = %s;
+    /** apply.cs, joined at run time from parts (a single string constant may not exceed 64 KB). */
+    public static final String SOURCE = join(new String[] {
+        %s
+    });
+
+    private static String join(String[] parts) {
+        StringBuilder b = new StringBuilder();
+        for (String p : parts) b.append(p);
+        return b.toString();
+    }
 
     /** The .bat that builds and runs the installer; its messages come out in the phone's language. */
     public static String bat() { return BAT.replace("@LANG@", I18n.lang()); }
@@ -64,5 +84,5 @@ public final class PatchTool {
         return r;
     }
 }
-''' % (lit(bat), lit(bat_epic), lit(cs))
+''' % (lit(bat), lit(bat_epic), lit_parts(cs))
 open(out, 'w', encoding='ascii').write(java)

@@ -2499,10 +2499,10 @@ uk = Файли гри неповні: не знайдено {0}. Скопіюй
 pl = Pliki gry są niekompletne: nie znaleziono {0}. Skopiuj z telefonu cały folder gry.
 
 [pc_egl_not_installed]
-en = Epic Games Launcher was not found on this computer (no folder {0}). Install it, start it once, and run this file again.
-ru = Epic Games Launcher не найден на этом компьютере (нет папки {0}). Установите его, запустите один раз и снова запустите этот файл.
-uk = Epic Games Launcher не знайдено на цьому комп’ютері (немає теки {0}). Встановіть його, запустіть один раз і знову запустіть цей файл.
-pl = Nie znaleziono Epic Games Launcher na tym komputerze (brak folderu {0}). Zainstaluj go, uruchom raz i ponownie uruchom ten plik.
+en = Epic Games Launcher was not found on this computer. Install it, start it once, and run this file again.
+ru = Epic Games Launcher не найден на этом компьютере. Установите его, запустите один раз и снова запустите этот файл.
+uk = Epic Games Launcher не знайдено на цьому комп’ютері. Встановіть його, запустіть один раз і знову запустіть цей файл.
+pl = Nie znaleziono Epic Games Launcher na tym komputerze. Zainstaluj go, uruchom raz i ponownie uruchom ten plik.
 
 [pc_egl_running]
 en = Epic Games Launcher is running. Close it completely (icon next to the clock → right-click → “Exit”) and press Enter.
@@ -2539,4 +2539,52 @@ en = Done: the game is added to Epic Games Launcher.\nStart the launcher and sig
 ru = Готово: игра добавлена в Epic Games Launcher.\nЗапустите лаунчер и войдите в аккаунт (нужен интернет): игра должна быть в списке установленных. Если лаунчер предложит проверить файлы — согласитесь.
 uk = Готово: гру додано до Epic Games Launcher.\nЗапустіть лаунчер і увійдіть в акаунт (потрібен інтернет): гра має бути в списку встановлених. Якщо лаунчер запропонує перевірити файли — погодьтеся.
 pl = Gotowe: gra została dodana do Epic Games Launcher.\nUruchom launcher i zaloguj się (potrzebny internet): gra powinna być na liście zainstalowanych. Jeśli launcher zaproponuje sprawdzenie plików — zgódź się.
+
+[ui_lang_fallback]
+en = The game has files for some languages, but none for this one: the English files will be downloaded, and the install file will say English, otherwise Steam would delete the game once online. If the game has this language, pick it in the game's own settings.
+ru = У игры есть файлы для отдельных языков, но не для этого: скачаются английские файлы, и в файл установки запишется английский — иначе Steam, выйдя в интернет, удалит игру. Если в игре есть этот язык, выберите его в её настройках.
+uk = У гри є файли для окремих мов, але не для цієї: завантажаться англійські файли, і у файл установки запишеться англійська — інакше Steam, вийшовши в інтернет, видалить гру. Якщо в грі є ця мова, виберіть її в її налаштуваннях.
+pl = Gra ma pliki dla niektórych języków, ale nie dla tego: zostaną pobrane pliki angielskie, a w pliku instalacji zostanie zapisany angielski — inaczej Steam po połączeniu z internetem usunie grę. Jeśli gra ma ten język, wybierz go w jej ustawieniach.
+
+[ui_lang_fix_note]
+en = ⚠ language %s in the appmanifest: Steam will delete the game, open to fix
+ru = ⚠ язык %s в appmanifest: Steam удалит игру, откройте, чтобы исправить
+uk = ⚠ мова %s в appmanifest: Steam видалить гру, відкрийте, щоб виправити
+pl = ⚠ język %s w appmanifest: Steam usunie grę, otwórz, aby naprawić
+
+[ui_lang_fix]
+en = ⚠ The appmanifest on the computer says the game language is %1$s, but the game has no files for it, only for other languages. Once online, Steam will delete the game's files. The update installer will change the language to %2$s (the game's language is then chosen in its own settings). Or close Steam and replace %1$s with %2$s in appmanifest_%3$d.acf by hand.
+ru = ⚠ В appmanifest на компьютере язык игры — %1$s, но у игры нет файлов для него, есть только для других языков. Выйдя в интернет, Steam удалит файлы игры. Установщик обновления поменяет язык на %2$s (язык в самой игре потом выбирается в её настройках). Или закройте Steam и замените %1$s на %2$s в appmanifest_%3$d.acf вручную.
+uk = ⚠ В appmanifest на комп’ютері мова гри — %1$s, але гра не має файлів для неї, є лише для інших мов. Вийшовши в інтернет, Steam видалить файли гри. Інсталятор оновлення змінить мову на %2$s (мову в самій грі потім вибирають у її налаштуваннях). Або закрийте Steam і замініть %1$s на %2$s в appmanifest_%3$d.acf вручну.
+pl = ⚠ W appmanifest na komputerze językiem gry jest %1$s, ale gra nie ma dla niego plików, tylko dla innych języków. Po połączeniu z internetem Steam usunie pliki gry. Instalator aktualizacji zmieni język na %2$s (język w samej grze wybiera się potem w jej ustawieniach). Albo zamknij Steam i zamień ręcznie %1$s na %2$s w appmanifest_%3$d.acf.
+
+[ui_lang_fix_go]
+en = Download the fix
+ru = Скачать исправление
+uk = Завантажити виправлення
+pl = Pobierz poprawkę
+
+[svc_lang_fix]
+en = \nThe installer will also change the game language in the appmanifest from %1$s to %2$s.
+ru = \nУстановщик также поменяет язык игры в appmanifest с %1$s на %2$s.
+uk = \nІнсталятор також змінить мову гри в appmanifest з %1$s на %2$s.
+pl = \nInstalator zmieni też język gry w appmanifest z %1$s na %2$s.
+
+[pc_lang_fixed]
+en = Game language in the appmanifest: {0} → {1}. With {0}, Steam would delete the game's files: the game has no files for that language. The language in the game itself is chosen in its settings.
+ru = Язык игры в appmanifest: {0} → {1}. С языком {0} Steam удалил бы файлы игры: у игры нет файлов для этого языка. Язык в самой игре выбирается в её настройках.
+uk = Мова гри в appmanifest: {0} → {1}. З мовою {0} Steam видалив би файли гри: гра не має файлів для цієї мови. Мову в самій грі вибирають у її налаштуваннях.
+pl = Język gry w appmanifest: {0} → {1}. Z językiem {0} Steam usunąłby pliki gry: gra nie ma plików dla tego języka. Język w samej grze wybiera się w jej ustawieniach.
+
+[pc_egl_no_list]
+en = Epic Games Launcher has no list of installed games yet (installations.jsonl in {0}). Start the launcher, sign in, close it and run this file again. If that does not help, use the backup way from the app's instructions.
+ru = У Epic Games Launcher ещё нет списка установленных игр (installations.jsonl в {0}). Запустите лаунчер, войдите в аккаунт, закройте его и снова запустите этот файл. Если не поможет — используйте запасной способ из инструкции в приложении.
+uk = У Epic Games Launcher ще немає списку встановлених ігор (installations.jsonl у {0}). Запустіть лаунчер, увійдіть в акаунт, закрийте його і знову запустіть цей файл. Якщо не допоможе — скористайтеся запасним способом з інструкції в застосунку.
+pl = Epic Games Launcher nie ma jeszcze listy zainstalowanych gier (installations.jsonl w {0}). Uruchom launcher, zaloguj się, zamknij go i ponownie uruchom ten plik. Jeśli to nie pomoże, użyj sposobu zapasowego z instrukcji w aplikacji.
+
+[pc_egl_backup]
+en = A copy of the launcher's game list: {0}\nIf something goes wrong, close the launcher and copy it back as {1}
+ru = Копия списка игр лаунчера: {0}\nЕсли что-то пойдёт не так, закройте лаунчер и скопируйте её обратно как {1}
+uk = Копія списку ігор лаунчера: {0}\nЯкщо щось піде не так, закрийте лаунчер і скопіюйте її назад як {1}
+pl = Kopia listy gier launchera: {0}\nJeśli coś pójdzie nie tak, zamknij launcher i skopiuj ją z powrotem jako {1}
 
