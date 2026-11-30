@@ -263,113 +263,108 @@ public final class S {
     public static final int UI_286 = 256;
     public static final int UI_287 = 257;
     public static final int UI_288 = 258;
-    public static final int UI_289 = 259;
-    public static final int UI_290 = 260;
-    public static final int UI_291 = 261;
-    public static final int UI_292 = 262;
-    public static final int UI_293 = 263;
-    public static final int UI_294 = 264;
-    public static final int UI_295 = 265;
-    public static final int UI_296 = 266;
-    public static final int SVC_001 = 267;
-    public static final int SVC_002 = 268;
-    public static final int SVC_003 = 269;
-    public static final int SVC_004 = 270;
-    public static final int SVC_005 = 271;
-    public static final int SVC_006 = 272;
-    public static final int SVC_007 = 273;
-    public static final int SVC_008 = 274;
-    public static final int SVC_009 = 275;
-    public static final int SVC_010 = 276;
-    public static final int SVC_011 = 277;
-    public static final int SVC_012 = 278;
-    public static final int SVC_013 = 279;
-    public static final int SVC_014 = 280;
-    public static final int SVC_015 = 281;
-    public static final int SVC_016 = 282;
-    public static final int SVC_017 = 283;
-    public static final int SVC_018 = 284;
-    public static final int SVC_019 = 285;
-    public static final int NET_001 = 286;
-    public static final int NET_002 = 287;
-    public static final int NET_003 = 288;
-    public static final int NET_004 = 289;
-    public static final int NET_005 = 290;
-    public static final int NET_006 = 291;
-    public static final int NET_007 = 292;
-    public static final int NET_008 = 293;
-    public static final int NET_009 = 294;
-    public static final int NET_010 = 295;
-    public static final int NET_011 = 296;
-    public static final int NET_012 = 297;
-    public static final int NET_013 = 298;
-    public static final int NET_014 = 299;
-    public static final int NET_015 = 300;
-    public static final int NET_016 = 301;
-    public static final int NET_017 = 302;
-    public static final int NET_018 = 303;
-    public static final int NET_019 = 304;
-    public static final int STEAM_001 = 305;
-    public static final int EPICS_001 = 306;
-    public static final int QUEUE_001 = 307;
-    public static final int QUEUE_002 = 308;
-    public static final int QUEUE_003 = 309;
-    public static final int QUEUE_004 = 310;
-    public static final int QUEUE_005 = 311;
-    public static final int QUEUE_006 = 312;
-    public static final int QUEUE_007 = 313;
-    public static final int QUEUE_008 = 314;
-    public static final int QUEUE_009 = 315;
-    public static final int QUEUE_010 = 316;
-    public static final int QUEUE_011 = 317;
-    public static final int QUEUE_012 = 318;
-    public static final int QUEUE_013 = 319;
-    public static final int QUEUE_014 = 320;
-    public static final int DL_001 = 321;
-    public static final int DL_002 = 322;
-    public static final int DL_003 = 323;
-    public static final int DL_004 = 324;
-    public static final int DL_005 = 325;
-    public static final int DL_006 = 326;
-    public static final int DL_007 = 327;
-    public static final int DL_008 = 328;
-    public static final int DL_009 = 329;
-    public static final int DL_010 = 330;
-    public static final int DL_011 = 331;
-    public static final int DL_012 = 332;
-    public static final int DL_013 = 333;
-    public static final int DL_014 = 334;
-    public static final int DL_015 = 335;
-    public static final int DL_016 = 336;
-    public static final int EPIC_001 = 337;
-    public static final int PATCH_001 = 338;
-    public static final int PATCH_002 = 339;
-    public static final int PATCH_003 = 340;
-    public static final int PATCH_004 = 341;
-    public static final int UI_LQ = 342;
-    public static final int UI_RQ = 343;
-    public static final int FILE_BAT = 344;
-    public static final int FILE_README_NAME = 345;
-    public static final int FILE_HINT_NAME = 346;
-    public static final int FILE_README_HEAD = 347;
-    public static final int FILE_README = 348;
-    public static final int FILE_HINT = 349;
-    public static final int UI_DLC_TITLE = 350;
-    public static final int UI_DLC_HINT = 351;
-    public static final int UI_DLC_ALL = 352;
-    public static final int UI_DLC_NOT_OWNED = 353;
-    public static final int UI_DLC_FREE = 354;
-    public static final int UI_DLC_NO_FILES = 355;
-    public static final int UI_NEWS_TITLE = 356;
-    public static final int UI_NEWS_LOADING = 357;
-    public static final int UI_NEWS_LATEST = 358;
-    public static final int UI_NEWS_NONE = 359;
-    public static final int UI_NEWS_MORE = 360;
-    public static final int UI_NEWS_NOTE = 361;
-    public static final int UI_NEWS_ERROR = 362;
-    public static final int UI_NEWS_LATEST_TITLE = 363;
-    public static final int UI_NEWS_EMPTY = 364;
-    public static final int UI_SEARCH_CLEAR = 365;
+    public static final int SVC_001 = 259;
+    public static final int SVC_002 = 260;
+    public static final int SVC_003 = 261;
+    public static final int SVC_004 = 262;
+    public static final int SVC_005 = 263;
+    public static final int SVC_006 = 264;
+    public static final int SVC_007 = 265;
+    public static final int SVC_008 = 266;
+    public static final int SVC_009 = 267;
+    public static final int SVC_010 = 268;
+    public static final int SVC_011 = 269;
+    public static final int SVC_012 = 270;
+    public static final int SVC_013 = 271;
+    public static final int SVC_014 = 272;
+    public static final int SVC_015 = 273;
+    public static final int SVC_016 = 274;
+    public static final int SVC_017 = 275;
+    public static final int SVC_018 = 276;
+    public static final int SVC_019 = 277;
+    public static final int NET_001 = 278;
+    public static final int NET_002 = 279;
+    public static final int NET_003 = 280;
+    public static final int NET_004 = 281;
+    public static final int NET_005 = 282;
+    public static final int NET_006 = 283;
+    public static final int NET_007 = 284;
+    public static final int NET_008 = 285;
+    public static final int NET_009 = 286;
+    public static final int NET_010 = 287;
+    public static final int NET_011 = 288;
+    public static final int NET_012 = 289;
+    public static final int NET_013 = 290;
+    public static final int NET_014 = 291;
+    public static final int NET_015 = 292;
+    public static final int NET_016 = 293;
+    public static final int NET_017 = 294;
+    public static final int NET_018 = 295;
+    public static final int NET_019 = 296;
+    public static final int STEAM_001 = 297;
+    public static final int EPICS_001 = 298;
+    public static final int QUEUE_001 = 299;
+    public static final int QUEUE_002 = 300;
+    public static final int QUEUE_003 = 301;
+    public static final int QUEUE_004 = 302;
+    public static final int QUEUE_005 = 303;
+    public static final int QUEUE_006 = 304;
+    public static final int QUEUE_007 = 305;
+    public static final int QUEUE_008 = 306;
+    public static final int QUEUE_009 = 307;
+    public static final int QUEUE_010 = 308;
+    public static final int QUEUE_011 = 309;
+    public static final int QUEUE_012 = 310;
+    public static final int QUEUE_013 = 311;
+    public static final int QUEUE_014 = 312;
+    public static final int DL_001 = 313;
+    public static final int DL_002 = 314;
+    public static final int DL_003 = 315;
+    public static final int DL_004 = 316;
+    public static final int DL_005 = 317;
+    public static final int DL_006 = 318;
+    public static final int DL_007 = 319;
+    public static final int DL_008 = 320;
+    public static final int DL_009 = 321;
+    public static final int DL_010 = 322;
+    public static final int DL_011 = 323;
+    public static final int DL_012 = 324;
+    public static final int DL_013 = 325;
+    public static final int DL_014 = 326;
+    public static final int DL_015 = 327;
+    public static final int DL_016 = 328;
+    public static final int EPIC_001 = 329;
+    public static final int PATCH_001 = 330;
+    public static final int PATCH_002 = 331;
+    public static final int PATCH_003 = 332;
+    public static final int PATCH_004 = 333;
+    public static final int UI_LQ = 334;
+    public static final int UI_RQ = 335;
+    public static final int FILE_BAT = 336;
+    public static final int FILE_README_NAME = 337;
+    public static final int FILE_HINT_NAME = 338;
+    public static final int FILE_README_HEAD = 339;
+    public static final int FILE_README = 340;
+    public static final int FILE_HINT = 341;
+    public static final int UI_DLC_TITLE = 342;
+    public static final int UI_DLC_HINT = 343;
+    public static final int UI_DLC_ALL = 344;
+    public static final int UI_DLC_NOT_OWNED = 345;
+    public static final int UI_DLC_FREE = 346;
+    public static final int UI_DLC_NO_FILES = 347;
+    public static final int UI_NEWS_TITLE = 348;
+    public static final int UI_NEWS_LOADING = 349;
+    public static final int UI_NEWS_LATEST = 350;
+    public static final int UI_NEWS_NONE = 351;
+    public static final int UI_NEWS_MORE = 352;
+    public static final int UI_NEWS_NOTE = 353;
+    public static final int UI_NEWS_ERROR = 354;
+    public static final int UI_NEWS_LATEST_TITLE = 355;
+    public static final int UI_NEWS_EMPTY = 356;
+    public static final int UI_SEARCH_CLEAR = 357;
+    public static final int FILE_BAT_EPIC = 358;
+    public static final int UI_EPIC_PC = 359;
+    public static final int UI_EPIC_DONE = 360;
 
     static String[] en() {
         return new String[]{
@@ -632,14 +627,6 @@ public final class S {
             "3. Run “Install update.bat” in the folder. It finds the game, builds the new files, checks each one by checksum and updates the appmanifest. If anything does not match, the game files stay unchanged.\n",
             "4. Start Steam: the game will be up to date, nothing more needs downloading.\n\n",
             "For the next update, copy this game's appmanifest from the computer to the phone again: it changes after installation.",
-            "Done! The game is in Download/EpicGames/",
-            " on the phone.\n\n",
-            "On the computer (needs internet for a few minutes; tethering from the phone is enough):\n",
-            "1. In the Epic Games Launcher, start installing the game into a folder, for example C:\\Program Files\\Epic Games.\n",
-            "2. When 2–3% has downloaded, cancel the installation.\n",
-            "3. Copy the “",
-            "” folder from the phone into that folder and replace the files.\n",
-            "4. Start the installation into the same folder again: the launcher checks the files and downloads only what is missing.",
             "Preparing",
             "Waiting for a network connection.",
             "%d%% · %s/s",
@@ -739,6 +726,9 @@ public final class S {
             "Latest changes (Steam news)",
             "Steam news has no posts for this game.",
             "Clear search",
+            "Add to Epic Games Launcher.bat",
+            "On the computer (experimental): copy the game folder to where the game will live, for example C:\\Games, and run “Add to Epic Games Launcher.bat” in it. It registers the game in the launcher without downloading it. The launcher must be installed, and signing in to it needs the internet.",
+            "Done! The game is in Download/EpicGames/%1$s on the phone.\n\nOn the computer (experimental):\n1. Copy the folder “%1$s” to where the game will live, for example C:\\Games.\n2. Close Epic Games Launcher and run “Add to Epic Games Launcher.bat” in that folder. It registers the game in the launcher without downloading anything.\n3. Start the launcher and sign in (needs the internet): the game should be in the installed list. If the launcher offers to verify the files, let it.\n\nIf the launcher does not see the game, the backup way (needs the internet for a few minutes):\n1. In the launcher, start installing the game into a folder, for example C:\\Program Files\\Epic Games.\n2. When 2–3%% is downloaded, cancel the installation.\n3. Copy the folder “%1$s” from the phone into that folder and replace the files.\n4. Start the installation into the same folder again: the launcher checks the files and downloads only what is missing.",
         };
     }
 
@@ -1003,14 +993,6 @@ public final class S {
             "3. Запустите в папке «Установить обновление.bat». Он найдёт игру, соберёт новые файлы, проверит каждый по контрольной сумме и обновит appmanifest. Если что-то не сойдётся, файлы игры не изменятся.\n",
             "4. Запустите Steam: игра будет актуальной, докачивать ничего не нужно.\n\n",
             "Для следующего обновления снова скопируйте на телефон appmanifest этой игры с компьютера: после установки он меняется.",
-            "Готово! Игра лежит в Download/EpicGames/",
-            " на телефоне.\n\n",
-            "На компьютере (нужен интернет на несколько минут, хватит раздачи с телефона):\n",
-            "1. В Epic Games Launcher начните установку игры в папку, например C:\\Program Files\\Epic Games.\n",
-            "2. Когда скачается 2–3%, отмените установку.\n",
-            "3. Скопируйте папку «",
-            "» с телефона в эту папку и замените файлы.\n",
-            "4. Снова запустите установку в ту же папку: лаунчер проверит файлы и докачает только недостающее.",
             "Подготовка",
             "Жду подключения к сети.",
             "%d%% · %s/с",
@@ -1110,6 +1092,9 @@ public final class S {
             "Последние изменения (новости Steam)",
             "В новостях Steam нет записей об этой игре.",
             "Очистить поиск",
+            "Добавить в Epic Games Launcher.bat",
+            "На компьютере (экспериментально): скопируйте папку игры туда, где она будет лежать, например в C:\\Games, и запустите в ней «Добавить в Epic Games Launcher.bat». Он пропишет игру в лаунчер, ничего не скачивая. Нужен установленный Epic Games Launcher, а для входа в него — интернет.",
+            "Готово! Игра лежит в Download/EpicGames/%1$s на телефоне.\n\nНа компьютере (экспериментально):\n1. Скопируйте папку «%1$s» туда, где игра будет лежать, например в C:\\Games.\n2. Закройте Epic Games Launcher и запустите в этой папке «Добавить в Epic Games Launcher.bat». Он пропишет игру в лаунчер, ничего не скачивая.\n3. Запустите лаунчер и войдите в аккаунт (нужен интернет): игра должна быть в списке установленных. Если лаунчер предложит проверить файлы — согласитесь.\n\nЕсли лаунчер не увидел игру, запасной способ (нужен интернет на несколько минут):\n1. В лаунчере начните установку игры в папку, например C:\\Program Files\\Epic Games.\n2. Когда скачается 2–3%%, отмените установку.\n3. Скопируйте папку «%1$s» с телефона в эту папку и замените файлы.\n4. Снова запустите установку в ту же папку: лаунчер проверит файлы и докачает только недостающее.",
         };
     }
 
@@ -1374,14 +1359,6 @@ public final class S {
             "3. Запустіть у папці «Встановити оновлення.bat». Він знайде гру, збере нові файли, перевірить кожен за контрольною сумою й оновить appmanifest. Якщо щось не збіжиться, файли гри не зміняться.\n",
             "4. Запустіть Steam: гра буде актуальною, нічого докачувати не потрібно.\n\n",
             "Для наступного оновлення знову скопіюйте на телефон appmanifest цієї гри з комп’ютера: після установки він змінюється.",
-            "Готово! Гра лежить у Download/EpicGames/",
-            " на телефоні.\n\n",
-            "На комп’ютері (потрібен інтернет на кілька хвилин, вистачить роздачі з телефона):\n",
-            "1. В Epic Games Launcher почніть установку гри в папку, наприклад C:\\Program Files\\Epic Games.\n",
-            "2. Коли завантажиться 2–3%, скасуйте установку.\n",
-            "3. Скопіюйте папку «",
-            "» з телефона в цю папку й замініть файли.\n",
-            "4. Знову запустіть установку в ту саму папку: лаунчер перевірить файли й докачає лише те, чого бракує.",
             "Підготовка",
             "Чекаю на підключення до мережі.",
             "%d%% · %s/с",
@@ -1481,6 +1458,9 @@ public final class S {
             "Останні зміни (новини Steam)",
             "У новинах Steam немає записів про цю гру.",
             "Очистити пошук",
+            "Додати до Epic Games Launcher.bat",
+            "На комп’ютері (експериментально): скопіюйте теку гри туди, де вона лежатиме, наприклад у C:\\Games, і запустіть у ній «Додати до Epic Games Launcher.bat». Він пропише гру в лаунчер, нічого не завантажуючи. Потрібен встановлений Epic Games Launcher, а для входу в нього — інтернет.",
+            "Готово! Гра лежить у Download/EpicGames/%1$s на телефоні.\n\nНа комп’ютері (експериментально):\n1. Скопіюйте теку «%1$s» туди, де гра лежатиме, наприклад у C:\\Games.\n2. Закрийте Epic Games Launcher і запустіть у цій теці «Додати до Epic Games Launcher.bat». Він пропише гру в лаунчер, нічого не завантажуючи.\n3. Запустіть лаунчер і увійдіть в акаунт (потрібен інтернет): гра має бути в списку встановлених. Якщо лаунчер запропонує перевірити файли — погодьтеся.\n\nЯкщо лаунчер не побачив гру, запасний спосіб (потрібен інтернет на кілька хвилин):\n1. У лаунчері почніть установку гри в теку, наприклад C:\\Program Files\\Epic Games.\n2. Коли завантажиться 2–3%%, скасуйте установку.\n3. Скопіюйте теку «%1$s» з телефона в цю теку із заміною файлів.\n4. Знову запустіть установку в ту саму теку: лаунчер перевірить файли й докачає лише те, чого бракує.",
         };
     }
 
@@ -1745,14 +1725,6 @@ public final class S {
             "3. Uruchom w folderze „Zainstaluj aktualizację.bat”. Znajdzie grę, złoży nowe pliki, sprawdzi każdy sumą kontrolną i zaktualizuje appmanifest. Jeśli coś się nie zgodzi, pliki gry się nie zmienią.\n",
             "4. Uruchom Steam: gra będzie aktualna, nic nie trzeba dopobierać.\n\n",
             "Przed następną aktualizacją znowu skopiuj na telefon appmanifest tej gry z komputera: po instalacji się zmienia.",
-            "Gotowe! Gra jest w Download/EpicGames/",
-            " na telefonie.\n\n",
-            "Na komputerze (potrzebny internet na kilka minut, wystarczy udostępnianie z telefonu):\n",
-            "1. W Epic Games Launcher rozpocznij instalację gry w folderze, np. C:\\Program Files\\Epic Games.\n",
-            "2. Gdy pobierze się 2–3%, anuluj instalację.\n",
-            "3. Skopiuj folder „",
-            "” z telefonu do tego folderu i zastąp pliki.\n",
-            "4. Ponownie uruchom instalację w tym samym folderze: launcher sprawdzi pliki i dopobierze tylko brakujące.",
             "Przygotowanie",
             "Czekam na połączenie z siecią.",
             "%d%% · %s/s",
@@ -1852,6 +1824,9 @@ public final class S {
             "Ostatnie zmiany (aktualności Steam)",
             "W aktualnościach Steam nie ma wpisów o tej grze.",
             "Wyczyść wyszukiwanie",
+            "Dodaj do Epic Games Launcher.bat",
+            "Na komputerze (eksperymentalnie): skopiuj folder gry tam, gdzie ma się znajdować, np. do C:\\Games, i uruchom w nim „Dodaj do Epic Games Launcher.bat”. Wpisze grę do launchera bez pobierania. Potrzebny jest zainstalowany Epic Games Launcher, a do logowania — internet.",
+            "Gotowe! Gra jest w Download/EpicGames/%1$s na telefonie.\n\nNa komputerze (eksperymentalnie):\n1. Skopiuj folder „%1$s” tam, gdzie gra ma się znajdować, np. do C:\\Games.\n2. Zamknij Epic Games Launcher i uruchom w tym folderze „Dodaj do Epic Games Launcher.bat”. Wpisze grę do launchera bez pobierania.\n3. Uruchom launcher i zaloguj się (potrzebny internet): gra powinna być na liście zainstalowanych. Jeśli launcher zaproponuje sprawdzenie plików — zgódź się.\n\nJeśli launcher nie widzi gry, sposób zapasowy (potrzebny internet na kilka minut):\n1. W launcherze rozpocznij instalację gry w folderze, np. C:\\Program Files\\Epic Games.\n2. Gdy pobierze się 2–3%%, anuluj instalację.\n3. Skopiuj folder „%1$s” z telefonu do tego folderu i zastąp pliki.\n4. Ponownie uruchom instalację w tym samym folderze: launcher sprawdzi pliki i pobierze tylko brakujące.",
         };
     }
 }

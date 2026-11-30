@@ -65,11 +65,17 @@ public final class EpicDownloader {
 
     /** Fetches and parses the current build manifest (also used by the UI for sizes). */
     public static EpicManifest fetchManifest(EpicApi api, EpicApi.Game game, EpicApi.ManifestInfo[] infoOut) throws IOException {
+        return fetchManifest(api, game, infoOut, null);
+    }
+
+    /** rawOut receives the manifest exactly as served, for Epic Games Launcher's .egstore folder. */
+    public static EpicManifest fetchManifest(EpicApi api, EpicApi.Game game, EpicApi.ManifestInfo[] infoOut, byte[][] rawOut) throws IOException {
         EpicApi.ManifestInfo mi = api.manifestInfo(game);
         byte[] raw = EpicApi.downloadManifest(mi);
         EpicManifest m = EpicManifest.parse(raw);
         m.decrypt(mi.secrets);
         if (infoOut != null) infoOut[0] = mi;
+        if (rawOut != null) rawOut[0] = raw;
         Log.i("Epic manifest " + game.appName + " " + m.buildVersion + ": " + m.files.size() + " files, " + m.chunks.size()
                 + " chunks, version " + m.version + "/" + m.featureLevel);
         return m;
@@ -83,7 +89,8 @@ public final class EpicDownloader {
 
         listener.onStatus(t(S.EPIC_001));
         EpicApi.ManifestInfo[] mi = new EpicApi.ManifestInfo[1];
-        EpicManifest m = fetchManifest(api, game, mi);
+        byte[][] raw = new byte[1][];
+        EpicManifest m = fetchManifest(api, game, mi, raw);
         baseUrls = mi[0].baseUrls;
         secrets = mi[0].secrets;
         manifestVersion = m.featureLevel;
@@ -143,6 +150,11 @@ public final class EpicDownloader {
             try { journal.close(); } catch (IOException ignored) { }
         }
         if (stopped) return;
+        try {
+            EglExport.write(dir, game, m, raw[0], mi[0].baseUrls, api.launcherInfo(game));
+        } catch (IOException e) {
+            Log.e("Epic Games Launcher data not written for " + game.appName, e);
+        }
         File[] left = state.listFiles();
         if (left != null) for (File f : left) f.delete();
         state.delete();

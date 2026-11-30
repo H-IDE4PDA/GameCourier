@@ -11,7 +11,10 @@ public class EpicTest {
     public static void main(String[] a) throws Exception {
         String base = "http://127.0.0.1:28090";
         EpicApi.OAUTH = base; EpicApi.LAUNCHER = base; EpicApi.CATALOG = base;
-        Map<String, Object> exp = Json.obj(Json.parse(new String(Files.readAllBytes(Paths.get(a[0])), StandardCharsets.UTF_8)), "expected");
+        Object expAll = Json.parse(new String(Files.readAllBytes(Paths.get(a[0])), StandardCharsets.UTF_8));
+        Map<String, Object> exp = Json.obj(expAll, "expected");
+        Map<String, Object> manifestSha = Json.obj(expAll, "manifests");
+        Map<String, String> guids = new HashMap<>();
         File root = new File(a[1]);
         try { EpicApi.loginWithCode("WRONG"); check("wrong code rejected", false); }
         catch (EpicApi.EpicException e) { check("wrong code rejected: " + e.code, e.code.contains("authorization_code_not_found")); }
@@ -45,6 +48,7 @@ public class EpicTest {
                 check(g.appName + " file " + e.getKey(), sha.equals(e.getValue()));
             }
             if (g.appName.equals("AppGamma")) check("encrypted launch exe", "Game/Bin/Secret.exe".equals(m.launchExe));
+            guids.put(g.appName, checkLauncherData(g, m, d.gameDir(), (String) manifestSha.get(g.appName)));
         }
         check("state cleaned", !new File(root, ".gamecourier").exists());
         // corrupt a file and re-run: verification must repair it
@@ -57,9 +61,155 @@ public class EpicTest {
         });
         d2.run();
         check("repaired corrupted file", sha1(Files.readAllBytes(big.toPath())).equals(Json.obj(exp, "AppAlpha").get("Game/Content/big.pak")));
+        File alphaDir = new File(root, alpha.folder);
+        check("second download keeps the launcher GUID", guids.get("AppAlpha").equals(onlyGuid(alphaDir)));
+        if (a.length > 2) installerTests(root, alphaDir, new File(root, "Gamma"), guids.get("AppAlpha"), a[2]);
         System.out.println(fails == 0 ? "EPIC PASSED" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
+    /** The launcher data that EglExport leaves in the GameCourier folder of the game. */
+    static String checkLauncherData(EpicApi.Game g, EpicManifest m, File dir, String manifestSha) throws Exception {
+        String app = g.appName;
+        String guid = onlyGuid(dir);
+        check(app + " launcher installation " + guid, guid != null && guid.matches("[0-9A-F]{32}"));
+        if (guid == null) return null;
+        File tools = new File(dir, "GameCourier");
+        check(app + " no hidden folder on the phone", !new File(dir, ".egstore").exists());
+        check(app + " raw manifest kept", manifestSha.equals(sha1(Files.readAllBytes(new File(tools, "egl.manifest").toPath()))));
+        String mancpn = read(new File(tools, "egl.mancpn"));
+        check(app + " mancpn", mancpn.equals("{\n    \"AppName\": \"" + app + "\",\n    \"CatalogItemId\": \"" + g.catalogItemId
+                + "\",\n    \"CatalogNamespace\": \"" + g.namespace + "\",\n    \"FormatVersion\": 0\n}"));
+        String text = read(new File(new File(dir, "GameCourier"), "egl.item"));
+        check(app + " entry in Python json.dump layout", text.startsWith("{\n    \"AppCategories\": [\n        \"public\",\n        \"games\",\n")
+                && text.contains("\n    \"ChunkDbs\": [],\n") && text.endsWith("\n    \"bRequiresAuth\": true\n}"));
+        Map<String, Object> e = Json.obj(Json.parse("{\"x\":" + text + "}"), "x");
+        List<String> keys = new ArrayList<>(e.keySet());
+        List<String> sorted = new ArrayList<>(keys);
+        Collections.sort(sorted);
+        check(app + " 39 sorted fields", keys.size() == 39 && keys.equals(sorted));
+        boolean gamma = app.equals("AppGamma");
+        String folderAttr = app.equals("AppAlpha") ? "AlphaQuest" : gamma ? "Gamma" : "";
+        check(app + " entry fields", app.equals(e.get("AppName")) && app.equals(e.get("MainGameAppName")) && guid.equals(e.get("InstallationGuid"))
+                && g.title.equals(e.get("DisplayName")) && m.buildVersion.equals(e.get("AppVersionString")) && m.launchExe.equals(e.get("LaunchExecutable"))
+                && ((Number) e.get("InstallSize")).longValue() == m.installSize() && folderAttr.equals(e.get("MandatoryAppFolderName"))
+                && g.catalogItemId.equals(e.get("CatalogItemId")) && g.namespace.equals(e.get("CatalogNamespace")) && "Live".equals(e.get("BuildLabel"))
+                && "@@INSTALL@@".equals(e.get("InstallLocation")) && "@@INSTALL@@/.egstore".equals(e.get("ManifestLocation"))
+                && "@@INSTALL@@/.egstore/bps".equals(e.get("StagingLocation")) && ((List<?>) e.get("BaseURLs")).size() == 2
+                && Boolean.FALSE.equals(e.get("bNeedsValidation")) && Boolean.TRUE.equals(e.get("bRequiresAuth")));
+        check(app + " offline/ownership " + e.get("bCanRunOffline") + "/" + e.get("OwnershipToken"),
+                Boolean.valueOf(!gamma).equals(e.get("bCanRunOffline")) && (gamma ? "true" : "false").equals(e.get("OwnershipToken")));
+        check(app + " installer files", read(new File(new File(dir, "GameCourier"), "apply.cs")).equals(PatchTool.SOURCE)
+                && new File(dir, PatchTool.epicBatName()).isFile()
+                && read(new File(dir, PatchTool.epicBatName())).contains("--egl \"%~dp0.\" --lang " + I18n.lang()));
+        return guid;
+    }
+
+    static String onlyGuid(File dir) throws Exception {
+        File item = new File(new File(dir, "GameCourier"), "egl.item");
+        return item.isFile() ? Json.str(Json.parse(read(item)), "InstallationGuid") : null;
+    }
+
+    /** The real C# installer (compiled with mcs, run with mono) in --egl mode against a fake launcher data folder. */
+    static void installerTests(File root, File alphaDir, File gammaDir, String guid, String source) throws Exception {
+        File exe = new File(root, "egl_test.exe");
+        check("installer compiles", runOut((String) null, "mcs", "-langversion:5", "-warnaserror", "-r:System.dll", "-out:" + exe, source).rc == 0);
+        File data = new File(root, "egl-data");
+        data.mkdirs();
+        String[] q = {"--yes", "--lang", "en"};
+
+        Out o = egl(exe, alphaDir, new File(root, "no-launcher"), null, q);
+        check("no launcher: refused", o.rc == 1 && o.text.contains("no-launcher") && o.text.contains("was not found"));
+        File empty = new File(root, "plain folder");
+        empty.mkdirs();
+        o = egl(exe, empty, data, null, q);
+        check("folder without GameCourier data: refused", o.rc == 1 && o.text.contains("GameCourier folder"));
+        o = egl(exe, gammaDir, data, null, q);
+        check("missing launch exe: refused", o.rc == 1 && o.text.contains("Game/Bin/Secret.exe") && items(data).isEmpty());
+
+        Files.write(new File(data, "OTHERGAME.item").toPath(), "{\n\t\"AppName\": \"Other\",\n\t\"InstallLocation\": \"C:\\\\Other\"\n}".getBytes(StandardCharsets.UTF_8));
+        o = egl(exe, alphaDir, data, null, q);
+        check("registered", o.rc == 0 && o.text.contains("Alpha Quest") && new File(data, guid + ".item").isFile());
+        File eg = new File(alphaDir, ".egstore");
+        check(".egstore created for the launcher", Arrays.equals(Files.readAllBytes(new File(eg, guid + ".manifest").toPath()),
+                Files.readAllBytes(new File(new File(alphaDir, "GameCourier"), "egl.manifest").toPath()))
+                && read(new File(eg, guid + ".mancpn")).equals(read(new File(new File(alphaDir, "GameCourier"), "egl.mancpn"))));
+        checkEntry(new File(data, guid + ".item"), alphaDir, alphaDir.getParentFile());
+
+        // the same game copied to a folder with non-ASCII letters: the one entry moves there
+        File moved = new File(new File(root, "Мои игры"), "AlphaQuest");
+        copy(alphaDir, moved);
+        o = egl(exe, moved, data, null, q);
+        check("re-registered in a non-ASCII folder", o.rc == 0 && items(data).size() == 2);
+        checkEntry(new File(data, guid + ".item"), moved, alphaDir.getParentFile());
+        check("entry of another game untouched", new File(data, "OTHERGAME.item").isFile());
+
+        // an entry of the same game from the launcher itself, in another folder
+        String stale = "{\n\t\"AppName\": \"AppAlpha\",\n\t\"InstallLocation\": \"D:\\\\Epic\\\\AlphaQuest\"\n}";
+        Files.write(new File(data, "0123456789ABCDEF0123456789ABCDEF.item").toPath(), stale.getBytes(StandardCharsets.UTF_8));
+        o = egl(exe, alphaDir, data, "n\n", "--lang", "en");
+        check("asks before replacing another folder's entry; no keeps it", o.rc == 1 && o.text.contains("D:\\Epic\\AlphaQuest")
+                && o.text.contains("Cancelled") && items(data).size() == 3);
+        checkEntry(new File(data, guid + ".item"), moved, null);
+        o = egl(exe, alphaDir, data, "y\n\n", "--lang", "ru");
+        check("yes replaces it (Russian messages)", o.rc == 0 && o.text.contains("Готово") && items(data).size() == 2
+                && !new File(data, "0123456789ABCDEF0123456789ABCDEF.item").exists());
+        checkEntry(new File(data, guid + ".item"), alphaDir, null);
+    }
+
+    /** The installed entry is the template with the three locations filled in. */
+    static void checkEntry(File item, File dir, File unused) throws Exception {
+        String text = read(item);
+        Map<String, Object> e = Json.obj(Json.parse("{\"x\":" + text + "}"), "x");
+        Map<String, Object> t = Json.obj(Json.parse("{\"x\":" + read(new File(new File(dir, "GameCourier"), "egl.item")) + "}"), "x");
+        String loc = dir.getAbsolutePath();
+        boolean same = e.keySet().equals(t.keySet());
+        for (String k : t.keySet()) {
+            if (k.equals("InstallLocation") || k.equals("ManifestLocation") || k.equals("StagingLocation")) continue;
+            if (!Objects.equals(String.valueOf(e.get(k)), String.valueOf(t.get(k)))) { same = false; System.out.println("  differs: " + k); }
+        }
+        check("entry for " + loc, same && loc.equals(e.get("InstallLocation")) && (loc + "/.egstore").equals(e.get("ManifestLocation"))
+                && (loc + "/.egstore/bps").equals(e.get("StagingLocation")) && !text.contains("@@") && text.matches("[\\x20-\\x7e\\n]*"));
+    }
+
+    static List<String> items(File data) {
+        List<String> r = new ArrayList<>();
+        File[] fs = data.listFiles();
+        if (fs != null) for (File f : fs) if (f.getName().endsWith(".item")) r.add(f.getName());
+        return r;
+    }
+
+    static final class Out { int rc; String text; }
+
+    static Out egl(File exe, File dir, File data, String input, String... extra) throws Exception {
+        List<String> cmd = new ArrayList<>(Arrays.asList("mono", exe.getPath(), "--egl", dir.getPath() + "/.", "--egl-data", data.getPath()));
+        cmd.addAll(Arrays.asList(extra));
+        return runOut(input, cmd.toArray(new String[0]));
+    }
+
+    static Out runOut(String input, String... cmd) throws Exception {
+        Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+        if (input != null) p.getOutputStream().write(input.getBytes(StandardCharsets.UTF_8));
+        p.getOutputStream().close();
+        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+        try (java.io.InputStream in = p.getInputStream()) { byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0) bo.write(buf, 0, n); }
+        Out o = new Out();
+        o.rc = p.waitFor();
+        o.text = new String(bo.toByteArray(), StandardCharsets.UTF_8);
+        System.out.println("  [rc " + o.rc + "] " + o.text.trim().replace("\n", "\n  "));
+        return o;
+    }
+
+    static void copy(File from, File to) throws Exception {
+        to.mkdirs();
+        File[] fs = from.listFiles();
+        if (fs != null) for (File f : fs) {
+            File t = new File(to, f.getName());
+            if (f.isDirectory()) copy(f, t); else Files.copy(f.toPath(), t.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    static String read(File f) throws Exception { return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8); }
+
     static String sha1(byte[] d) throws Exception {
         StringBuilder b = new StringBuilder();
         for (byte x : MessageDigest.getInstance("SHA-1").digest(d)) b.append(String.format("%02x", x & 0xFF));

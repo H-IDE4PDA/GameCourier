@@ -161,10 +161,40 @@ public final class EpicApi {
         return games;
     }
 
-    private void fillCatalog(Game g) throws IOException {
+    private Map<String, Object> catalogItem(Game g) throws IOException {
         Object j = getJson(CATALOG + "/catalog/api/shared/namespace/" + enc(g.namespace) + "/bulk/items?id=" + enc(g.catalogItemId)
                 + "&includeDLCDetails=true&includeMainGameDetails=true&country=US&locale=en");
-        Map<String, Object> item = Json.obj(j, g.catalogItemId);
+        return Json.obj(j, g.catalogItemId);
+    }
+
+    /** Catalog attributes that Epic Games Launcher keeps for an installed game (read the way Legendary reads them). */
+    public static final class LauncherInfo {
+        public String folderName = "";
+        public boolean canRunOffline = true, ownershipToken;
+    }
+
+    public LauncherInfo launcherInfo(Game g) throws IOException {
+        ensureFresh();
+        Map<String, Object> item = catalogItem(g);
+        if (item == null) throw new IOException("Epic catalog has no item " + g.catalogItemId);
+        return launcherInfo(Json.obj(item, "customAttributes"));
+    }
+
+    static LauncherInfo launcherInfo(Map<String, Object> ca) {
+        LauncherInfo i = new LauncherInfo();
+        i.folderName = attr(ca, "FolderName", "");
+        i.canRunOffline = "true".equals(attr(ca, "CanRunOffline", "true"));
+        i.ownershipToken = "true".equals(attr(ca, "OwnershipToken", "false").toLowerCase(java.util.Locale.ROOT));
+        return i;
+    }
+
+    private static String attr(Map<String, Object> ca, String name, String def) {
+        String v = ca != null ? Json.str(Json.obj(ca, name), "value") : null;
+        return v != null ? v : def;
+    }
+
+    private void fillCatalog(Game g) throws IOException {
+        Map<String, Object> item = catalogItem(g);
         if (item == null) { g.title = g.appName; g.folder = g.appName; return; }
         g.title = Json.str(item, "title");
         Map<String, Object> main = Json.obj(item, "mainGameItem");

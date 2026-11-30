@@ -261,6 +261,9 @@ class API(BaseHTTPRequestHandler):
                     item = {"id": cid, "title": g["title"], "categories": [{"path": "games"}]}
                     if g.get("folder"):
                         item["customAttributes"] = {"FolderName": {"type": "STRING", "value": g["folder"]}}
+                    if a == "AppGamma":
+                        item["customAttributes"].update({"CanRunOffline": {"type": "STRING", "value": "false"},
+                                                         "OwnershipToken": {"type": "STRING", "value": "True"}})
                     if g.get("dlc"):
                         item["mainGameItem"] = {"id": "catalpha"}
                     return self.send_json(200, {cid: item})
@@ -307,7 +310,8 @@ class CDNH(BaseHTTPRequestHandler):
 
 def main():
     with open(OUT, "w") as f:
-        json.dump({"expected": EXPECTED}, f, ensure_ascii=False)
+        json.dump({"expected": EXPECTED, "manifests": {a: hashlib.sha1(g["manifest"]).hexdigest() for a, g in GAMES.items() if g["manifest"]}},
+                  f, ensure_ascii=False)
     threading.Thread(target=lambda: ThreadingHTTPServer(("127.0.0.1", CDN_PORT), CDNH).serve_forever(), daemon=True).start()
     print("[fake-epic] ready", flush=True)
     ThreadingHTTPServer(("127.0.0.1", API_PORT), API).serve_forever()

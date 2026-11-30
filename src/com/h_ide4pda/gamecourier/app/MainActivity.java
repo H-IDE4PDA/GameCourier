@@ -80,7 +80,7 @@ import com.h_ide4pda.gamecourier.core.SteamException;
 import com.h_ide4pda.gamecourier.core.SteamPatch;
 
 public final class MainActivity extends Activity {
-    private static final String VERSION = "0.8.1";
+    private static final String VERSION = "0.7.2";
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;
@@ -652,6 +652,7 @@ public final class MainActivity extends Activity {
         TextView note = text(t(S.UI_064), 12, false);
         note.setAlpha(0.7f);
         c.addView(note);
+        c.addView(text(t(S.UI_EPIC_PC), 14, false));
         setScreen("epicgame", scroll(c));
         bg.execute(() -> {
             try {
@@ -1695,13 +1696,7 @@ public final class MainActivity extends Activity {
     }
 
     private static String epicDoneHelp(Job st) {
-        String folder = st.epicFolder != null ? st.epicFolder : "";
-        return t(S.UI_289) + folder + t(S.UI_290)
-                + t(S.UI_291)
-                + t(S.UI_292)
-                + t(S.UI_293)
-                + t(S.UI_294) + folder + t(S.UI_295)
-                + t(S.UI_296);
+        return com.h_ide4pda.gamecourier.core.I18n.f(S.UI_EPIC_DONE, st.epicFolder != null ? st.epicFolder : "");
     }
 
     private void stopPolling() {

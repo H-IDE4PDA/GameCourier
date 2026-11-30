@@ -1556,54 +1556,6 @@ ru = Для следующего обновления снова скопиру�
 uk = Для наступного оновлення знову скопіюйте на телефон appmanifest цієї гри з комп’ютера: після установки він змінюється.
 pl = Przed następną aktualizacją znowu skopiuj na telefon appmanifest tej gry z komputera: po instalacji się zmienia.
 
-[ui_289]
-en = Done! The game is in Download/EpicGames/
-ru = Готово! Игра лежит в Download/EpicGames/
-uk = Готово! Гра лежить у Download/EpicGames/
-pl = Gotowe! Gra jest w Download/EpicGames/
-
-[ui_290]
-en =  on the phone.\n\n
-ru =  на телефоне.\n\n
-uk =  на телефоні.\n\n
-pl =  na telefonie.\n\n
-
-[ui_291]
-en = On the computer (needs internet for a few minutes; tethering from the phone is enough):\n
-ru = На компьютере (нужен интернет на несколько минут, хватит раздачи с телефона):\n
-uk = На комп’ютері (потрібен інтернет на кілька хвилин, вистачить роздачі з телефона):\n
-pl = Na komputerze (potrzebny internet na kilka minut, wystarczy udostępnianie z telefonu):\n
-
-[ui_292]
-en = 1. In the Epic Games Launcher, start installing the game into a folder, for example C:\\Program Files\\Epic Games.\n
-ru = 1. В Epic Games Launcher начните установку игры в папку, например C:\\Program Files\\Epic Games.\n
-uk = 1. В Epic Games Launcher почніть установку гри в папку, наприклад C:\\Program Files\\Epic Games.\n
-pl = 1. W Epic Games Launcher rozpocznij instalację gry w folderze, np. C:\\Program Files\\Epic Games.\n
-
-[ui_293]
-en = 2. When 2–3% has downloaded, cancel the installation.\n
-ru = 2. Когда скачается 2–3%, отмените установку.\n
-uk = 2. Коли завантажиться 2–3%, скасуйте установку.\n
-pl = 2. Gdy pobierze się 2–3%, anuluj instalację.\n
-
-[ui_294]
-en = 3. Copy the “
-ru = 3. Скопируйте папку «
-uk = 3. Скопіюйте папку «
-pl = 3. Skopiuj folder „
-
-[ui_295]
-en = ” folder from the phone into that folder and replace the files.\n
-ru = » с телефона в эту папку и замените файлы.\n
-uk = » з телефона в цю папку й замініть файли.\n
-pl = ” z telefonu do tego folderu i zastąp pliki.\n
-
-[ui_296]
-en = 4. Start the installation into the same folder again: the launcher checks the files and downloads only what is missing.
-ru = 4. Снова запустите установку в ту же папку: лаунчер проверит файлы и докачает только недостающее.
-uk = 4. Знову запустіть установку в ту саму папку: лаунчер перевірить файли й докачає лише те, чого бракує.
-pl = 4. Ponownie uruchom instalację w tym samym folderze: launcher sprawdzi pliki i dopobierze tylko brakujące.
-
 [svc_001]
 en = Preparing
 ru = Подготовка
@@ -2509,3 +2461,82 @@ en = Clear search
 ru = Очистить поиск
 uk = Очистити пошук
 pl = Wyczyść wyszukiwanie
+
+[file_bat_epic]
+en = Add to Epic Games Launcher.bat
+ru = Добавить в Epic Games Launcher.bat
+uk = Додати до Epic Games Launcher.bat
+pl = Dodaj do Epic Games Launcher.bat
+
+[ui_epic_pc]
+en = On the computer (experimental): copy the game folder to where the game will live, for example C:\\Games, and run “Add to Epic Games Launcher.bat” in it. It registers the game in the launcher without downloading it. The launcher must be installed, and signing in to it needs the internet.
+ru = На компьютере (экспериментально): скопируйте папку игры туда, где она будет лежать, например в C:\\Games, и запустите в ней «Добавить в Epic Games Launcher.bat». Он пропишет игру в лаунчер, ничего не скачивая. Нужен установленный Epic Games Launcher, а для входа в него — интернет.
+uk = На комп’ютері (експериментально): скопіюйте теку гри туди, де вона лежатиме, наприклад у C:\\Games, і запустіть у ній «Додати до Epic Games Launcher.bat». Він пропише гру в лаунчер, нічого не завантажуючи. Потрібен встановлений Epic Games Launcher, а для входу в нього — інтернет.
+pl = Na komputerze (eksperymentalnie): skopiuj folder gry tam, gdzie ma się znajdować, np. do C:\\Games, i uruchom w nim „Dodaj do Epic Games Launcher.bat”. Wpisze grę do launchera bez pobierania. Potrzebny jest zainstalowany Epic Games Launcher, a do logowania — internet.
+
+[ui_epic_done]
+en = Done! The game is in Download/EpicGames/%1$s on the phone.\n\nOn the computer (experimental):\n1. Copy the folder “%1$s” to where the game will live, for example C:\\Games.\n2. Close Epic Games Launcher and run “Add to Epic Games Launcher.bat” in that folder. It registers the game in the launcher without downloading anything.\n3. Start the launcher and sign in (needs the internet): the game should be in the installed list. If the launcher offers to verify the files, let it.\n\nIf the launcher does not see the game, the backup way (needs the internet for a few minutes):\n1. In the launcher, start installing the game into a folder, for example C:\\Program Files\\Epic Games.\n2. When 2–3%% is downloaded, cancel the installation.\n3. Copy the folder “%1$s” from the phone into that folder and replace the files.\n4. Start the installation into the same folder again: the launcher checks the files and downloads only what is missing.
+ru = Готово! Игра лежит в Download/EpicGames/%1$s на телефоне.\n\nНа компьютере (экспериментально):\n1. Скопируйте папку «%1$s» туда, где игра будет лежать, например в C:\\Games.\n2. Закройте Epic Games Launcher и запустите в этой папке «Добавить в Epic Games Launcher.bat». Он пропишет игру в лаунчер, ничего не скачивая.\n3. Запустите лаунчер и войдите в аккаунт (нужен интернет): игра должна быть в списке установленных. Если лаунчер предложит проверить файлы — согласитесь.\n\nЕсли лаунчер не увидел игру, запасной способ (нужен интернет на несколько минут):\n1. В лаунчере начните установку игры в папку, например C:\\Program Files\\Epic Games.\n2. Когда скачается 2–3%%, отмените установку.\n3. Скопируйте папку «%1$s» с телефона в эту папку и замените файлы.\n4. Снова запустите установку в ту же папку: лаунчер проверит файлы и докачает только недостающее.
+uk = Готово! Гра лежить у Download/EpicGames/%1$s на телефоні.\n\nНа комп’ютері (експериментально):\n1. Скопіюйте теку «%1$s» туди, де гра лежатиме, наприклад у C:\\Games.\n2. Закрийте Epic Games Launcher і запустіть у цій теці «Додати до Epic Games Launcher.bat». Він пропише гру в лаунчер, нічого не завантажуючи.\n3. Запустіть лаунчер і увійдіть в акаунт (потрібен інтернет): гра має бути в списку встановлених. Якщо лаунчер запропонує перевірити файли — погодьтеся.\n\nЯкщо лаунчер не побачив гру, запасний спосіб (потрібен інтернет на кілька хвилин):\n1. У лаунчері почніть установку гри в теку, наприклад C:\\Program Files\\Epic Games.\n2. Коли завантажиться 2–3%%, скасуйте установку.\n3. Скопіюйте теку «%1$s» з телефона в цю теку із заміною файлів.\n4. Знову запустіть установку в ту саму теку: лаунчер перевірить файли й докачає лише те, чого бракує.
+pl = Gotowe! Gra jest w Download/EpicGames/%1$s na telefonie.\n\nNa komputerze (eksperymentalnie):\n1. Skopiuj folder „%1$s” tam, gdzie gra ma się znajdować, np. do C:\\Games.\n2. Zamknij Epic Games Launcher i uruchom w tym folderze „Dodaj do Epic Games Launcher.bat”. Wpisze grę do launchera bez pobierania.\n3. Uruchom launcher i zaloguj się (potrzebny internet): gra powinna być na liście zainstalowanych. Jeśli launcher zaproponuje sprawdzenie plików — zgódź się.\n\nJeśli launcher nie widzi gry, sposób zapasowy (potrzebny internet na kilka minut):\n1. W launcherze rozpocznij instalację gry w folderze, np. C:\\Program Files\\Epic Games.\n2. Gdy pobierze się 2–3%%, anuluj instalację.\n3. Skopiuj folder „%1$s” z telefonu do tego folderu i zastąp pliki.\n4. Ponownie uruchom instalację w tym samym folderze: launcher sprawdzi pliki i pobierze tylko brakujące.
+
+[pc_egl_header]
+en = Adding “{0}” to Epic Games Launcher\nGame folder: {1}
+ru = Добавление «{0}» в Epic Games Launcher\nПапка игры: {1}
+uk = Додавання «{0}» до Epic Games Launcher\nТека гри: {1}
+pl = Dodawanie „{0}” do Epic Games Launcher\nFolder gry: {1}
+
+[pc_egl_no_data]
+en = The GameCourier folder inside the game folder has no data for Epic Games Launcher. Download the game again with GameCourier 0.7.2 or newer and copy the whole folder.
+ru = В папке GameCourier внутри папки игры нет данных для Epic Games Launcher. Скачайте игру заново в GameCourier 0.7.2 или новее и скопируйте папку целиком.
+uk = У теці GameCourier усередині теки гри немає даних для Epic Games Launcher. Завантажте гру заново в GameCourier 0.7.2 або новішому і скопіюйте теку повністю.
+pl = Folder GameCourier w folderze gry nie zawiera danych dla Epic Games Launcher. Pobierz grę ponownie w GameCourier 0.7.2 lub nowszym i skopiuj cały folder.
+
+[pc_egl_exe_missing]
+en = The game files are incomplete: {0} was not found. Copy the whole game folder from the phone.
+ru = Файлы игры неполные: не найден {0}. Скопируйте с телефона папку игры целиком.
+uk = Файли гри неповні: не знайдено {0}. Скопіюйте з телефона теку гри повністю.
+pl = Pliki gry są niekompletne: nie znaleziono {0}. Skopiuj z telefonu cały folder gry.
+
+[pc_egl_not_installed]
+en = Epic Games Launcher was not found on this computer (no folder {0}). Install it, start it once, and run this file again.
+ru = Epic Games Launcher не найден на этом компьютере (нет папки {0}). Установите его, запустите один раз и снова запустите этот файл.
+uk = Epic Games Launcher не знайдено на цьому комп’ютері (немає теки {0}). Встановіть його, запустіть один раз і знову запустіть цей файл.
+pl = Nie znaleziono Epic Games Launcher na tym komputerze (brak folderu {0}). Zainstaluj go, uruchom raz i ponownie uruchom ten plik.
+
+[pc_egl_running]
+en = Epic Games Launcher is running. Close it completely (icon next to the clock → right-click → “Exit”) and press Enter.
+ru = Epic Games Launcher запущен. Закройте его полностью (значок у часов → правой кнопкой → «Выход») и нажмите Enter.
+uk = Epic Games Launcher запущено. Повністю закрийте його (значок біля годинника → правою кнопкою → «Вихід») і натисніть Enter.
+pl = Epic Games Launcher jest uruchomiony. Zamknij go całkowicie (ikona obok zegara → prawy przycisk → „Zakończ”) i naciśnij Enter.
+
+[pc_egl_running_quiet]
+en = Epic Games Launcher is running; close it and try again.
+ru = Epic Games Launcher запущен; закройте его и попробуйте снова.
+uk = Epic Games Launcher запущено; закрийте його і спробуйте знову.
+pl = Epic Games Launcher jest uruchomiony; zamknij go i spróbuj ponownie.
+
+[pc_egl_replace]
+en = The launcher already lists this game in {0}. Replace that entry with this folder? Files in the other folder are not deleted. (y/n)
+ru = В лаунчере эта игра уже записана в папке {0}. Заменить запись на эту папку? Файлы в той папке не удаляются. (y/n)
+uk = У лаунчері ця гра вже записана в теці {0}. Замінити запис на цю теку? Файли в тій теці не видаляються. (y/n)
+pl = Launcher ma już tę grę w folderze {0}. Zastąpić wpis tym folderem? Pliki w tamtym folderze nie zostaną usunięte. (y/n)
+
+[pc_egl_cancelled]
+en = Cancelled. Nothing was changed.
+ru = Отменено. Ничего не изменено.
+uk = Скасовано. Нічого не змінено.
+pl = Anulowano. Nic nie zostało zmienione.
+
+[pc_egl_access]
+en = No permission to write to {0}. Run this file as administrator (right-click → “Run as administrator”).
+ru = Нет прав на запись в {0}. Запустите этот файл от имени администратора (правой кнопкой → «Запуск от имени администратора»).
+uk = Немає прав на запис у {0}. Запустіть цей файл від імені адміністратора (правою кнопкою → «Запуск від імені адміністратора»).
+pl = Brak uprawnień do zapisu w {0}. Uruchom ten plik jako administrator (prawy przycisk → „Uruchom jako administrator”).
+
+[pc_egl_done]
+en = Done: the game is added to Epic Games Launcher.\nStart the launcher and sign in (needs the internet): the game should be in the installed list. If the launcher offers to verify the files, let it.
+ru = Готово: игра добавлена в Epic Games Launcher.\nЗапустите лаунчер и войдите в аккаунт (нужен интернет): игра должна быть в списке установленных. Если лаунчер предложит проверить файлы — согласитесь.
+uk = Готово: гру додано до Epic Games Launcher.\nЗапустіть лаунчер і увійдіть в акаунт (потрібен інтернет): гра має бути в списку встановлених. Якщо лаунчер запропонує перевірити файли — погодьтеся.
+pl = Gotowe: gra została dodana do Epic Games Launcher.\nUruchom launcher i zaloguj się (potrzebny internet): gra powinna być na liście zainstalowanych. Jeśli launcher zaproponuje sprawdzenie plików — zgódź się.
+

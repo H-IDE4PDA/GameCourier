@@ -1,12 +1,14 @@
 // GameCourier: installs a game update downloaded on the phone into the Steam library of this computer.
 // The installer .bat next to it ("Install update.bat" and its translations) compiles this file with the C# compiler that ships with Windows
 // (.NET Framework 4) and runs it. Nothing is changed until every new file is built and verified.
+// With --egl it instead adds an Epic game folder downloaded on the phone to Epic Games Launcher ("Add to Epic Games Launcher.bat").
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 public static class GameCourierPatch
 {
@@ -83,6 +85,16 @@ public static class GameCourierPatch
     const int GB = 50;
     const int MB = 51;
     const int KB = 52;
+    const int EGL_HEADER = 53;
+    const int EGL_NO_DATA = 54;
+    const int EGL_EXE_MISSING = 55;
+    const int EGL_NOT_INSTALLED = 56;
+    const int EGL_RUNNING = 57;
+    const int EGL_RUNNING_QUIET = 58;
+    const int EGL_REPLACE = 59;
+    const int EGL_CANCELLED = 60;
+    const int EGL_ACCESS = 61;
+    const int EGL_DONE = 62;
     static readonly string[] Langs = { "en", "ru", "uk", "pl" };
     static readonly string[][] Texts = {
         new string[] {
@@ -139,6 +151,16 @@ public static class GameCourierPatch
             " GB",
             " MB",
             " KB",
+            "Adding “{0}” to Epic Games Launcher\nGame folder: {1}",
+            "The GameCourier folder inside the game folder has no data for Epic Games Launcher. Download the game again with GameCourier 0.7.2 or newer and copy the whole folder.",
+            "The game files are incomplete: {0} was not found. Copy the whole game folder from the phone.",
+            "Epic Games Launcher was not found on this computer (no folder {0}). Install it, start it once, and run this file again.",
+            "Epic Games Launcher is running. Close it completely (icon next to the clock → right-click → “Exit”) and press Enter.",
+            "Epic Games Launcher is running; close it and try again.",
+            "The launcher already lists this game in {0}. Replace that entry with this folder? Files in the other folder are not deleted. (y/n)",
+            "Cancelled. Nothing was changed.",
+            "No permission to write to {0}. Run this file as administrator (right-click → “Run as administrator”).",
+            "Done: the game is added to Epic Games Launcher.\nStart the launcher and sign in (needs the internet): the game should be in the installed list. If the launcher offers to verify the files, let it.",
         },
         new string[] {
             "Установить обновление.bat",
@@ -194,6 +216,16 @@ public static class GameCourierPatch
             " ГБ",
             " МБ",
             " КБ",
+            "Добавление «{0}» в Epic Games Launcher\nПапка игры: {1}",
+            "В папке GameCourier внутри папки игры нет данных для Epic Games Launcher. Скачайте игру заново в GameCourier 0.7.2 или новее и скопируйте папку целиком.",
+            "Файлы игры неполные: не найден {0}. Скопируйте с телефона папку игры целиком.",
+            "Epic Games Launcher не найден на этом компьютере (нет папки {0}). Установите его, запустите один раз и снова запустите этот файл.",
+            "Epic Games Launcher запущен. Закройте его полностью (значок у часов → правой кнопкой → «Выход») и нажмите Enter.",
+            "Epic Games Launcher запущен; закройте его и попробуйте снова.",
+            "В лаунчере эта игра уже записана в папке {0}. Заменить запись на эту папку? Файлы в той папке не удаляются. (y/n)",
+            "Отменено. Ничего не изменено.",
+            "Нет прав на запись в {0}. Запустите этот файл от имени администратора (правой кнопкой → «Запуск от имени администратора»).",
+            "Готово: игра добавлена в Epic Games Launcher.\nЗапустите лаунчер и войдите в аккаунт (нужен интернет): игра должна быть в списке установленных. Если лаунчер предложит проверить файлы — согласитесь.",
         },
         new string[] {
             "Встановити оновлення.bat",
@@ -249,6 +281,16 @@ public static class GameCourierPatch
             " ГБ",
             " МБ",
             " КБ",
+            "Додавання «{0}» до Epic Games Launcher\nТека гри: {1}",
+            "У теці GameCourier усередині теки гри немає даних для Epic Games Launcher. Завантажте гру заново в GameCourier 0.7.2 або новішому і скопіюйте теку повністю.",
+            "Файли гри неповні: не знайдено {0}. Скопіюйте з телефона теку гри повністю.",
+            "Epic Games Launcher не знайдено на цьому комп’ютері (немає теки {0}). Встановіть його, запустіть один раз і знову запустіть цей файл.",
+            "Epic Games Launcher запущено. Повністю закрийте його (значок біля годинника → правою кнопкою → «Вихід») і натисніть Enter.",
+            "Epic Games Launcher запущено; закрийте його і спробуйте знову.",
+            "У лаунчері ця гра вже записана в теці {0}. Замінити запис на цю теку? Файли в тій теці не видаляються. (y/n)",
+            "Скасовано. Нічого не змінено.",
+            "Немає прав на запис у {0}. Запустіть цей файл від імені адміністратора (правою кнопкою → «Запуск від імені адміністратора»).",
+            "Готово: гру додано до Epic Games Launcher.\nЗапустіть лаунчер і увійдіть в акаунт (потрібен інтернет): гра має бути в списку встановлених. Якщо лаунчер запропонує перевірити файли — погодьтеся.",
         },
         new string[] {
             "Zainstaluj aktualizację.bat",
@@ -304,6 +346,16 @@ public static class GameCourierPatch
             " GB",
             " MB",
             " KB",
+            "Dodawanie „{0}” do Epic Games Launcher\nFolder gry: {1}",
+            "Folder GameCourier w folderze gry nie zawiera danych dla Epic Games Launcher. Pobierz grę ponownie w GameCourier 0.7.2 lub nowszym i skopiuj cały folder.",
+            "Pliki gry są niekompletne: nie znaleziono {0}. Skopiuj z telefonu cały folder gry.",
+            "Nie znaleziono Epic Games Launcher na tym komputerze (brak folderu {0}). Zainstaluj go, uruchom raz i ponownie uruchom ten plik.",
+            "Epic Games Launcher jest uruchomiony. Zamknij go całkowicie (ikona obok zegara → prawy przycisk → „Zakończ”) i naciśnij Enter.",
+            "Epic Games Launcher jest uruchomiony; zamknij go i spróbuj ponownie.",
+            "Launcher ma już tę grę w folderze {0}. Zastąpić wpis tym folderem? Pliki w tamtym folderze nie zostaną usunięte. (y/n)",
+            "Anulowano. Nic nie zostało zmienione.",
+            "Brak uprawnień do zapisu w {0}. Uruchom ten plik jako administrator (prawy przycisk → „Uruchom jako administrator”).",
+            "Gotowe: gra została dodana do Epic Games Launcher.\nUruchom launcher i zaloguj się (potrzebny internet): gra powinna być na liście zainstalowanych. Jeśli launcher zaproponuje sprawdzenie plików — zgódź się.",
         },
     };
     // @@STRINGS-END
@@ -346,18 +398,21 @@ public static class GameCourierPatch
 
     static int Run(string[] args)
     {
-        string dir = null, steamappsArg = null;
-        bool stopAfterBuild = false;
+        string dir = null, steamappsArg = null, eglDataArg = null;
+        bool stopAfterBuild = false, egl = false;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--yes") Quiet = true;
+            else if (args[i] == "--egl") egl = true;
             else if (args[i] == "--test-stop-after-build") stopAfterBuild = true;
             else if (args[i] == "--steamapps" && i + 1 < args.Length) steamappsArg = args[++i];
+            else if (args[i] == "--egl-data" && i + 1 < args.Length) eglDataArg = args[++i];
             else if (args[i] == "--lang" && i + 1 < args.Length) i++;
             else if (dir == null) dir = args[i];
         }
         if (dir == null) dir = AppDomain.CurrentDomain.BaseDirectory;
         dir = Path.GetFullPath(dir);
+        if (egl) return AddToEpicLauncher(dir, eglDataArg);
 
         Plan plan = ReadPlan(Path.Combine(dir, "patch.txt"));
         Console.WriteLine(F(HEADER, plan.Name, plan.FromBuild, plan.ToBuild));
@@ -543,6 +598,138 @@ public static class GameCourierPatch
     }
 
     static void AddLib(List<string> list, string p) { AddRoot(list, p); }
+
+    // ---- Epic Games Launcher ----
+    // The launcher keeps one {GUID}.item per installed game in %PROGRAMDATA%\Epic\EpicGamesLauncher\Data\Manifests and the
+    // build manifest with a .mancpn in <game>\.egstore. The phone leaves all three in <game>\GameCourier (the entry with
+    // @@INSTALL@@ in place of the game folder); this puts them where the launcher reads them, as Legendary's EGL sync does.
+
+    const string EGL_INSTALL = "@@INSTALL@@";
+
+    static int AddToEpicLauncher(string dir, string dataArg)
+    {
+        dir = dir.TrimEnd('\\', '/');
+        string tools = Path.Combine(dir, "GameCourier");
+        string template = Path.Combine(tools, "egl.item"), manifest = Path.Combine(tools, "egl.manifest"), mancpn = Path.Combine(tools, "egl.mancpn");
+        if (!File.Exists(template) || !File.Exists(manifest) || !File.Exists(mancpn)) throw new PatchError(T(EGL_NO_DATA));
+        string item = File.ReadAllText(template, Encoding.UTF8);
+        string app = JsonStr(item, "AppName"), guid = JsonStr(item, "InstallationGuid");
+        string name = JsonStr(item, "DisplayName"), exe = JsonStr(item, "LaunchExecutable");
+        if (string.IsNullOrEmpty(app) || guid == null || !Regex.IsMatch(guid, "^[0-9A-F]{32}$")) throw new PatchError(T(EGL_NO_DATA));
+        Console.WriteLine(F(EGL_HEADER, string.IsNullOrEmpty(name) ? app : name, dir));
+        Console.WriteLine();
+        if (!string.IsNullOrEmpty(exe) && !File.Exists(Path.Combine(dir, exe.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar))))
+            throw new PatchError(F(EGL_EXE_MISSING, exe));
+
+        string data = dataArg;
+        if (data == null)
+            data = Path.Combine(Path.Combine(Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                "Epic"), "EpicGamesLauncher"), "Data"), "Manifests");
+        if (!Directory.Exists(data)) throw new PatchError(F(EGL_NOT_INSTALLED, data));
+        WaitForLauncherToClose();
+
+        // Entries of the same game: one for this folder is replaced quietly, one for another folder only if the user agrees.
+        string target = Path.Combine(data, guid + ".item");
+        List<string> stale = new List<string>();
+        foreach (string f in Directory.GetFiles(data, "*.item"))
+        {
+            string other;
+            try { other = File.ReadAllText(f, Encoding.UTF8); } catch { continue; }
+            if (JsonStr(other, "AppName") != app || SamePath(f, target)) continue;
+            string loc = JsonStr(other, "InstallLocation") ?? "";
+            if (!SamePath(loc, dir))
+            {
+                if (!Quiet)
+                {
+                    Console.WriteLine(F(EGL_REPLACE, loc));
+                    string answer = Console.ReadLine();
+                    if (answer == null || !answer.Trim().StartsWith("y", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Console.WriteLine(T(EGL_CANCELLED));
+                        return 1;
+                    }
+                }
+            }
+            stale.Add(f);
+        }
+
+        string egstore = Path.Combine(dir, ".egstore");
+        try
+        {
+            Directory.CreateDirectory(egstore);
+            File.Copy(manifest, Path.Combine(egstore, guid + ".manifest"), true);
+            File.Copy(mancpn, Path.Combine(egstore, guid + ".mancpn"), true);
+        }
+        catch (UnauthorizedAccessException) { throw new PatchError(F(EGL_ACCESS, egstore)); }
+
+        string text = item.Replace(EGL_INSTALL, JsonEscape(dir));
+        try
+        {
+            string tmp = target + ".tmp";
+            File.WriteAllText(tmp, text, new UTF8Encoding(false));
+            if (File.Exists(target)) File.Delete(target);
+            File.Move(tmp, target);
+            foreach (string f in stale) File.Delete(f);
+        }
+        catch (UnauthorizedAccessException) { throw new PatchError(F(EGL_ACCESS, data)); }
+        Console.WriteLine(T(EGL_DONE));
+        return 0;
+    }
+
+    static void WaitForLauncherToClose()
+    {
+        while (true)
+        {
+            Process[] ps;
+            try { ps = Process.GetProcessesByName("EpicGamesLauncher"); } catch { return; }
+            if (ps.Length == 0) return;
+            if (Quiet) throw new PatchError(T(EGL_RUNNING_QUIET));
+            Console.WriteLine(T(EGL_RUNNING));
+            Console.ReadLine();
+        }
+    }
+
+    static bool SamePath(string a, string b)
+    {
+        try { a = Path.GetFullPath(a); b = Path.GetFullPath(b); } catch { }
+        return string.Equals(a.TrimEnd('\\', '/'), b.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /** A string field of a launcher entry; enough for the flat JSON the launcher and the phone write. */
+    static string JsonStr(string json, string key)
+    {
+        Match m = Regex.Match(json, "\"" + Regex.Escape(key) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+        if (!m.Success) return null;
+        string s = m.Groups[1].Value;
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.Length; i++)
+        {
+            char c = s[i];
+            if (c != '\\' || i + 1 >= s.Length) { b.Append(c); continue; }
+            char e = s[++i];
+            if (e == 'n') b.Append('\n');
+            else if (e == 'r') b.Append('\r');
+            else if (e == 't') b.Append('\t');
+            else if (e == 'b') b.Append('\b');
+            else if (e == 'f') b.Append('\f');
+            else if (e == 'u' && i + 4 < s.Length) { b.Append((char)Convert.ToInt32(s.Substring(i + 1, 4), 16)); i += 4; }
+            else b.Append(e);
+        }
+        return b.ToString();
+    }
+
+    static string JsonEscape(string s)
+    {
+        StringBuilder b = new StringBuilder();
+        foreach (char c in s)
+        {
+            if (c == '"') b.Append("\\\"");
+            else if (c == '\\') b.Append("\\\\");
+            else if (c < 0x20 || c > 0x7E) b.Append("\\u").Append(((int)c).ToString("x4"));
+            else b.Append(c);
+        }
+        return b.ToString();
+    }
 
     static void WaitForSteamToClose()
     {

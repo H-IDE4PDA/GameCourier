@@ -1,4 +1,4 @@
-"""Generates PatchTool.java, which carries the Windows installer files inside the app."""
+"""Generates PatchTool.java, which carries the Windows installer files (Steam updates, Epic Games Launcher) inside the app."""
 import sys, os
 here = os.path.dirname(os.path.abspath(__file__))
 out = sys.argv[1]
@@ -23,15 +23,18 @@ def lit(text):
 
 cs = open(os.path.join(here, 'apply.cs'), encoding='utf-8').read()
 bat = open(os.path.join(here, 'install.bat'), encoding='ascii').read()
+bat_epic = open(os.path.join(here, 'install_epic.bat'), encoding='ascii').read()
 java = '''package com.h_ide4pda.gamecourier.core;
 
 import static com.h_ide4pda.gamecourier.core.I18n.t;
 
-/** Windows installer for updates built by SteamPatch. Generated from patchtool/ by gen_patchtool.py; do not edit. */
+/** Windows installer for Steam updates built by SteamPatch and for adding Epic games to Epic Games Launcher. Generated from patchtool/ by gen_patchtool.py; do not edit. */
 public final class PatchTool {
     private PatchTool() { }
 
     private static final String BAT = %s;
+
+    private static final String EPIC_BAT = %s;
 
     public static final String SOURCE = %s;
 
@@ -39,6 +42,11 @@ public final class PatchTool {
     public static String bat() { return BAT.replace("@LANG@", I18n.lang()); }
 
     public static String batName() { return t(S.FILE_BAT); }
+
+    /** The .bat in an Epic game folder that adds the game to Epic Games Launcher (apply.cs --egl). */
+    public static String epicBat() { return EPIC_BAT.replace("@LANG@", I18n.lang()); }
+
+    public static String epicBatName() { return t(S.FILE_BAT_EPIC); }
 
     public static String readmeName() { return t(S.FILE_README_NAME); }
 
@@ -56,5 +64,5 @@ public final class PatchTool {
         return r;
     }
 }
-''' % (lit(bat), lit(cs))
+''' % (lit(bat), lit(bat_epic), lit(cs))
 open(out, 'w', encoding='ascii').write(java)

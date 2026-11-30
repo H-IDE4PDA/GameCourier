@@ -16,5 +16,5 @@ J="java -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8 -cp build/test"
 $J ChunkTests && $J ManifestTests && $J CodeTest && $J QueueTest && $J LibraryTest && $J NewsTest
 rm -rf /tmp/gc-it /tmp/gc-epic /tmp/gc-patch
 $J IntegrationTest /tmp/fake_expected.json /tmp/gc-it
-$J EpicTest /tmp/epic_expected.json /tmp/gc-epic
+$J EpicTest /tmp/epic_expected.json /tmp/gc-epic patchtool/apply.cs
 $J PatchTest /tmp/fake_expected.json /tmp/gc-patch patchtool/apply.cs

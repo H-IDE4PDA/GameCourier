@@ -1,18 +1,20 @@
 # GameCourier changelog
 
-## 0.8.1 — 2026-11-30
-- When the game on the computer is already up to date, "Update a game on the computer" shows the latest patch notes
-  from Steam news.
-- Back from a game returns to the library with the same search text and list position.
-- The search field has a ✕ button that clears it.
-
-## 0.8.0 — 2026-11-30
+## 0.7.2 — 2026-11-30
 - DLC choice: the game screen lists every DLC that has files of its own, with its size, and you pick which to
   download. DLC on your account (bought separately, part of the game's edition, or free DLC added to the library)
   are checked; DLC that are not on the account are shown but cannot be downloaded. The screen also says how many
   DLC have no files of their own: there is nothing to download for them.
 - "Update a game on the computer" shows what's new: the game's Steam announcements posted after the computer last
-  updated the game, patch notes first, with a link to the full text.
+  updated the game, patch notes first, with a link to the full text. When the game on the computer is already up
+  to date, it shows the latest patch notes.
+- Back from a game returns to the library with the same search text and list position.
+- The search field has a ✕ button that clears it.
+- Epic Games (experimental): a downloaded game folder now has "Add to Epic Games Launcher.bat". Run on the
+  computer, it adds the copied game to Epic Games Launcher as installed, the way Legendary's EGL sync does, so the
+  launcher no longer needs the "start the installation, cancel at 2–3%" trick. Not yet checked on a real computer;
+  the old way stays in the instructions as a backup.
+- The Epic game screen says how to move the game to the computer before you download it.
 
 ## 0.7.1 — 2026-11-29
 - Depots meant only for Steam Deck are no longer downloaded. Steam on Windows doesn't install them, but

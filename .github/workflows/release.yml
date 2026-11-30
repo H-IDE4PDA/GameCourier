@@ -103,5 +103,5 @@ jobs:
             gh release upload "$TAG" "$APK" --clobber
             gh release edit "$TAG" --notes-file notes.md
           else
-            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "GameCourier $VERSION" --notes-file notes.md
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "GameCourier $VERSION" --notes-file notes.md --latest
           fi
