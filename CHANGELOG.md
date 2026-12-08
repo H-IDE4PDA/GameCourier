@@ -5,10 +5,11 @@
   empty after "back" (it took a restart), and the game's own check no longer waits behind the whole list. The
   results are kept for 10 minutes, so going back does not check every game again, and the list comes back scrolled
   to the same place.
-- Updates for very large games (Battlefield 6) no longer run out of memory ("Failed to allocate…"). Manifests are
-  read in place from their cached copies instead of being built into a large intermediate structure, and an update
-  keeps only the parts of the file lists it needs. The app also asks Android for its larger memory limit.
-- If the memory runs out anyway, the error says so in plain words.
+- Updates for very large games (Battlefield 6) no longer run out of memory ("Failed to allocate…"). The update's
+  plan, which lists every chunk of every changed file (tens of megabytes for Battlefield 6), is written straight to
+  its file instead of being built in memory. Manifests are read in place from their cached copies, and an update
+  keeps only the parts of the file lists it needs.
+- If the memory runs out anyway, the error says in plain words that it is working memory (RAM), not storage.
 
 ## 0.7.3 — 2026-11-30
 - Steam: a game that has files only for some languages, none for the one chosen (METAL GEAR SOLID V: English and

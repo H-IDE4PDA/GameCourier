@@ -2589,8 +2589,8 @@ uk = Копія списку ігор лаунчера: {0}\nЯкщо щось �
 pl = Kopia listy gier launchera: {0}\nJeśli coś pójdzie nie tak, zamknij launcher i skopiuj ją z powrotem jako {1}
 
 [svc_out_of_memory]
-en = The phone gave the app too little memory for this game's file list. Close other apps and press “Retry”; if it happens again, send the log to the developer.
-ru = Телефону не хватило памяти приложения для списка файлов этой игры. Закройте другие приложения и нажмите «Повторить»; если ошибка повторится — отправьте лог разработчику.
-uk = Телефону забракло пам’яті застосунку для списку файлів цієї гри. Закрийте інші застосунки й натисніть «Повторити»; якщо помилка повториться — надішліть лог розробнику.
-pl = Telefonowi zabrakło pamięci aplikacji na listę plików tej gry. Zamknij inne aplikacje i naciśnij „Ponów”; jeśli błąd się powtórzy, wyślij log deweloperowi.
+en = The app ran out of working memory (RAM, not storage space) for this download. Close other apps and press “Retry”; if it happens again, send the log to the developer.
+ru = Приложению не хватило оперативной памяти (не места в хранилище) для этой загрузки. Закройте другие приложения и нажмите «Повторить»; если ошибка повторится — отправьте лог разработчику.
+uk = Застосунку забракло оперативної пам’яті (не місця в сховищі) для цього завантаження. Закрийте інші застосунки й натисніть «Повторити»; якщо помилка повториться — надішліть лог розробнику.
+pl = Aplikacji zabrakło pamięci operacyjnej (RAM, nie miejsca na dane) na to pobieranie. Zamknij inne aplikacje i naciśnij „Ponów”; jeśli błąd się powtórzy, wyślij log deweloperowi.
 

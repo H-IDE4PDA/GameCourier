@@ -134,10 +134,14 @@ public final class SteamPatch {
     }
 
     public static final class Plan {
+        /** The plan as text: only from plan() without a file (tests, small updates). */
         public String text;
+        /** SHA-1 (hex) of the plan as written, file or text. */
+        public String sha1;
         public long dataSize;
         public final List<Needed> needed = new ArrayList<>();
         public int changedFiles, deletedFiles, reusedChunks;
+        String header;
         /** Set when the update also fixes the appmanifest's language (see languageFix). */
         public String languageFrom, languageTo;
         public long changedBytes;
@@ -217,8 +221,54 @@ public final class SteamPatch {
         @Override public boolean equals(Object o) { return o instanceof ShaKey && java.util.Arrays.equals(sha, ((ShaKey) o).sha); }
     }
 
+    /** The plan as text in memory: for tests and small updates. */
     public static Plan plan(Installed from, Library.AppDetails app, List<Library.Depot> targets,
                             Map<Integer, DepotManifest> oldM, Map<Integer, DepotManifest> newM) {
+        java.io.StringWriter body = new java.io.StringWriter();
+        Plan p;
+        try {
+            p = plan(from, app, targets, oldM, newM, body);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);   // a StringWriter does not fail
+        }
+        p.text = p.header + body + "END\n";
+        p.header = null;
+        p.sha1 = Downloader.sha1Hex(utf8(p.text));
+        return p;
+    }
+
+    /**
+     * The plan written to a file (patch.txt): an update of a large game lists hundreds of thousands of chunks, and that
+     * text alone (100 MB in memory for Battlefield 6) did not fit in the app's memory. The body goes to a temporary
+     * file next to {@code out} first, because the header counts what the body holds.
+     */
+    public static Plan plan(Installed from, Library.AppDetails app, List<Library.Depot> targets,
+                            Map<Integer, DepotManifest> oldM, Map<Integer, DepotManifest> newM, java.io.File out) throws IOException {
+        java.io.File bodyFile = new java.io.File(out.getPath() + ".body");
+        Plan p;
+        try (java.io.Writer body = new java.io.BufferedWriter(new java.io.OutputStreamWriter(new java.io.FileOutputStream(bodyFile), StandardCharsets.UTF_8), 1 << 16)) {
+            p = plan(from, app, targets, oldM, newM, body);
+        }
+        java.security.MessageDigest sha;
+        try { sha = java.security.MessageDigest.getInstance("SHA-1"); }
+        catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+        try (java.io.OutputStream o = new java.security.DigestOutputStream(new java.io.BufferedOutputStream(new java.io.FileOutputStream(out), 1 << 16), sha);
+             java.io.InputStream in = new java.io.FileInputStream(bodyFile)) {
+            o.write(utf8(p.header));
+            byte[] buf = new byte[1 << 16];
+            int n;
+            while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+            o.write(utf8("END\n"));
+        } finally {
+            bodyFile.delete();
+        }
+        p.header = null;
+        p.sha1 = Downloader.hex(sha.digest());
+        return p;
+    }
+
+    private static Plan plan(Installed from, Library.AppDetails app, List<Library.Depot> targets,
+                             Map<Integer, DepotManifest> oldM, Map<Integer, DepotManifest> newM, java.io.Writer body) throws IOException {
         Plan p = new Plan();
         Map<String, DepotManifest.FileEntry> oldFiles = oldFileIndex(oldM);
         // Chunks of the files that change: only these need a source on the computer. Indexing every old chunk took
@@ -238,7 +288,6 @@ public final class SteamPatch {
         }
         wanted = null;
 
-        StringBuilder body = new StringBuilder();
         Map<String, Needed> data = new LinkedHashMap<>();
         Set<String> written = new HashSet<>();
         int dirs = 0;
@@ -251,7 +300,7 @@ public final class SteamPatch {
                 // what is left in oldFiles at the end is not in the new build: those files are deleted
                 DepotManifest.FileEntry old = oldFiles.remove(key);
                 if (f.isDirectory()) {
-                    body.append("DIR\t").append(f.name).append('\n');
+                    body.write("DIR\t" + f.name + "\n");
                     dirs++;
                     continue;
                 }
@@ -259,8 +308,7 @@ public final class SteamPatch {
                 if (old != null && sameContent(old, f)) continue;
                 List<DepotManifest.Chunk> chunks = new ArrayList<>(f.chunks);
                 chunks.sort((a, b) -> Long.compare(a.offset, b.offset));
-                body.append("FILE\t").append(f.name).append('\t').append(f.size).append('\t')
-                        .append(isZero(f.shaContent) ? "-" : Downloader.hex(f.shaContent)).append('\n');
+                body.write("FILE\t" + f.name + "\t" + f.size + "\t" + (isZero(f.shaContent) ? "-" : Downloader.hex(f.shaContent)) + "\n");
                 p.changedFiles++;
                 p.changedBytes += f.size;
                 for (DepotManifest.Chunk c : chunks) {
@@ -269,8 +317,7 @@ public final class SteamPatch {
                     Src s = sources.get(new ShaKey(c.sha));
                     if (s != null) {
                         p.reusedChunks++;
-                        body.append("O\t").append(c.offset).append('\t').append(c.originalSize).append('\t').append(adler)
-                                .append('\t').append(s.offset).append('\t').append(s.file).append('\n');
+                        body.write("O\t" + c.offset + "\t" + c.originalSize + "\t" + adler + "\t" + s.offset + "\t" + s.file + "\n");
                     } else {
                         Needed n = data.get(hex);
                         if (n == null) {
@@ -278,8 +325,7 @@ public final class SteamPatch {
                             data.put(hex, n);
                             p.dataSize += c.originalSize;
                         }
-                        body.append("D\t").append(c.offset).append('\t').append(c.originalSize).append('\t').append(adler)
-                                .append('\t').append(n.dataOffset).append('\n');
+                        body.write("D\t" + c.offset + "\t" + c.originalSize + "\t" + adler + "\t" + n.dataOffset + "\n");
                     }
                 }
             }
@@ -292,7 +338,7 @@ public final class SteamPatch {
                 if (oldFiles.containsKey(lower(f.name))) dels.add(f.name);
             }
         }
-        for (String s : dels) body.append("DEL\t").append(s).append('\n');
+        for (String s : dels) body.write("DEL\t" + s + "\n");
         p.deletedFiles = dels.size();
         p.needed.addAll(data.values());
 
@@ -315,7 +361,7 @@ public final class SteamPatch {
         }
         h.append("DATA\t").append(p.dataSize).append('\n');
         h.append("COUNTS\t").append(p.changedFiles).append('\t').append(p.deletedFiles).append('\t').append(dirs).append('\n');
-        p.text = h.append(body).append("END\n").toString();
+        p.header = h.toString();
         Log.i("Patch plan: " + p.changedFiles + " files (" + p.changedBytes + " bytes), " + p.reusedChunks + " chunks reused, "
                 + p.needed.size() + " chunks to download (" + p.dataSize + " bytes), " + p.deletedFiles + " files to delete");
         return p;

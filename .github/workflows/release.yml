@@ -1,5 +1,9 @@
 # Builds GameCourier, signs it with the release key kept in the repository secrets and publishes it
 # as a GitHub release v<versionName>. Runs when a tag v* is pushed, or by hand (Actions → Run workflow).
+# By hand it makes a draft release by default: only people with write access see it, and no tag exists
+# yet. Check the APK from the draft, then press "Publish release" on GitHub; the tag that creates runs
+# this workflow again, which then leaves the published release and its checked APK alone. Running it
+# again for a draft replaces the draft's APK and notes.
 #
 # Secrets (Settings → Secrets and variables → Actions):
 #   KEYSTORE_BASE64    the release keystore (.jks) in base64
@@ -12,6 +16,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      draft:
+        description: 'Draft: visible only to you until you press "Publish release" on GitHub'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -26,16 +35,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Already published
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "SKIP=1" >> "$GITHUB_ENV"
+            echo "Release $GITHUB_REF_NAME already exists (published from a draft): its APK stays as it was checked." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: actions/setup-java@v6
+        if: env.SKIP != '1'
         with:
           distribution: temurin
           java-version: '21'
 
       - uses: actions/setup-python@v7
+        if: env.SKIP != '1'
         with:
           python-version: '3.12'
 
       - name: Tools
+        if: env.SKIP != '1'
         run: |
           pip install --quiet pyaxml==0.1.1 pillow==12.3.0
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
@@ -44,6 +66,7 @@ jobs:
           echo "BT=$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_ENV"
 
       - name: Version
+        if: env.SKIP != '1'
         run: |
           V=$(grep -o 'android:versionName="[^"]*"' apk/AndroidManifest.xml | cut -d'"' -f2)
           echo "VERSION=$V" >> "$GITHUB_ENV"
@@ -53,6 +76,7 @@ jobs:
           fi
 
       - name: Release key
+        if: env.SKIP != '1'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
@@ -63,6 +87,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
 
       - name: Build and sign
+        if: env.SKIP != '1'
         env:
           GAMECOURIER_KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           GAMECOURIER_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
@@ -90,18 +115,29 @@ jobs:
           echo "Certificate: \`$CERT\`" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
+        if: env.SKIP != '1'
         with:
           name: GameCourier-${{ env.VERSION }}
           path: ${{ env.APK }}
 
       - name: GitHub release
+        if: env.SKIP != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$VERSION"
+          DRAFT="${{ github.event_name == 'workflow_dispatch' && inputs.draft }}"
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
-            gh release edit "$TAG" --notes-file notes.md
+            if [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" = "true" ]; then
+              gh release edit "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
+              echo "Draft $TAG updated: check the APK, then press Publish release on GitHub." >> "$GITHUB_STEP_SUMMARY"
+            else
+              gh release edit "$TAG" --notes-file notes.md
+            fi
+          elif [ "$DRAFT" = "true" ]; then
+            gh release create "$TAG" "$APK" --draft --target "$GITHUB_SHA" --title "GameCourier $VERSION" --notes-file notes.md
+            echo "Draft $TAG created: check the APK, then press Publish release on GitHub." >> "$GITHUB_STEP_SUMMARY"
           else
             gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "GameCourier $VERSION" --notes-file notes.md --latest
           fi

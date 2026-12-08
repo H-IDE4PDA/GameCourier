@@ -335,18 +335,20 @@ public final class Downloader {
         wanted = null;
         if (stopped) return;
         listener.onStatus(t(S.DL_014));
-        SteamPatch.Plan plan = SteamPatch.plan(patchFrom, app, depots, oldM, newM);
+        // The plan goes straight to a file: for a large game it is tens of megabytes of text.
+        File planNew = new File(state, "patch.new");
+        SteamPatch.Plan plan = SteamPatch.plan(patchFrom, app, depots, oldM, newM, planNew);
         // the plan keeps the chunks it downloads; the manifests are not needed any more
         oldM.clear();
         newM.clear();
-        byte[] planBytes = SteamPatch.utf8(plan.text);
-        String planId = sha1Hex(planBytes).substring(0, 12);
+        String planId = plan.sha1.substring(0, 12);
 
         File data = new File(dir, "data.bin");
         File planFile = new File(dir, "patch.txt");
         File journalFile = new File(state, "data_" + planId + ".done");
         if (!journalFile.exists()) {
-            if (planFile.isFile() && data.isFile() && data.length() == plan.dataSize && java.util.Arrays.equals(readFile(planFile), planBytes)) {
+            if (planFile.isFile() && data.isFile() && data.length() == plan.dataSize && planFile.length() == planNew.length()
+                    && sha1Hex(planFile).equals(plan.sha1)) {
                 // The same update was downloaded before and is complete: nothing to fetch again.
                 Log.i("This update is already downloaded in " + dir);
                 writeTool(dir);
@@ -392,7 +394,8 @@ public final class Downloader {
 
         listener.onStatus(t(S.DL_015));
         writeTool(dir);
-        writeFile(planFile, planBytes);
+        if (planFile.exists() && !planFile.delete()) throw new IOException("Cannot replace " + planFile);
+        if (!planNew.renameTo(planFile)) throw new IOException("Cannot move " + planNew + " to " + planFile);
         for (File f : listOrEmpty(state)) f.delete();
         state.delete();
         lastPlan = plan;
@@ -411,6 +414,16 @@ public final class Downloader {
 
     private SteamPatch.Plan lastPlan;
     public SteamPatch.Plan lastPlan() { return lastPlan; }
+
+    static String sha1Hex(File f) throws IOException {
+        try (java.io.InputStream in = new java.io.FileInputStream(f)) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+            byte[] buf = new byte[1 << 16];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            return hex(md.digest());
+        } catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+    }
 
     static String sha1Hex(byte[] b) {
         try { return hex(java.security.MessageDigest.getInstance("SHA-1").digest(b)); }
