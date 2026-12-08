@@ -80,8 +80,31 @@ import com.h_ide4pda.gamecourier.core.SteamException;
 import com.h_ide4pda.gamecourier.core.SteamPatch;
 
 public final class MainActivity extends Activity {
-    private static final String VERSION = "0.7.3";
+    private static final String VERSION = "0.7.4";
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
+    /**
+     * Checks of the computer's games for updates run on their own thread and their results are kept while the app runs,
+     * so opening a game does not wait behind the whole list and coming back does not start the list over.
+     */
+    private final ExecutorService updatesBg = Executors.newSingleThreadExecutor();
+    /** Reading the appmanifest files: local and quick, never behind a network request. */
+    private final ExecutorService filesBg = Executors.newSingleThreadExecutor();
+    private static final long UPDATE_CHECK_TTL = 10 * 60 * 1000L;
+    /** UI thread only: key of an appmanifest -> {note, "1" if it needs an update or a fix}, when it was checked, queued checks. */
+    private final Map<String, String[]> updateNotes = new HashMap<>();
+    private final Map<String, Long> updateNoteTime = new HashMap<>();
+    private final Set<String> updateQueued = new HashSet<>();
+    /** Checks that failed (no network, Steam busy): shown, and tried again on the next visit to the list. */
+    private final Set<String> updateFailed = new HashSet<>();
+    /** Game details fetched by the list check, reused by a game's screen: appId -> {AppDetails, Long time}. */
+    private final Map<Integer, Object[]> detailsCache = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The update list on screen: key -> button and the line under the explanation. */
+    private Map<String, Button> updateButtons = new HashMap<>();
+    private Runnable updatesStatus;
+    /** Where the update list was scrolled when a game was opened, so "back" returns to the same place. */
+    private int updatesScrollY;
+    /** Grows with every screen change, so a result that arrives late never lands on another screen. */
+    private int screenSeq;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;
     private SteamSession session;
@@ -149,6 +172,8 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         stopPolling();
         bg.shutdownNow();
+        updatesBg.shutdownNow();
+        filesBg.shutdownNow();
         super.onDestroy();
     }
 
@@ -227,6 +252,9 @@ public final class MainActivity extends Activity {
         stopPolling();
         if (screen.equals("dark") && !name.equals("dark")) leaveDark();
         screen = name;
+        screenSeq++;
+        updateButtons = new HashMap<>();
+        updatesStatus = null;
         root.removeAllViews();
         root.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
@@ -256,6 +284,7 @@ public final class MainActivity extends Activity {
         }
         String m = t.getMessage();
         if (t instanceof java.net.UnknownHostException) return t(S.UI_009);
+        if (t instanceof OutOfMemoryError) return t(S.SVC_OUT_OF_MEMORY);
         return m == null ? t.toString() : m;
     }
 
@@ -411,7 +440,7 @@ public final class MainActivity extends Activity {
         c.addView(top);
         View banner = downloadBanner();
         if (banner != null) c.addView(banner);
-        c.addView(button(t(S.UI_037), v -> showLaptopUpdates()));
+        c.addView(button(t(S.UI_037), v -> { updatesScrollY = 0; showLaptopUpdates(); }));
         final EditText search = searchBox(c, 0);
         final TextView status = status(14);
         c.addView(status);
@@ -575,7 +604,7 @@ public final class MainActivity extends Activity {
         c.addView(top);
         View banner = downloadBanner();
         if (banner != null) c.addView(banner);
-        c.addView(button(t(S.UI_037), v -> showLaptopUpdates()));
+        c.addView(button(t(S.UI_037), v -> { updatesScrollY = 0; showLaptopUpdates(); }));
         final EditText search = searchBox(c, 1);
         final TextView status = status(14);
         c.addView(status);
@@ -957,7 +986,8 @@ public final class MainActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         c.addView(list);
         c.addView(button(t(S.UI_127), v -> pickAcf()));
-        setScreen("updates", scroll(c));
+        final ScrollView updatesScroll = scroll(c);
+        setScreen("updates", updatesScroll);
         if (!Environment.isExternalStorageManager()) {
             status.setText(t(S.UI_128));
             // right under the explanation, so the way to the switch is one tap; onResume reloads the list
@@ -965,7 +995,8 @@ public final class MainActivity extends Activity {
             return;
         }
         status.setText(t(S.UI_129));
-        bg.execute(() -> {
+        final int seq = screenSeq;
+        filesBg.execute(() -> {
             final List<Object[]> rows = new ArrayList<>();
             for (File f : findAcfFiles()) {
                 try {
@@ -975,51 +1006,86 @@ public final class MainActivity extends Activity {
                     Log.w("Not an appmanifest: " + f + ": " + e.getMessage());
                 }
             }
-            final List<Button> buttons = new ArrayList<>();
             ui.post(() -> {
-                if (!screen.equals("updates")) return;
-                status.setText(rows.isEmpty() ? t(S.UI_130) : t(S.UI_131) + rows.size() + t(S.UI_132));
+                if (seq != screenSeq) return;
+                final List<String> keys = new ArrayList<>();
                 for (Object[] r : rows) {
                     final SteamPatch.Installed in = (SteamPatch.Installed) r[1];
                     final String fileName = (String) r[0];
                     final byte[] bytes = (byte[]) r[2];
-                    Button b = button(title(in) + t(S.UI_133) + in.buildId, v -> showLaptopUpdate(bytes, fileName));
+                    final String key = fileName + ":" + bytes.length + ":" + java.util.Arrays.hashCode(bytes);
+                    Button b = button(updateLine(in, key), v -> { updatesScrollY = updatesScroll.getScrollY(); showLaptopUpdate(bytes, fileName); });
                     b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-                    buttons.add(b);
                     list.addView(b);
+                    updateButtons.put(key, b);
+                    keys.add(key);
+                    if (freshNote(key) == null || updateFailed.contains(key)) queueUpdateCheck(key, in);
                 }
+                updatesStatus = () -> {
+                    if (rows.isEmpty()) { status.setText(t(S.UI_130)); return; }
+                    int checked = 0, updates = 0;
+                    for (String k : keys) {
+                        String[] n = freshNote(k);
+                        if (n == null) continue;
+                        checked++;
+                        if (n[1].equals("1")) updates++;
+                    }
+                    status.setText(t(S.UI_131) + rows.size() + (checked < keys.size() ? t(S.UI_132) : t(S.UI_137) + updates));
+                };
+                updatesStatus.run();
+                final int y = updatesScrollY;
+                if (y > 0) updatesScroll.post(() -> updatesScroll.scrollTo(0, y));
             });
-            int updates = 0;
-            for (int i = 0; i < rows.size(); i++) {
-                final SteamPatch.Installed in = (SteamPatch.Installed) rows.get(i)[1];
-                String note;
-                try {
-                    Library.AppDetails app = session.details(in.appId);
-                    List<Library.Depot> t = SteamPatch.targets(app, in);
-                    if (SteamPatch.upToDate(app, in, t) && SteamPatch.languageFix(app, in) != null) {
-                        note = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_LANG_FIX_NOTE, in.language);
-                        updates++;
-                    }
-                    else if (SteamPatch.upToDate(app, in, t)) note = t(S.UI_134);
-                    else if (app.buildId == in.buildId) {
-                        // the same build: Steam lists depots the computer does not have, which is no game update
-                        note = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_SAME_BUILD, SteamPatch.changedDepots(in, t));
-                        for (Library.Depot d : t) if (!in.depots.containsKey(d.depotId)) Log.i("App " + in.appId + ": depot " + d.depotId
-                                + " (" + d.name + ", lang '" + d.language + "', dlc " + d.dlcAppId + ", " + d.size + " bytes) is not installed on the computer");
-                    }
-                    else { note = t(S.UI_135) + app.buildId; updates++; }
-                } catch (Throwable e) {
-                    note = t(S.UI_136) + friendlyError(e);
+        });
+    }
+
+    /** A game's line in the update list, with the result of its check when there is one. */
+    private String updateLine(SteamPatch.Installed in, String key) {
+        String[] n = freshNote(key);
+        return title(in) + t(S.UI_133) + in.buildId + (n != null ? " · " + n[0] : "");
+    }
+
+    private String[] freshNote(String key) {
+        Long at = updateNoteTime.get(key);
+        return at != null && System.currentTimeMillis() - at < UPDATE_CHECK_TTL ? updateNotes.get(key) : null;
+    }
+
+    /** Checks one game on the update thread; the result goes to the cache and to its button if the list is on screen. */
+    private void queueUpdateCheck(final String key, final SteamPatch.Installed in) {
+        if (!updateQueued.add(key)) return;
+        updatesBg.execute(() -> {
+            String note;
+            boolean update = false;
+            try {
+                Library.AppDetails app = session.details(in.appId);
+                detailsCache.put(in.appId, new Object[]{app, System.currentTimeMillis()});
+                List<Library.Depot> t = SteamPatch.targets(app, in);
+                if (SteamPatch.upToDate(app, in, t) && SteamPatch.languageFix(app, in) != null) {
+                    note = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_LANG_FIX_NOTE, in.language);
+                    update = true;
                 }
-                final int idx = i;
-                final String n = note;
-                ui.post(() -> {
-                    if (idx < buttons.size()) buttons.get(idx).setText(title(in) + t(S.UI_133) + in.buildId + " · " + n);
-                });
+                else if (SteamPatch.upToDate(app, in, t)) note = t(S.UI_134);
+                else if (app.buildId == in.buildId) {
+                    // the same build: Steam lists depots the computer does not have, which is no game update
+                    note = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_SAME_BUILD, SteamPatch.changedDepots(in, t));
+                    for (Library.Depot d : t) if (!in.depots.containsKey(d.depotId)) Log.i("App " + in.appId + ": depot " + d.depotId
+                            + " (" + d.name + ", lang '" + d.language + "', dlc " + d.dlcAppId + ", " + d.size + " bytes) is not installed on the computer");
+                }
+                else { note = t(S.UI_135) + app.buildId; update = true; }
+            } catch (Throwable e) {
+                note = t(S.UI_136) + friendlyError(e);
             }
-            final int u = updates;
+            final String n = note;
+            final boolean u = update;
+            final boolean failed = note.startsWith(t(S.UI_136));
             ui.post(() -> {
-                if (screen.equals("updates") && !rows.isEmpty()) status.setText(t(S.UI_131) + rows.size() + t(S.UI_137) + u);
+                updateQueued.remove(key);
+                updateNotes.put(key, new String[]{n, u ? "1" : "0"});
+                updateNoteTime.put(key, System.currentTimeMillis());
+                if (failed) updateFailed.add(key); else updateFailed.remove(key);
+                Button b = updateButtons.get(key);
+                if (b != null) b.setText(title(in) + t(S.UI_133) + in.buildId + " · " + n);
+                if (updatesStatus != null) updatesStatus.run();
             });
         });
     }
@@ -1094,12 +1160,18 @@ public final class MainActivity extends Activity {
         depotsText.setAlpha(0.7f);
         c.addView(depotsText);
         setScreen("update", scroll(c));
-        bg.execute(() -> {
+        final int seq = screenSeq;
+        Object[] cached = detailsCache.get(in.appId);
+        final Library.AppDetails known = cached != null && System.currentTimeMillis() - (Long) cached[1] < UPDATE_CHECK_TTL
+                ? (Library.AppDetails) cached[0] : null;
+        // details the list has just fetched are used at once; otherwise this request goes first, not behind the list
+        (known != null ? filesBg : bg).execute(() -> {
             try {
-                final Library.AppDetails app = session.details(in.appId);
+                final Library.AppDetails app = known != null ? known : session.details(in.appId);
+                if (known == null) detailsCache.put(in.appId, new Object[]{app, System.currentTimeMillis()});
                 final List<Library.Depot> targets = SteamPatch.targets(app, in);
                 ui.post(() -> {
-                    if (!screen.equals("update")) return;
+                    if (seq != screenSeq) return;
                     StringBuilder sb = new StringBuilder(t(S.UI_150));
                     for (Library.Depot d : targets) {
                         Long old = in.depots.get(d.depotId);
@@ -1152,7 +1224,7 @@ public final class MainActivity extends Activity {
                 });
             } catch (Throwable t) {
                 Log.e("Update check failed", t);
-                ui.post(() -> { if (screen.equals("update")) info.setText(t(S.UI_042) + friendlyError(t)); });
+                ui.post(() -> { if (seq == screenSeq) info.setText(t(S.UI_042) + friendlyError(t)); });
             }
         });
     }
@@ -1166,6 +1238,7 @@ public final class MainActivity extends Activity {
         title.setVisibility(View.VISIBLE);
         body.setText(t(S.UI_NEWS_LOADING));
         body.setVisibility(View.VISIBLE);
+        final int seq = screenSeq;
         bg.execute(() -> {
             String out;
             try {
@@ -1196,7 +1269,7 @@ public final class MainActivity extends Activity {
                 out = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_NEWS_ERROR, friendlyError(e));
             }
             final String text = out;
-            ui.post(() -> { if (screen.equals("update")) body.setText(text); });
+            ui.post(() -> { if (seq == screenSeq) body.setText(text); });
         });
     }
 

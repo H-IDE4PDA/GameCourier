@@ -14,6 +14,9 @@ trap 'kill $(cat /tmp/fake_steam.pid /tmp/fake_epic.pid) 2>/dev/null' EXIT
 sleep 2
 J="java -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8 -cp build/test"
 $J ChunkTests && $J ManifestTests && $J CodeTest && $J QueueTest && $J LibraryTest && $J NewsTest
+# a Battlefield-6-sized update must plan in a small heap, and the same way as with full manifests
+rm -rf /tmp/gc-mem
+$J -Xmx2g MemoryTest gen /tmp/gc-mem && $J -Xmx2g MemoryTest same /tmp/gc-mem && $J -Xmx200m MemoryTest run /tmp/gc-mem
 rm -rf /tmp/gc-it /tmp/gc-epic /tmp/gc-patch
 $J IntegrationTest /tmp/fake_expected.json /tmp/gc-it
 $J EpicTest /tmp/epic_expected.json /tmp/gc-epic patchtool/apply.cs

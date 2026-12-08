@@ -1,5 +1,15 @@
 # GameCourier changelog
 
+## 0.7.4 — 2026-12-08
+- "Update a game on the computer": opening a game while the list was still being checked no longer leaves the list
+  empty after "back" (it took a restart), and the game's own check no longer waits behind the whole list. The
+  results are kept for 10 minutes, so going back does not check every game again, and the list comes back scrolled
+  to the same place.
+- Updates for very large games (Battlefield 6) no longer run out of memory ("Failed to allocate…"). Manifests are
+  read in place from their cached copies instead of being built into a large intermediate structure, and an update
+  keeps only the parts of the file lists it needs. The app also asks Android for its larger memory limit.
+- If the memory runs out anyway, the error says so in plain words.
+
 ## 0.7.3 — 2026-11-30
 - Steam: a game that has files only for some languages, none for the one chosen (METAL GEAR SOLID V: English and
   Japanese), got the English files but the chosen language in its appmanifest. Once online, Steam then installed no

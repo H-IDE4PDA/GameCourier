@@ -294,8 +294,13 @@ public final class Downloader {
         listener.onStatus(t(S.DL_001));
         loadServers();
 
+        Log.i("Memory for the app: " + Runtime.getRuntime().maxMemory() / 1048576 + " MB");
+        // A large game (Battlefield 6: about 75 MB per manifest) cannot keep two full manifests in the phone's
+        // memory for an app, so they are read in three passes that keep only the chunk lists the plan uses
+        // (see SteamPatch.OLD_INDEX). Each manifest is downloaded once and read again from its cached copy.
         Map<Integer, DepotManifest> oldM = new LinkedHashMap<>(), newM = new LinkedHashMap<>();
         Map<Integer, byte[]> keys = new HashMap<>();
+        List<Library.Depot> changed = new ArrayList<>();
         for (Library.Depot d : depots) {
             if (stopped) return;
             Long oldGid = patchFrom.depots.get(d.depotId);
@@ -304,20 +309,36 @@ public final class Downloader {
             byte[] key = depotKey(d.depotId);
             if (key == null) throw new IOException(t(S.DL_010) + d.depotId);
             keys.put(d.depotId, key);
-            listener.onStatus(t(S.DL_011) + d.depotId);
-            newM.put(d.depotId, manifest(d.depotId, d.manifestGid, key, state));
-            if (oldGid != null) {
-                listener.onStatus(t(S.DL_012) + d.depotId);
-                try {
-                    oldM.put(d.depotId, manifest(d.depotId, oldGid, key, state));
-                } catch (IOException e) {
-                    throw new IOException(t(S.DL_013) + d.depotId + "): " + e.getMessage(), e);
-                }
-            }
+            changed.add(d);
         }
+        for (Library.Depot d : changed) {
+            if (stopped) return;
+            Long oldGid = patchFrom.depots.get(d.depotId);
+            if (oldGid == null) continue;
+            listener.onStatus(t(S.DL_012) + d.depotId);
+            oldM.put(d.depotId, oldManifest(d.depotId, oldGid, keys.get(d.depotId), state, SteamPatch.OLD_INDEX));
+        }
+        Map<String, DepotManifest.FileEntry> oldFiles = SteamPatch.oldFileIndex(oldM);
+        for (Library.Depot d : changed) {
+            if (stopped) return;
+            listener.onStatus(t(S.DL_011) + d.depotId);
+            newM.put(d.depotId, manifest(d.depotId, d.manifestGid, keys.get(d.depotId), state, SteamPatch.changedOnly(oldFiles)));
+        }
+        Set<SteamPatch.ShaKey> wanted = SteamPatch.wantedChunks(oldFiles, newM, depots);
+        oldFiles = null;
+        oldM.clear();
+        for (Library.Depot d : changed) {
+            if (stopped) return;
+            Long oldGid = patchFrom.depots.get(d.depotId);
+            if (oldGid != null) oldM.put(d.depotId, oldManifest(d.depotId, oldGid, keys.get(d.depotId), state, SteamPatch.reusable(wanted)));
+        }
+        wanted = null;
         if (stopped) return;
         listener.onStatus(t(S.DL_014));
         SteamPatch.Plan plan = SteamPatch.plan(patchFrom, app, depots, oldM, newM);
+        // the plan keeps the chunks it downloads; the manifests are not needed any more
+        oldM.clear();
+        newM.clear();
         byte[] planBytes = SteamPatch.utf8(plan.text);
         String planId = sha1Hex(planBytes).substring(0, 12);
 
@@ -468,13 +489,22 @@ public final class Downloader {
         return manifest(d.depotId, d.manifestGid, key, state);
     }
 
+    private DepotManifest oldManifest(int depotId, long gid, byte[] key, File state, DepotManifest.ChunkFilter filter) throws IOException {
+        try {
+            return manifest(depotId, gid, key, state, filter);
+        } catch (IOException e) {
+            throw new IOException(t(S.DL_013) + depotId + "): " + e.getMessage(), e);
+        }
+    }
+
     private DepotManifest manifest(int depotId, long gid, byte[] key, File state) throws IOException {
+        return manifest(depotId, gid, key, state, null);
+    }
+
+    private DepotManifest manifest(int depotId, long gid, byte[] key, File state, DepotManifest.ChunkFilter filter) throws IOException {
         File cache = new File(state, "manifest_" + depotId + "_" + Long.toUnsignedString(gid) + ".bin");
         byte[] raw = null;
-        if (cache.isFile()) {
-            try { raw = readFile(cache); } catch (IOException ignored) { }
-        }
-        if (raw == null) {
+        if (!cache.isFile() || cache.length() == 0) {
             long code = 0;
             try {
                 Proto.Msg r = cm.service("ContentServerDirectory.GetManifestRequestCode#1", new Proto.Writer()
@@ -498,10 +528,16 @@ public final class Downloader {
             }
             if (raw == null) throw last != null ? last : new IOException("Manifest download failed");
             writeFile(cache, raw);
+            raw = null;
         }
-        DepotManifest m = DepotManifest.parse(raw);
+        // Read from the cache file mapped into memory: the raw manifest (75 MB for Battlefield 6) stays out of the heap.
+        DepotManifest m;
+        try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(cache, "r")) {
+            m = DepotManifest.parse(f.getChannel().map(java.nio.channels.FileChannel.MapMode.READ_ONLY, 0, f.length()), key, filter);
+        }
         m.decryptFilenames(key);
-        Log.i("Depot " + depotId + " manifest " + Long.toUnsignedString(gid) + ": " + m.files.size() + " files, " + m.totalOriginalSize + " bytes");
+        Log.i("Depot " + depotId + " manifest " + Long.toUnsignedString(gid) + ": " + m.files.size() + " files, " + m.totalOriginalSize + " bytes"
+                + (filter != null ? " (chunk lists kept only where the update needs them)" : ""));
         return m;
     }
 
@@ -548,12 +584,21 @@ public final class Downloader {
                     }
                     in.close();
                 } else {
-                    ByteArrayOutputStream o = new ByteArrayOutputStream();
-                    byte[] b = new byte[65536];
-                    int n;
-                    while ((n = in.read(b)) > 0) o.write(b, 0, n);
+                    // A manifest: read into one array of the announced size, not a growing buffer (large games).
+                    long announced = c.getContentLengthLong();
+                    if (announced > 0 && announced < Integer.MAX_VALUE - 16) {
+                        data = new byte[(int) announced];
+                        int p = 0, n;
+                        while (p < data.length && (n = in.read(data, p, data.length - p)) > 0) p += n;
+                        if (p != data.length) throw new IOException("Connection closed after " + p + " of " + announced + " bytes");
+                    } else {
+                        ByteArrayOutputStream o = new ByteArrayOutputStream();
+                        byte[] b = new byte[65536];
+                        int n;
+                        while ((n = in.read(b)) > 0) o.write(b, 0, n);
+                        data = o.toByteArray();
+                    }
                     in.close();
-                    data = o.toByteArray();
                 }
                 if (expectedLength < 0) c.disconnect();
                 return data;

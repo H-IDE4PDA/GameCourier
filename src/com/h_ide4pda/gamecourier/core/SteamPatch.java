@@ -153,22 +153,90 @@ public final class SteamPatch {
      * @param oldM old manifests of the changed depots that were installed before
      * @param newM new manifests of all changed depots
      */
+    // ---- reading the manifests of a large game in little memory (Downloader.runPatch) ----
+    // 1. the computer's manifest with OLD_INDEX: names, sizes, content hashes (chunks only of files without a hash);
+    // 2. the new manifest with changedOnly(): chunks only of the files that change;
+    // 3. the computer's manifest again with reusable(): chunks the changed files can take from the computer.
+    // plan() gives the same result on these as on full manifests: it reads no other chunks.
+
+    /** The computer's files by lower-case name; the first file of a name counts, as in plan(). */
+    public static Map<String, DepotManifest.FileEntry> oldFileIndex(Map<Integer, DepotManifest> oldM) {
+        Map<String, DepotManifest.FileEntry> oldFiles = new HashMap<>();
+        for (DepotManifest m : oldM.values())
+            for (DepotManifest.FileEntry f : m.files)
+                if (!f.isDirectory() && !f.isSymlink()) oldFiles.putIfAbsent(lower(f.name), f);
+        return oldFiles;
+    }
+
+    /** Whether the new build changes this file on the computer. */
+    public static boolean changes(Map<String, DepotManifest.FileEntry> oldFiles, DepotManifest.FileEntry f) {
+        DepotManifest.FileEntry old = oldFiles.get(lower(f.name));
+        return old == null || !sameContent(old, f);
+    }
+
+    /** Chunks of the files the update writes: the only chunks it may take from the computer. */
+    public static Set<ShaKey> wantedChunks(Map<String, DepotManifest.FileEntry> oldFiles, Map<Integer, DepotManifest> newM, List<Library.Depot> targets) {
+        Set<ShaKey> wanted = new HashSet<>();
+        Set<String> seen = new HashSet<>();
+        for (Library.Depot d : targets) {
+            DepotManifest m = newM.get(d.depotId);
+            if (m == null) continue;
+            for (DepotManifest.FileEntry f : m.files) {
+                if (!seen.add(lower(f.name)) || f.isDirectory() || f.isSymlink() || !changes(oldFiles, f)) continue;
+                for (DepotManifest.Chunk c : f.chunks) wanted.add(new ShaKey(c.sha));
+            }
+        }
+        return wanted;
+    }
+
+    public static final DepotManifest.ChunkFilter OLD_INDEX = new DepotManifest.ChunkFilter() {
+        @Override public boolean keepAll(DepotManifest.FileEntry f) { return isZero(f.shaContent); }
+        @Override public boolean keep(DepotManifest.FileEntry f, DepotManifest.Chunk c) { return false; }
+    };
+
+    public static DepotManifest.ChunkFilter changedOnly(final Map<String, DepotManifest.FileEntry> oldFiles) {
+        return new DepotManifest.ChunkFilter() {
+            @Override public boolean keepAll(DepotManifest.FileEntry f) { return isZero(f.shaContent) || changes(oldFiles, f); }
+            @Override public boolean keep(DepotManifest.FileEntry f, DepotManifest.Chunk c) { return false; }
+        };
+    }
+
+    public static DepotManifest.ChunkFilter reusable(final Set<ShaKey> wanted) {
+        return new DepotManifest.ChunkFilter() {
+            @Override public boolean keepAll(DepotManifest.FileEntry f) { return isZero(f.shaContent); }
+            @Override public boolean keep(DepotManifest.FileEntry f, DepotManifest.Chunk c) { return wanted.contains(new ShaKey(c.sha)); }
+        };
+    }
+
+    /** A chunk's SHA-1 as a map key without making a hex string of it. */
+    public static final class ShaKey {
+        final byte[] sha;
+        final int hash;
+        ShaKey(byte[] sha) { this.sha = sha; hash = java.util.Arrays.hashCode(sha); }
+        @Override public int hashCode() { return hash; }
+        @Override public boolean equals(Object o) { return o instanceof ShaKey && java.util.Arrays.equals(sha, ((ShaKey) o).sha); }
+    }
+
     public static Plan plan(Installed from, Library.AppDetails app, List<Library.Depot> targets,
                             Map<Integer, DepotManifest> oldM, Map<Integer, DepotManifest> newM) {
         Plan p = new Plan();
-        Map<String, Src> sources = new HashMap<>();
-        Map<String, DepotManifest.FileEntry> oldFiles = new HashMap<>();
+        Map<String, DepotManifest.FileEntry> oldFiles = oldFileIndex(oldM);
+        // Chunks of the files that change: only these need a source on the computer. Indexing every old chunk took
+        // hundreds of megabytes for a large game (Battlefield 6) and ran the app out of memory.
+        Set<ShaKey> wanted = wantedChunks(oldFiles, newM, targets);
+        Map<ShaKey, Src> sources = new HashMap<>();
         for (DepotManifest m : oldM.values()) {
             for (DepotManifest.FileEntry f : m.files) {
                 if (f.isDirectory() || f.isSymlink()) continue;
-                oldFiles.putIfAbsent(lower(f.name), f);
                 // A user config file may have been edited on the computer, so it is no source of chunks.
                 if ((f.flags & FLAG_USER_CONFIG) != 0) continue;
-                for (DepotManifest.Chunk c : f.chunks) sources.putIfAbsent(Downloader.hex(c.sha), new Src(f.name, c.offset));
+                for (DepotManifest.Chunk c : f.chunks) {
+                    ShaKey k = new ShaKey(c.sha);
+                    if (wanted.contains(k)) sources.putIfAbsent(k, new Src(f.name, c.offset));
+                }
             }
         }
-        Set<String> newNames = new HashSet<>();
-        for (DepotManifest m : newM.values()) for (DepotManifest.FileEntry f : m.files) newNames.add(lower(f.name));
+        wanted = null;
 
         StringBuilder body = new StringBuilder();
         Map<String, Needed> data = new LinkedHashMap<>();
@@ -180,13 +248,14 @@ public final class SteamPatch {
             for (DepotManifest.FileEntry f : m.files) {
                 String key = lower(f.name);
                 if (!written.add(key)) { Log.w("File listed twice, keeping the first: " + f.name); continue; }
+                // what is left in oldFiles at the end is not in the new build: those files are deleted
+                DepotManifest.FileEntry old = oldFiles.remove(key);
                 if (f.isDirectory()) {
                     body.append("DIR\t").append(f.name).append('\n');
                     dirs++;
                     continue;
                 }
                 if (f.isSymlink()) { Log.w("Symlink skipped: " + f.name); continue; }
-                DepotManifest.FileEntry old = oldFiles.get(key);
                 if (old != null && sameContent(old, f)) continue;
                 List<DepotManifest.Chunk> chunks = new ArrayList<>(f.chunks);
                 chunks.sort((a, b) -> Long.compare(a.offset, b.offset));
@@ -197,7 +266,7 @@ public final class SteamPatch {
                 for (DepotManifest.Chunk c : chunks) {
                     String hex = Downloader.hex(c.sha);
                     String adler = Long.toHexString(c.crc & 0xFFFFFFFFL);
-                    Src s = sources.get(hex);
+                    Src s = sources.get(new ShaKey(c.sha));
                     if (s != null) {
                         p.reusedChunks++;
                         body.append("O\t").append(c.offset).append('\t').append(c.originalSize).append('\t').append(adler)
@@ -215,11 +284,12 @@ public final class SteamPatch {
                 }
             }
         }
+        written = null;
         List<String> dels = new ArrayList<>();
         for (DepotManifest m : oldM.values()) {
             for (DepotManifest.FileEntry f : m.files) {
                 if (f.isDirectory() || f.isSymlink()) continue;
-                if (!newNames.contains(lower(f.name))) dels.add(f.name);
+                if (oldFiles.containsKey(lower(f.name))) dels.add(f.name);
             }
         }
         for (String s : dels) body.append("DEL\t").append(s).append('\n');

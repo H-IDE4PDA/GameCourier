@@ -370,6 +370,7 @@ public final class S {
     public static final int UI_LANG_FIX = 363;
     public static final int UI_LANG_FIX_GO = 364;
     public static final int SVC_LANG_FIX = 365;
+    public static final int SVC_OUT_OF_MEMORY = 366;
 
     static String[] en() {
         return new String[]{
@@ -739,6 +740,7 @@ public final class S {
             "⚠ The appmanifest on the computer says the game language is %1$s, but the game has no files for it, only for other languages. Once online, Steam will delete the game's files. The update installer will change the language to %2$s (the game's language is then chosen in its own settings). Or close Steam and replace %1$s with %2$s in appmanifest_%3$d.acf by hand.",
             "Download the fix",
             "\nThe installer will also change the game language in the appmanifest from %1$s to %2$s.",
+            "The phone gave the app too little memory for this game's file list. Close other apps and press “Retry”; if it happens again, send the log to the developer.",
         };
     }
 
@@ -1110,6 +1112,7 @@ public final class S {
             "⚠ В appmanifest на компьютере язык игры — %1$s, но у игры нет файлов для него, есть только для других языков. Выйдя в интернет, Steam удалит файлы игры. Установщик обновления поменяет язык на %2$s (язык в самой игре потом выбирается в её настройках). Или закройте Steam и замените %1$s на %2$s в appmanifest_%3$d.acf вручную.",
             "Скачать исправление",
             "\nУстановщик также поменяет язык игры в appmanifest с %1$s на %2$s.",
+            "Телефону не хватило памяти приложения для списка файлов этой игры. Закройте другие приложения и нажмите «Повторить»; если ошибка повторится — отправьте лог разработчику.",
         };
     }
 
@@ -1481,6 +1484,7 @@ public final class S {
             "⚠ В appmanifest на комп’ютері мова гри — %1$s, але гра не має файлів для неї, є лише для інших мов. Вийшовши в інтернет, Steam видалить файли гри. Інсталятор оновлення змінить мову на %2$s (мову в самій грі потім вибирають у її налаштуваннях). Або закрийте Steam і замініть %1$s на %2$s в appmanifest_%3$d.acf вручну.",
             "Завантажити виправлення",
             "\nІнсталятор також змінить мову гри в appmanifest з %1$s на %2$s.",
+            "Телефону забракло пам’яті застосунку для списку файлів цієї гри. Закрийте інші застосунки й натисніть «Повторити»; якщо помилка повториться — надішліть лог розробнику.",
         };
     }
 
@@ -1852,6 +1856,7 @@ public final class S {
             "⚠ W appmanifest na komputerze językiem gry jest %1$s, ale gra nie ma dla niego plików, tylko dla innych języków. Po połączeniu z internetem Steam usunie pliki gry. Instalator aktualizacji zmieni język na %2$s (język w samej grze wybiera się potem w jej ustawieniach). Albo zamknij Steam i zamień ręcznie %1$s na %2$s w appmanifest_%3$d.acf.",
             "Pobierz poprawkę",
             "\nInstalator zmieni też język gry w appmanifest z %1$s na %2$s.",
+            "Telefonowi zabrakło pamięci aplikacji na listę plików tej gry. Zamknij inne aplikacje i naciśnij „Ponów”; jeśli błąd się powtórzy, wyślij log deweloperowi.",
         };
     }
 }

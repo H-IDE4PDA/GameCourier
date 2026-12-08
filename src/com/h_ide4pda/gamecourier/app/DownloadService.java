@@ -363,7 +363,8 @@ public final class DownloadService extends Service {
             if (job.cancel) return DownloadQueue.CANCELLED;
             if (q.paused() || netLost) return DownloadQueue.PAUSED;
             Log.e("Download failed: " + job.key(), t);
-            job.error = t.getMessage() != null ? t.getMessage() : t.toString();
+            job.error = t instanceof OutOfMemoryError ? com.h_ide4pda.gamecourier.core.I18n.t(S.SVC_OUT_OF_MEMORY)
+                    : t.getMessage() != null ? t.getMessage() : t.toString();
             return DownloadQueue.ERROR;
         } finally {
             stopper = null;
