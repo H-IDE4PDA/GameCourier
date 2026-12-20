@@ -1,6 +1,6 @@
 # GameCourier changelog
 
-## Next (not released yet)
+## 0.7.4 — 2026-12-20
 - "Update a game on the computer" is now "Games on the computer". A game's screen lists its DLC as they are on the
   computer. DLC on your account that are not on the computer can be ticked and downloaded on their own, without the
   whole game, or together with an update. The installer adds them to the appmanifest and switches them on in Steam.
@@ -13,10 +13,8 @@
   itself once the computer was online.
 - Checking whether an update is already downloaded reads only the beginning of its plan, not the whole file (tens
   of megabytes for Battlefield 6).
-
-## 0.7.4 — 2026-12-08
-- "Update a game on the computer": opening a game while the list was still being checked no longer leaves the list
-  empty after "back" (it took a restart), and the game's own check no longer waits behind the whole list. The
+- The list of games on the computer: opening a game while the list was still being checked no longer leaves the
+  list empty after "back" (it took a restart), and the game's own check no longer waits behind the whole list. The
   results are kept for 10 minutes, so going back does not check every game again, and the list comes back scrolled
   to the same place.
 - Updates for very large games (Battlefield 6) no longer run out of memory ("Failed to allocate…"). The update's

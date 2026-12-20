@@ -51,6 +51,8 @@ phone's language; mockups of the screens in [Українська](docs/screensh
   Приложение скачает только изменившиеся части файлов в папку с названием игры, а на ПК их установит
   `Установить обновление.bat`. Компьютеру интернет не нужен, каждый собранный файл проверяется, при любой
   ошибке файлы игры не меняются.
+- **Игры на компьютере:** по тем же `appmanifest` видно, какие DLC с аккаунта на ПК нет. Их можно скачать
+  отдельно, без игры, или вместе с обновлением: установщик включит их в Steam.
 - **Epic Games Store (экспериментально):** вход через официальную страницу Epic, загрузка игр в
   `Download/EpicGames`. Скопируйте папку игры на ПК и запустите в ней `Добавить в Epic Games Launcher.bat`:
   он пропишет игру в лаунчер как установленную (подходит и новый лаунчер 2026 года, и старый). Запасной способ: начать
@@ -110,6 +112,8 @@ The app follows the phone's language: Russian, Ukrainian, Polish, and English fo
   The app downloads only the changed parts of files into a folder named after the game; on the PC,
   `Install update.bat` installs them. The computer needs no internet, every built file is verified, and on
   any error the game files stay unchanged.
+- **Games on the computer:** the same `appmanifest` files show which DLC on your account the PC does not have.
+  Download them on their own, without the game, or with an update: the installer switches them on in Steam.
 - **Epic Games Store (experimental):** sign-in on the official Epic page, game downloads into
   `Download/EpicGames`. Copy the game folder to the PC and run `Add to Epic Games Launcher.bat` in it: it adds
   the game to the launcher as installed (both the new 2026 launcher and the old one). The backup way: start the
