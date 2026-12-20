@@ -18,7 +18,7 @@ public static class GameCourierPatch
     sealed class PatchError : Exception { public PatchError(string m) : base(m) { } }
 
     sealed class Part { public long Dest; public int Len; public uint Adler; public bool FromData; public long SrcOff; public string Src; }
-    sealed class FileItem { public string Path; public long Size; public string Sha; public List<Part> Parts = new List<Part>(); }
+    sealed class FileItem { public string Path; public long Size; public string Sha, Depot; public List<Part> Parts = new List<Part>(); }
     sealed class DepotItem { public string Id, OldGid, NewGid, Size, Dlc; }
     sealed class WsFile { public string Path, Sha; public long Size; }
     sealed class WsItem { public string Id, Manifest, TimeUpdated, Title, Ugc; public long Size; public List<WsFile> Files = new List<WsFile>(); public List<string> Dirs = new List<string>(); }
@@ -114,6 +114,7 @@ public static class GameCourierPatch
     const int WS_ACF_CREATED = 73;
     const int WS_DONE = 74;
     const int WS_CAN_DELETE = 75;
+    const int ONLY_MISSING = 76;
     static readonly string[] Langs = { "en", "ru", "uk", "pl" };
     static readonly string[][] Texts = {
         new string[] {
@@ -193,6 +194,7 @@ public static class GameCourierPatch
             "{0} created.",
             "Done! Workshop items installed: {0}. Start Steam.",
             "This folder can be deleted now.",
+            "The game on this computer already has build {0}. From this update only what it lacks is installed: depots {1} (files: {2}).",
         },
         new string[] {
             "Установить обновление.bat",
@@ -271,6 +273,7 @@ public static class GameCourierPatch
             "{0} создан.",
             "Готово! Установлено предметов мастерской: {0}. Запускайте Steam.",
             "Эту папку теперь можно удалить.",
+            "Игра на этом компьютере уже обновлена до сборки {0}. Из обновления будет установлено только то, чего здесь нет: депо {1} (файлов: {2}).",
         },
         new string[] {
             "Встановити оновлення.bat",
@@ -349,6 +352,7 @@ public static class GameCourierPatch
             "{0} створено.",
             "Готово! Встановлено предметів майстерні: {0}. Запускайте Steam.",
             "Цю папку тепер можна видалити.",
+            "Гра на цьому комп’ютері вже оновлена до збірки {0}. З оновлення буде встановлено лише те, чого тут немає: депо {1} (файлів: {2}).",
         },
         new string[] {
             "Zainstaluj aktualizację.bat",
@@ -427,6 +431,7 @@ public static class GameCourierPatch
             "{0} utworzony.",
             "Gotowe! Zainstalowano przedmiotów z Warsztatu: {0}. Uruchom Steam.",
             "Ten folder można teraz usunąć.",
+            "Gra na tym komputerze ma już kompilację {0}. Z aktualizacji zostanie zainstalowane tylko to, czego tu brakuje: depoty {1} (pliki: {2}).",
         },
     };
     // @@STRINGS-END
@@ -508,6 +513,20 @@ public static class GameCourierPatch
         string gameDir = Path.Combine(Path.Combine(steamapps, "common"), installDir);
         if (!Directory.Exists(gameDir)) throw new PatchError(F(NO_GAME_DIR, gameDir));
 
+        // The game here already has the new build (another computer's appmanifest was used, or Steam updated it):
+        // of this update only the depots it lacks, a DLC added on the phone, are installed.
+        List<string> only = MissingDepotsOnly(plan, acf);
+        if (only != null)
+        {
+            // said only when the update was made for an older build: a plan for this build installs just these anyway
+            if (plan.FromBuild != plan.ToBuild)
+            {
+                Console.WriteLine(F(ONLY_MISSING, plan.ToBuild, string.Join(", ", only.ToArray()), OnlyDepots(plan, only).Files.Count));
+                Console.WriteLine();
+            }
+            plan = OnlyDepots(plan, only);
+        }
+
         string stateFile = Path.Combine(dir, ".sdlstate");
         bool swapping = File.Exists(stateFile) && File.ReadAllText(stateFile).Trim() == "SWAP " + plan.ToBuild;
         if (!swapping)
@@ -519,7 +538,7 @@ public static class GameCourierPatch
                 else Console.WriteLine(F(ALREADY, plan.ToBuild));
                 return 0;
             }
-            CheckVersion(plan, acf);
+            if (only == null) CheckVersion(plan, acf);
             if (acf.Str("StateFlags") != "4")
                 Console.WriteLine(F(STATE_FLAGS, acf.Str("StateFlags")));
             CheckFreeSpace(plan, gameDir);
@@ -577,7 +596,7 @@ public static class GameCourierPatch
                     case "DEL": p.Dels.Add(Safe(f[1])); break;
                     case "FILE":
                         cur = new FileItem();
-                        cur.Path = Safe(f[1]); cur.Size = long.Parse(f[2]); cur.Sha = f[3];
+                        cur.Path = Safe(f[1]); cur.Size = long.Parse(f[2]); cur.Sha = f[3]; cur.Depot = f.Length > 4 ? f[4] : null;
                         p.Files.Add(cur);
                         break;
                     case "O":
@@ -963,6 +982,41 @@ public static class GameCourierPatch
         if (acf.Str("buildid") != plan.ToBuild) return false;
         foreach (DepotItem d in plan.Depots) if (InstalledManifest(acf, d.Id) != d.NewGid) return false;
         return true;
+    }
+
+    /**
+     * The depots of the plan this computer lacks, when it already has the new build of every other one: then only
+     * they are installed. Null otherwise, or when the plan does not say which depot each file is from.
+     */
+    static List<string> MissingDepotsOnly(Plan plan, Vdf acf)
+    {
+        if (acf.Str("buildid") != plan.ToBuild) return null;
+        List<string> missing = new List<string>();
+        foreach (DepotItem d in plan.Depots)
+        {
+            string cur = InstalledManifest(acf, d.Id);
+            if (cur == d.NewGid) continue;
+            // only depots the phone added (a DLC): a depot the other computer had is not this one's to install
+            if (cur == "0" && d.OldGid == "0") { missing.Add(d.Id); continue; }
+            return null;
+        }
+        if (missing.Count == 0) return null;
+        foreach (FileItem f in plan.Files) if (f.Depot == null) return null;
+        return missing;
+    }
+
+    /** The plan cut down to these depots: their files only, nothing deleted, from the build the computer has. */
+    static Plan OnlyDepots(Plan plan, List<string> ids)
+    {
+        Plan p = new Plan();
+        p.AppId = plan.AppId; p.InstallDir = plan.InstallDir; p.Name = plan.Name;
+        p.FromBuild = plan.ToBuild; p.ToBuild = plan.ToBuild;
+        p.LangFrom = plan.LangFrom; p.LangTo = plan.LangTo;
+        p.DataSize = plan.DataSize;
+        foreach (DepotItem d in plan.Depots) if (ids.Contains(d.Id)) p.Depots.Add(d);
+        foreach (FileItem f in plan.Files) if (ids.Contains(f.Depot)) p.Files.Add(f);
+        p.Dirs.AddRange(plan.Dirs);   // a folder that is there already stays as it is
+        return p;
     }
 
     static void CheckVersion(Plan plan, Vdf acf)

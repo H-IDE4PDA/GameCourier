@@ -329,6 +329,56 @@ public class PatchTest {
         Output dlcAgain = apply(exe, adDir, new File(noDlcLaptop, "steamapps"));
         check("second DLC run: nothing more to do", dlcAgain.rc == 0 && dlcAgain.text.contains("уже обновлена"));
 
+        // ---------------------------------------------------------------- 7b. update + DLC, installed where the game is newer already
+        // The update is made from a computer at build 777 without the DLC, with the DLC ticked. On a computer that
+        // already has build 778 (updated elsewhere) only the DLC's depot is installed; at 777 the whole update is.
+        KV old777 = KV.parseText(Files.readAllBytes(new File(patchDir, "appmanifest_1000_777.acf.backup").toPath()));
+        old777.get("InstalledDepots").children.removeIf(k -> k.name.equals("1005"));
+        for (String sec : new String[]{"UserConfig", "MountedConfig"}) if (old777.get(sec).valid()) old777.get(sec).add("DisabledDLC", "1100");
+        SteamPatch.Installed in777 = SteamPatch.parseAcf(old777.toText().getBytes(StandardCharsets.UTF_8));
+        List<Library.Depot> t777 = SteamPatch.targets(app2, in777, Collections.singleton(1100));
+        Downloader both = new Downloader(cm, app2, t777, in777.language, new File(work, "updates-777-dlc"), quiet());
+        both.setPatchFrom(in777);
+        both.run();
+        File bothDir = both.patchDir();
+        String bothPlan = new String(Files.readAllBytes(new File(bothDir, "patch.txt").toPath()), StandardCharsets.UTF_8);
+        check("plan files carry their depot", bothPlan.matches("(?s).*\nFILE\t[^\n]*pack1\\.dat\t\\d+\t[0-9a-f-]+\t1005\n.*")
+                && bothPlan.matches("(?s).*\nFILE\t[^\n]*game\\.exe\t\\d+\t[0-9a-f-]+\t1001\n.*"));
+        // a computer at 778 without the DLC
+        File newer = new File(work, "laptop-778-nodlc");
+        new Downloader(cm, app2, noDlc, "russian", newer, quiet()).run();
+        Map<String, String> newerBefore = hashTree(new File(newer, "steamapps/common/Test Game Dir"));
+        Output po = apply(exe, bothDir, new File(newer, "steamapps"));
+        System.out.println(po.text);
+        check("newer computer: only the DLC is installed", po.rc == 0 && po.text.contains("уже обновлена до сборки 778") && po.text.contains("депо 1005")
+                && po.text.contains("DLC включены в Steam: 1100"));
+        Map<String, String> newerAfter = hashTree(new File(newer, "steamapps/common/Test Game Dir"));
+        newerAfter.remove("dlc/pack1.dat".replace('/', File.separatorChar));
+        check("newer computer: the game's own files untouched, the DLC file right", newerAfter.equals(newerBefore)
+                && filesMatch(new File(newer, "steamapps/common/Test Game Dir"), v2));
+        KV na2 = KV.parseText(Files.readAllBytes(new File(newer, "steamapps/appmanifest_1000.acf").toPath()));
+        check("newer computer: acf has the DLC, switched on, build 778", "1100".equals(na2.get("InstalledDepots").get("1005").str("dlcappid"))
+                && na2.get("UserConfig").str("DisabledDLC") == null && "778".equals(na2.str("buildid")));
+        // a computer at 777 without the DLC: the whole update and the DLC
+        File older = new File(work, "laptop-777-nodlc");
+        new Downloader(cm, app1, Library.select(app1, "russian", Collections.<Integer>emptySet()), "russian", older, quiet()).run();
+        Output oo = apply(exe, bothDir, new File(older, "steamapps"));
+        KV oa = KV.parseText(Files.readAllBytes(new File(older, "steamapps/appmanifest_1000.acf").toPath()));
+        check("older computer: update and DLC", oo.rc == 0 && !oo.text.contains("уже обновлена до сборки")
+                && filesMatch(new File(older, "steamapps/common/Test Game Dir"), v2) && "778".equals(oa.str("buildid"))
+                && "1100".equals(oa.get("InstalledDepots").get("1005").str("dlcappid")) && oa.get("MountedConfig").str("DisabledDLC") == null);
+        // a computer at 778 that has another version of a depot of the game: refused, nothing changed
+        File odd = new File(work, "laptop-778-odd");
+        copyTree(newer, odd);
+        File oddAcf = new File(odd, "steamapps/appmanifest_1000.acf");
+        KV ok = KV.parseText(Files.readAllBytes(oddAcf.toPath()));
+        ok.get("InstalledDepots").children.removeIf(k -> k.name.equals("1005"));
+        ok.get("InstalledDepots").get("1003").get("manifest").value = "123";
+        Files.write(oddAcf.toPath(), ok.toText().getBytes(StandardCharsets.UTF_8));
+        Map<String, String> oddBefore = hashTree(odd);
+        Output xo = apply(exe, bothDir, new File(odd, "steamapps"));
+        check("778 with another depot version: refused, nothing changed", xo.rc == 1 && hashTree(odd).equals(oddBefore));
+
         // ---------------------------------------------------------------- 8. Workshop items
         @SuppressWarnings("unchecked") Map<String, Object> wsFiles = (Map<String, Object>) exp.get("ws_files");
         @SuppressWarnings("unchecked") Map<String, Object> wsGids = (Map<String, Object>) exp.get("ws_gids");

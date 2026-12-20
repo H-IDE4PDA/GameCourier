@@ -335,7 +335,8 @@ public final class SteamPatch {
                 if (old != null && sameContent(old, f)) continue;
                 List<DepotManifest.Chunk> chunks = new ArrayList<>(f.chunks);
                 chunks.sort((a, b) -> Long.compare(a.offset, b.offset));
-                body.write("FILE\t" + f.name + "\t" + f.size + "\t" + (isZero(f.shaContent) ? "-" : Downloader.hex(f.shaContent)) + "\n");
+                // the depot comes last: the installer can then install only the depots a computer lacks (a DLC)
+                body.write("FILE\t" + f.name + "\t" + f.size + "\t" + (isZero(f.shaContent) ? "-" : Downloader.hex(f.shaContent)) + "\t" + d.depotId + "\n");
                 p.changedFiles++;
                 p.changedBytes += f.size;
                 for (DepotManifest.Chunk c : chunks) {
