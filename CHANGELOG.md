@@ -4,6 +4,11 @@
 - "Update a game on the computer" is now "Games on the computer". A game's screen lists its DLC as they are on the
   computer. DLC on your account that are not on the computer can be ticked and downloaded on their own, without the
   whole game, or together with an update. The installer adds them to the appmanifest and switches them on in Steam.
+- Steam Workshop: "Workshop…" on a game's screen lists the game's items you are subscribed to, marked with what the
+  computer has (copy `steamapps\workshop\appworkshop_<appid>.acf` from it to Download/SteamUpdates), and takes items
+  by link. Ticked items are downloaded into their own folder in SteamUpdates; "Install Workshop items.bat" in it
+  copies them into the game's Workshop folder, checks every file and adds them to Steam's Workshop list. Subscribe
+  to the items in the Steam app or on the Workshop page.
 - "Download the whole game" on that screen opens the game's full download, as from the game list: for a game that is
   no longer on the computer.
 - "Remove from the list" deletes the game's appmanifest from Download/SteamUpdates on the phone (it stays there after

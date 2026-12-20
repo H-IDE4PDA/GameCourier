@@ -53,6 +53,9 @@ phone's language; mockups of the screens in [Українська](docs/screensh
   ошибке файлы игры не меняются.
 - **Игры на компьютере:** по тем же `appmanifest` видно, какие DLC с аккаунта на ПК нет. Их можно скачать
   отдельно, без игры, или вместе с обновлением: установщик включит их в Steam.
+- **Мастерская Steam:** на экране игры кнопка «Мастерская…» — предметы этой игры из ваших подписок, с пометкой,
+  что уже есть на ПК. Отмеченные скачиваются в отдельную папку, а `Установить предметы мастерской.bat` кладёт их в
+  мастерскую игры на ПК и проверяет каждый файл.
 - **Epic Games Store (экспериментально):** вход через официальную страницу Epic, загрузка игр в
   `Download/EpicGames`. Скопируйте папку игры на ПК и запустите в ней `Добавить в Epic Games Launcher.bat`:
   он пропишет игру в лаунчер как установленную (подходит и новый лаунчер 2026 года, и старый). Запасной способ: начать
@@ -114,6 +117,9 @@ The app follows the phone's language: Russian, Ukrainian, Polish, and English fo
   any error the game files stay unchanged.
 - **Games on the computer:** the same `appmanifest` files show which DLC on your account the PC does not have.
   Download them on their own, without the game, or with an update: the installer switches them on in Steam.
+- **Steam Workshop:** "Workshop…" on a game's screen lists the game's items from your subscriptions and marks what
+  the PC already has. Ticked items download into their own folder; `Install Workshop items.bat` puts them into the
+  game's Workshop folder on the PC and checks every file.
 - **Epic Games Store (experimental):** sign-in on the official Epic page, game downloads into
   `Download/EpicGames`. Copy the game folder to the PC and run `Add to Epic Games Launcher.bat` in it: it adds
   the game to the launcher as installed (both the new 2026 launcher and the old one). The backup way: start the

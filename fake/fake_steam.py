@@ -38,7 +38,7 @@ REFRESH = "refresh.token.value"
 ACCOUNT = "tester"
 PASSWORD = "secret pässword"
 CHUNK = 256 * 1024
-KEYS = {d: os.urandom(32) for d in (1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008)}
+KEYS = {d: os.urandom(32) for d in (1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008)}
 
 def aes_encrypt(key, payload):
     iv = os.urandom(16)
@@ -169,6 +169,81 @@ for d, files in DEPOT_FILES_V2.items():
         MANIFESTS[(d, GIDS_V2[d])], SIZES_V2[d] = build_depot(d, files, GIDS_V2[d], cycles[d])
     else:
         SIZES_V2[d] = SIZES[d]
+# Workshop: the game has no workshopdepot, so its items are manifests of depot 1000 (the app's own id).
+WS_FILES = {
+    9001: [("maps", None, 64), ("maps/test_map.vpk", text_blob(600_000, 21) + os.urandom(50_000), 0), ("readme.txt", "карта ".encode() * 300, 0)],
+    9002: [("skin.vpk", text_blob(300_000, 22), 0)],
+}
+WS_GIDS = {i: 7000000000000000000 + i for i in WS_FILES}
+WS_SIZES = {}
+for i, files in WS_FILES.items():
+    MANIFESTS[(1000, WS_GIDS[i])], WS_SIZES[i] = build_depot(1000, files, WS_GIDS[i], ["zstd", "lzma"])
+WS_ITEMS = {
+    9001: {"result": 1, "app": APP, "title": "Test Map", "gid": WS_GIDS[9001], "size": WS_SIZES[9001], "time": 1700001000},
+    9002: {"result": 1, "app": APP, "title": "Skin Pack\tv2", "gid": WS_GIDS[9002], "size": WS_SIZES[9002], "time": 1700002000},
+    9003: {"result": 1, "app": APP, "title": "Old Single File", "gid": 0, "size": 1234, "time": 1600000000, "url": "http://example.invalid/old.bin"},
+    9004: {"result": 1, "app": 2000, "title": "Item of another game", "gid": 7000000000000009004, "size": 10, "time": 1700000000},
+}
+WS_SUBSCRIBED = [9001, 9002, 9003]
+WS_EXPECTED = {str(i): {p: hashlib.sha1(d).hexdigest() for p, d, f in files if d is not None} for i, files in WS_FILES.items()}
+
+def pb_varint(v):
+    out = b""
+    while True:
+        b = v & 0x7F
+        v >>= 7
+        if v:
+            out += bytes([b | 0x80])
+        else:
+            return out + bytes([b])
+
+def pb_uint(f, v): return pb_varint(f << 3) + pb_varint(v)
+def pb_fixed64(f, v): return pb_varint((f << 3) | 1) + struct.pack("<Q", v)
+def pb_bytes(f, b): return pb_varint((f << 3) | 2) + pb_varint(len(b)) + b
+def pb_str(f, s): return pb_bytes(f, s.encode("utf-8"))
+
+def pb_parse(b):
+    out, p = {}, 0
+    while p < len(b):
+        key, shift = 0, 0
+        while True:
+            c = b[p]; p += 1
+            key |= (c & 0x7F) << shift; shift += 7
+            if not c & 0x80: break
+        f, w = key >> 3, key & 7
+        if w == 0:
+            v, shift = 0, 0
+            while True:
+                c = b[p]; p += 1
+                v |= (c & 0x7F) << shift; shift += 7
+                if not c & 0x80: break
+        elif w == 1:
+            v = struct.unpack_from("<Q", b, p)[0]; p += 8
+        elif w == 2:
+            n, shift = 0, 0
+            while True:
+                c = b[p]; p += 1
+                n |= (c & 0x7F) << shift; shift += 7
+                if not c & 0x80: break
+            v = b[p:p + n]; p += n
+        elif w == 5:
+            v = struct.unpack_from("<I", b, p)[0]; p += 4
+        else:
+            raise ValueError("wire type %d" % w)
+        out.setdefault(f, []).append(v)
+    return out
+
+def ws_details(i):
+    it = WS_ITEMS.get(i)
+    if it is None:
+        return pb_uint(1, 9) + pb_uint(2, i)
+    m = pb_uint(1, it["result"]) + pb_uint(2, i) + pb_fixed64(3, STEAMID) + pb_uint(5, it["app"]) + pb_uint(8, it["size"])
+    if it.get("url"):
+        m += pb_str(10, it["url"])
+    if it["gid"]:
+        m += pb_fixed64(14, it["gid"])
+    return m + pb_str(16, it["title"]) + pb_uint(20, it["time"])
+
 SELECTED = (1001, 1003, 1005)  # russian + owned DLC
 for d in SELECTED:
     for path, data, flags in DEPOT_FILES[d]:
@@ -220,7 +295,7 @@ def appinfo():
   depots["branches"] = {"public": {"buildid": "778" if VERSION["current"] == 2 else "777", "timeupdated": "1700000000"}}
   return {
     "appid": str(APP),
-    "common": {"name": "Test Game ™", "type": "Game", "oslist": "windows",
+    "common": {"name": "Test Game ™", "type": "Game", "oslist": "windows", "workshop_visible": "1",
                "supported_languages": {"english": {"supported": "true", "full_audio": "true"},
                                        "russian": {"supported": "true", "subtitles": "true"},
                                        "german": {"supported": "true"}}},
@@ -341,7 +416,8 @@ async def handle(ws):
                 req = cdir_pb.CContentServerDirectory_GetManifestRequestCode_Request.FromString(body)
                 log("manifest code", req.app_id, req.depot_id, req.manifest_id, repr(req.app_branch))
                 assert (req.depot_id, req.manifest_id) in MANIFESTS, (req.depot_id, req.manifest_id)
-                r = cdir_pb.CContentServerDirectory_GetManifestRequestCode_Response(manifest_request_code=9000 + req.depot_id)
+                # no code for Workshop manifests: the client must then ask the content server without one
+                r = cdir_pb.CContentServerDirectory_GetManifestRequestCode_Response(manifest_request_code=0 if req.depot_id == APP else 9000 + req.depot_id)
                 await ws.send(service_reply(job, r.SerializeToString()))
             elif name == "ContentServerDirectory.GetCDNAuthToken#1":
                 req = cdir_pb.CContentServerDirectory_GetCDNAuthToken_Request.FromString(body)
@@ -349,6 +425,19 @@ async def handle(ws):
                 log("cdn token", req.depot_id, req.host_name, req.app_id)
                 r = cdir_pb.CContentServerDirectory_GetCDNAuthToken_Response(token="?token=abc123", expiration_time=int(time.time()) + 3600)
                 await ws.send(service_reply(job, r.SerializeToString()))
+            elif name == "PublishedFile.GetDetails#1":
+                ids = pb_parse(body).get(1, [])
+                log("workshop details", ids)
+                await ws.send(service_reply(job, b"".join(pb_bytes(1, ws_details(i)) for i in ids)))
+            elif name == "PublishedFile.GetUserFiles#1":
+                q = pb_parse(body)
+                steamid, appid, page, kind = q[1][0], q[2][0], q.get(4, [1])[0], q[6][0].decode()
+                log("workshop user files", steamid, appid, page, kind, "per page", q.get(5))
+                assert steamid == STEAMID and kind == "mysubscriptions", (steamid, kind)
+                subs = WS_SUBSCRIBED if appid == APP else []
+                shown = subs[(page - 1) * 2:page * 2]     # two per page, whatever was asked: the client must follow the pages
+                r = pb_uint(1, len(subs)) + b"".join(pb_bytes(3, ws_details(i)) for i in shown)
+                await ws.send(service_reply(job, r))
             else:
                 log("UNKNOWN SERVICE", name)
                 await ws.send(service_reply(job, b"", eresult=2))
@@ -410,7 +499,7 @@ async def handle(ws):
             await ws.send(frame(8904, r2.SerializeToString(), jobid_target=job))
         elif emsg == 5438:
             req = cs2_pb.CMsgClientGetDepotDecryptionKey.FromString(body)
-            owned = req.depot_id in (1001, 1002, 1003, 1004, 1005, 1008)
+            owned = req.depot_id in (1000, 1001, 1002, 1003, 1004, 1005, 1008)
             log("depot key", req.depot_id, req.app_id, "owned" if owned else "DENIED")
             r = cs2_pb.CMsgClientGetDepotDecryptionKeyResponse(eresult=1 if owned else 15, depot_id=req.depot_id,
                                                                depot_encryption_key=KEYS[req.depot_id] if owned else b"")
@@ -442,8 +531,9 @@ class CDN(BaseHTTPRequestHandler):
                 log("switched to version", VERSION["current"])
                 return self.send_bytes(200, b"ok")
             if parts[0] == "depot" and parts[2] == "manifest":
-                depot, gid, ver, code = int(parts[1]), int(parts[3]), parts[4], int(parts[5])
-                assert ver == "5" and (depot, gid) in MANIFESTS and code == 9000 + depot, parts
+                depot, gid, ver = int(parts[1]), int(parts[3]), parts[4]
+                code = int(parts[5]) if len(parts) > 5 else 0
+                assert ver == "5" and (depot, gid) in MANIFESTS and code == (0 if depot == APP else 9000 + depot), parts
                 return self.send_bytes(200, MANIFESTS[(depot, gid)])
             if parts[0] == "depot" and parts[2] == "chunk":
                 depot, sha = int(parts[1]), parts[3]
@@ -468,7 +558,9 @@ async def main():
     with open(OUT, "w") as f:
         json.dump({"files": EXPECTED, "gids": {str(k): str(v) for k, v in GIDS.items()}, "sizes": {str(k): v for k, v in SIZES.items()},
                    "files_v2": EXPECTED_V2, "deleted_v2": DELETED_V2, "gids_v2": {str(k): str(v) for k, v in GIDS_V2.items()},
-                   "sizes_v2": {str(k): v for k, v in SIZES_V2.items()}}, f, ensure_ascii=False)
+                   "sizes_v2": {str(k): v for k, v in SIZES_V2.items()},
+                   "ws_files": WS_EXPECTED, "ws_gids": {str(k): str(v) for k, v in WS_GIDS.items()},
+                   "ws_sizes": {str(k): v for k, v in WS_SIZES.items()}}, f, ensure_ascii=False)
     async with serve(handle, "127.0.0.1", CM_PORT, max_size=None):
         log("ready")
         await asyncio.Future()

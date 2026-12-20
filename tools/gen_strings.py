@@ -39,12 +39,12 @@ def parse(path):
         for l in LANGS[1:]:
             if spec(e[l]) != spec(e['en']):
                 raise SystemExit('%s/%s: format specifiers differ from en' % (e['key'], l))
-    bat = next(e for e in entries if e['key'] == 'file_bat')
-    bat_epic = next(e for e in entries if e['key'] == 'file_bat_epic')
+    # every .bat the app writes has a key file_bat*; a text that names a .bat must use one of those names
+    bats = [e for e in entries if e['key'].startswith('file_bat')]
     for e in entries:
         for l in LANGS:
-            if e['key'] not in ('file_bat', 'file_bat_epic') and '.bat' in e[l] and bat[l] not in e[l] and bat_epic[l] not in e[l]:
-                raise SystemExit('%s/%s names an installer differently from file_bat / file_bat_epic' % (e['key'], l))
+            if not e['key'].startswith('file_bat') and '.bat' in e[l] and not any(b[l] in e[l] for b in bats):
+                raise SystemExit('%s/%s names an installer differently from the file_bat* keys' % (e['key'], l))
     return entries
 
 

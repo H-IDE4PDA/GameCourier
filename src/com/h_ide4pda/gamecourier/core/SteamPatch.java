@@ -412,7 +412,7 @@ public final class SteamPatch {
 
     private static String lower(String s) { return s.replace('\\', '/').toLowerCase(Locale.ROOT); }
 
-    private static String oneLine(String s) { return s == null ? "" : s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' '); }
+    static String oneLine(String s) { return s == null ? "" : s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' '); }
 
     /** Folder of the update inside the updates folder: the game's name in Steam. */
     public static String folderName(Library.AppDetails app, Installed in) {

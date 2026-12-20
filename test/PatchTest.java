@@ -329,6 +329,115 @@ public class PatchTest {
         Output dlcAgain = apply(exe, adDir, new File(noDlcLaptop, "steamapps"));
         check("second DLC run: nothing more to do", dlcAgain.rc == 0 && dlcAgain.text.contains("уже обновлена"));
 
+        // ---------------------------------------------------------------- 8. Workshop items
+        @SuppressWarnings("unchecked") Map<String, Object> wsFiles = (Map<String, Object>) exp.get("ws_files");
+        @SuppressWarnings("unchecked") Map<String, Object> wsGids = (Map<String, Object>) exp.get("ws_gids");
+        @SuppressWarnings("unchecked") Map<String, Object> wsSizes = (Map<String, Object>) exp.get("ws_sizes");
+        check("workshop: the game has one, no workshopdepot", app2.hasWorkshop && app2.workshopDepot == 0);
+        check("workshop links", Workshop.parseId("https://steamcommunity.com/sharedfiles/filedetails/?id=3070212801&searchtext=") == 3070212801L
+                && Workshop.parseId("steamcommunity.com/workshop/filedetails/?l=russian&id=123456") == 123456L
+                && Workshop.parseId(" 987654 ") == 987654L && Workshop.parseId("no number") == 0 && Workshop.parseId("https://store.steampowered.com/app/730/") == 0);
+        List<Workshop.Item> subs = Workshop.subscriptions(cm, 1000);
+        List<Long> subIds = new ArrayList<>();
+        for (Workshop.Item it : subs) subIds.add(it.id);
+        check("subscriptions over two pages " + subIds, subIds.equals(Arrays.asList(9001L, 9002L, 9003L)));
+        Workshop.Item map = subs.get(0), skin = subs.get(1), legacy = subs.get(2);
+        check("item details: manifest, size, time, title", map.downloadable() && String.valueOf(wsGids.get("9001")).equals(Long.toUnsignedString(map.manifest))
+                && map.fileSize == ((Number) wsSizes.get("9001")).longValue() && map.timeUpdated == 1700001000L && "Test Map".equals(map.title) && map.appId == 1000);
+        check("an item kept as one web file is not downloadable", !legacy.downloadable() && legacy.fileUrl.startsWith("http"));
+        List<Workshop.Item> det = Workshop.details(cm, Arrays.asList(9004L, 12345L));
+        check("details: another game's item and an unknown one", det.size() == 2 && det.get(0).appId == 2000 && det.get(1).result != 1);
+        check("a game without workshop_visible has none", !lib.details(2000).hasWorkshop);
+
+        // the folder on the phone: an item no longer wanted and a file an item no longer has are cleaned up
+        File wsDir = new File(work, "updates-ws/Test Game ™ (мастерская)");
+        new File(wsDir, "5555").mkdirs();
+        Files.write(new File(wsDir, "5555/old.bin").toPath(), new byte[10]);
+        new File(wsDir, "9001").mkdirs();
+        Files.write(new File(wsDir, "9001/not in the item.txt").toPath(), new byte[10]);
+        Downloader wd = new Downloader(cm, app2, new ArrayList<Library.Depot>(), "russian", new File(work, "updates-ws"), quiet());
+        wd.setWorkshop(Arrays.asList(map, skin), wsDir);
+        wd.run();
+        // the fake content server only gives the item manifests without a request code, as Steam does not issue one for them here
+        boolean wsOk = true;
+        for (Map.Entry<String, Object> e : wsFiles.entrySet()) {
+            @SuppressWarnings("unchecked") Map<String, Object> files = (Map<String, Object>) e.getValue();
+            wsOk &= filesMatch(new File(wsDir, e.getKey()), files);
+        }
+        check("workshop items downloaded and verified", wsOk);
+        check("stale item and stale file removed", !new File(wsDir, "5555").exists() && !new File(wsDir, "9001/not in the item.txt").exists());
+        check("workshop size " + wd.workshopBytes(), wd.workshopBytes() == ((Number) wsSizes.get("9001")).longValue() + ((Number) wsSizes.get("9002")).longValue());
+        String wsList = new String(Files.readAllBytes(new File(wsDir, "workshop.txt").toPath()), StandardCharsets.UTF_8);
+        System.out.println(wsList);
+        check("workshop.txt: app, account, items, end", wsList.startsWith("GAMECOURIER-WORKSHOP\t1\nAPP\t1000\t")
+                && wsList.contains("\nACCOUNT\t" + (cm.steamId() & 0xFFFFFFFFL) + "\n")
+                && wsList.contains("\nITEM\t9002\t" + wsGids.get("9002") + "\t1700002000\t" + wsSizes.get("9002") + "\tSkin Pack v2\n") && wsList.endsWith("END\n"));
+        check("workshop folder has the installer", new File(wsDir, "Установить предметы мастерской.bat").isFile()
+                && Arrays.equals(Files.readAllBytes(new File(wsDir, "apply.cs").toPath()), Files.readAllBytes(toolSource.toPath())));
+
+        // the computer: an older version of 9002 and another item 8000 installed already
+        File wsLaptop = new File(work, "laptop-ws");
+        copyTree(laptop, wsLaptop);
+        File wsContent = new File(wsLaptop, "steamapps/workshop/content/1000");
+        new File(wsContent, "9002").mkdirs();
+        Files.write(new File(wsContent, "9002/old version.txt").toPath(), "old".getBytes(StandardCharsets.UTF_8));
+        new File(wsContent, "8000").mkdirs();
+        Files.write(new File(wsContent, "8000/keep.txt").toPath(), "keep".getBytes(StandardCharsets.UTF_8));
+        File wsAcf = new File(wsLaptop, "steamapps/workshop/appworkshop_1000.acf");
+        String oldAcf = "\"AppWorkshop\"\n{\n\t\"appid\"\t\t\"1000\"\n\t\"SizeOnDisk\"\t\t\"7\"\n\t\"NeedsUpdate\"\t\t\"0\"\n\t\"NeedsDownload\"\t\t\"0\"\n"
+                + "\t\"TimeLastUpdated\"\t\t\"1600000000\"\n\t\"TimeLastAppRan\"\t\t\"1600000500\"\n"
+                + "\t\"WorkshopItemsInstalled\"\n\t{\n\t\t\"9002\"\n\t\t{\n\t\t\t\"size\"\t\t\"3\"\n\t\t\t\"timeupdated\"\t\t\"1600000000\"\n\t\t\t\"manifest\"\t\t\"111\"\n\t\t}\n"
+                + "\t\t\"8000\"\n\t\t{\n\t\t\t\"size\"\t\t\"4\"\n\t\t\t\"timeupdated\"\t\t\"1500000000\"\n\t\t\t\"manifest\"\t\t\"222\"\n\t\t}\n\t}\n"
+                + "\t\"WorkshopItemDetails\"\n\t{\n\t\t\"8000\"\n\t\t{\n\t\t\t\"manifest\"\t\t\"222\"\n\t\t\t\"timeupdated\"\t\t\"1500000000\"\n\t\t\t\"timetouched\"\t\t\"1600000100\"\n\t\t\t\"subscribedby\"\t\t\"1\"\n\t\t}\n\t}\n}\n";
+        Files.write(wsAcf.toPath(), oldAcf.getBytes(StandardCharsets.UTF_8));
+        Workshop.Installed pcWs = Workshop.parseAcf(Files.readAllBytes(wsAcf.toPath()));
+        check("phone reads the computer's appworkshop file", pcWs.appId == 1000 && pcWs.manifests.get(9002L) == 111L && pcWs.manifests.size() == 2);
+
+        // a file damaged on the way, then one missing: nothing changes on the computer
+        Map<String, String> wsBefore = hashTree(wsLaptop);
+        File wsBad = new File(work, "ws-damaged");
+        copyTree(wsDir, wsBad);
+        try (RandomAccessFile r = new RandomAccessFile(new File(wsBad, "9001/maps/test_map.vpk"), "rw")) { r.seek(1000); int x = r.read(); r.seek(1000); r.write(x ^ 1); }
+        Output wb = apply(exe, wsBad, new File(wsLaptop, "steamapps"));
+        check("damaged item file -> failure, nothing changed", wb.rc == 1 && wb.text.contains("скопировался с ошибками") && hashTree(wsLaptop).equals(wsBefore));
+        new File(wsBad, "9001/maps/test_map.vpk").delete();
+        wb = apply(exe, wsBad, new File(wsLaptop, "steamapps"));
+        check("missing item file -> failure, nothing changed", wb.rc == 1 && wb.text.contains("скопировалась не целиком") && hashTree(wsLaptop).equals(wsBefore));
+
+        Output wo = apply(exe, wsDir, new File(wsLaptop, "steamapps"));
+        System.out.println(wo.text);
+        check("workshop install succeeds", wo.rc == 0 && wo.text.contains("Установлено предметов мастерской: 2"));
+        boolean placed = true;
+        for (Map.Entry<String, Object> e : wsFiles.entrySet()) {
+            @SuppressWarnings("unchecked") Map<String, Object> files = (Map<String, Object>) e.getValue();
+            placed &= filesMatch(new File(wsContent, e.getKey()), files);
+        }
+        check("items in workshop/content/1000", placed && new File(wsContent, "9001/maps").isDirectory());
+        check("old version of 9002 replaced, item 8000 kept, no temp folders", !new File(wsContent, "9002/old version.txt").exists()
+                && new File(wsContent, "8000/keep.txt").isFile() && !new File(wsContent, "9002.sdlnew").exists() && !new File(wsContent, "9002.sdlold").exists());
+        KV wa = KV.parseText(Files.readAllBytes(wsAcf.toPath()));
+        KV i1 = wa.get("WorkshopItemsInstalled").get("9001"), d1 = wa.get("WorkshopItemDetails").get("9001");
+        check("acf: 9001 installed", String.valueOf(wsGids.get("9001")).equals(i1.str("manifest")) && "1700001000".equals(i1.str("timeupdated"))
+                && String.valueOf(wsSizes.get("9001")).equals(i1.str("size")));
+        check("acf: 9001 details", String.valueOf(wsGids.get("9001")).equals(d1.str("manifest")) && "1700001000".equals(d1.str("timeupdated"))
+                && d1.str("timetouched") != null && String.valueOf(cm.steamId() & 0xFFFFFFFFL).equals(d1.str("subscribedby"))
+                && String.valueOf(wsGids.get("9001")).equals(d1.str("latest_manifest")) && "1700001000".equals(d1.str("latest_timeupdated")));
+        check("acf: 9002 updated, 8000 untouched", String.valueOf(wsGids.get("9002")).equals(wa.get("WorkshopItemsInstalled").get("9002").str("manifest"))
+                && "222".equals(wa.get("WorkshopItemsInstalled").get("8000").str("manifest")) && "1".equals(wa.get("WorkshopItemDetails").get("8000").str("subscribedby")));
+        long wsSum = ((Number) wsSizes.get("9001")).longValue() + ((Number) wsSizes.get("9002")).longValue() + 4;
+        check("acf: size on disk " + wa.str("SizeOnDisk"), String.valueOf(wsSum).equals(wa.str("SizeOnDisk")) && "1600000500".equals(wa.str("TimeLastAppRan")));
+        check("acf backup kept in the folder", new File(wsDir, "appworkshop_1000.acf.backup").isFile()
+                && new String(Files.readAllBytes(new File(wsDir, "appworkshop_1000.acf.backup").toPath()), StandardCharsets.UTF_8).equals(oldAcf));
+        Workshop.Installed wsAfter = Workshop.parseAcf(Files.readAllBytes(wsAcf.toPath()));
+        check("phone then sees both items up to date", wsAfter.manifests.get(9001L) == map.manifest && wsAfter.manifests.get(9002L) == skin.manifest);
+        // a computer with no appworkshop file yet gets one
+        File wsFresh = new File(work, "laptop-ws-fresh");
+        copyTree(laptop, wsFresh);
+        Output wf = apply(exe, wsDir, new File(wsFresh, "steamapps"));
+        KV fa = KV.parseText(Files.readAllBytes(new File(wsFresh, "steamapps/workshop/appworkshop_1000.acf").toPath()));
+        check("no appworkshop file: one is created", wf.rc == 0 && wf.text.contains("создан") && "1000".equals(fa.str("appid"))
+                && fa.get("WorkshopItemsInstalled").children.size() == 2 && "0".equals(fa.str("NeedsDownload")));
+
         cm.disconnect();
         System.out.println(fails == 0 ? "PATCH TEST PASSED" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);

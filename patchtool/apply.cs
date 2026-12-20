@@ -2,6 +2,8 @@
 // The installer .bat next to it ("Install update.bat" and its translations) compiles this file with the C# compiler that ships with Windows
 // (.NET Framework 4) and runs it. Nothing is changed until every new file is built and verified.
 // With --egl it instead adds an Epic game folder downloaded on the phone to Epic Games Launcher, old or new ("Add to Epic Games Launcher.bat").
+// A folder with workshop.txt holds Steam Workshop items instead: they go to steamapps\workshop\content\<appid>\<item id>,
+// and steamapps\workshop\appworkshop_<appid>.acf lists them as installed.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -18,6 +20,8 @@ public static class GameCourierPatch
     sealed class Part { public long Dest; public int Len; public uint Adler; public bool FromData; public long SrcOff; public string Src; }
     sealed class FileItem { public string Path; public long Size; public string Sha; public List<Part> Parts = new List<Part>(); }
     sealed class DepotItem { public string Id, OldGid, NewGid, Size, Dlc; }
+    sealed class WsFile { public string Path, Sha; public long Size; }
+    sealed class WsItem { public string Id, Manifest, TimeUpdated, Title; public long Size; public List<WsFile> Files = new List<WsFile>(); public List<string> Dirs = new List<string>(); }
 
     sealed class Plan
     {
@@ -101,6 +105,15 @@ public static class GameCourierPatch
     const int EGL_NO_LIST = 64;
     const int EGL_BACKUP = 65;
     const int DLC_ENABLED = 66;
+    const int WS_HEADER = 67;
+    const int WS_LIST_BROKEN = 68;
+    const int WS_MISSING = 69;
+    const int WS_COPYING = 70;
+    const int WS_BAD_FILE = 71;
+    const int WS_ACF_UPDATED = 72;
+    const int WS_ACF_CREATED = 73;
+    const int WS_DONE = 74;
+    const int WS_CAN_DELETE = 75;
     static readonly string[] Langs = { "en", "ru", "uk", "pl" };
     static readonly string[][] Texts = {
         new string[] {
@@ -171,6 +184,15 @@ public static class GameCourierPatch
             "Epic Games Launcher has no list of installed games yet (installations.jsonl in {0}). Start the launcher, sign in, close it and run this file again. If that does not help, use the backup way from the app's instructions.",
             "A copy of the launcher's game list: {0}\nIf something goes wrong, close the launcher and copy it back as {1}",
             "DLC switched on in Steam: {0}.",
+            "Steam Workshop items for “{0}”: {1}",
+            "workshop.txt is incomplete or damaged. Copy the folder from the phone again.",
+            "The file {0} is missing or incomplete: the folder was not copied completely. Copy it from the phone again. Nothing has been changed.",
+            "Copying and checking the items",
+            "The file {0} differs from the item on Steam: it was copied with errors. Copy the folder from the phone again. Nothing has been changed.",
+            "{0} updated (copy of the old one: {1}).",
+            "{0} created.",
+            "Done! Workshop items installed: {0}. Start Steam.",
+            "This folder can be deleted now.",
         },
         new string[] {
             "Установить обновление.bat",
@@ -240,6 +262,15 @@ public static class GameCourierPatch
             "У Epic Games Launcher ещё нет списка установленных игр (installations.jsonl в {0}). Запустите лаунчер, войдите в аккаунт, закройте его и снова запустите этот файл. Если не поможет — используйте запасной способ из инструкции в приложении.",
             "Копия списка игр лаунчера: {0}\nЕсли что-то пойдёт не так, закройте лаунчер и скопируйте её обратно как {1}",
             "DLC включены в Steam: {0}.",
+            "Предметы мастерской Steam для «{0}»: {1}",
+            "workshop.txt неполный или повреждён. Скопируйте папку с телефона ещё раз.",
+            "Файла {0} нет или он неполный: папка скопировалась не целиком. Скопируйте её с телефона ещё раз. Ничего не изменено.",
+            "Копирую и проверяю предметы",
+            "Файл {0} отличается от предмета в Steam: он скопировался с ошибками. Скопируйте папку с телефона ещё раз. Ничего не изменено.",
+            "{0} обновлён (копия старого: {1}).",
+            "{0} создан.",
+            "Готово! Установлено предметов мастерской: {0}. Запускайте Steam.",
+            "Эту папку теперь можно удалить.",
         },
         new string[] {
             "Встановити оновлення.bat",
@@ -309,6 +340,15 @@ public static class GameCourierPatch
             "У Epic Games Launcher ще немає списку встановлених ігор (installations.jsonl у {0}). Запустіть лаунчер, увійдіть в акаунт, закрийте його і знову запустіть цей файл. Якщо не допоможе — скористайтеся запасним способом з інструкції в застосунку.",
             "Копія списку ігор лаунчера: {0}\nЯкщо щось піде не так, закрийте лаунчер і скопіюйте її назад як {1}",
             "DLC увімкнено в Steam: {0}.",
+            "Предмети майстерні Steam для «{0}»: {1}",
+            "workshop.txt неповний або пошкоджений. Скопіюйте папку з телефона ще раз.",
+            "Файлу {0} немає або він неповний: папка скопіювалася не повністю. Скопіюйте її з телефона ще раз. Нічого не змінено.",
+            "Копіюю і перевіряю предмети",
+            "Файл {0} відрізняється від предмета в Steam: він скопіювався з помилками. Скопіюйте папку з телефона ще раз. Нічого не змінено.",
+            "{0} оновлено (копія старого: {1}).",
+            "{0} створено.",
+            "Готово! Встановлено предметів майстерні: {0}. Запускайте Steam.",
+            "Цю папку тепер можна видалити.",
         },
         new string[] {
             "Zainstaluj aktualizację.bat",
@@ -378,6 +418,15 @@ public static class GameCourierPatch
             "Epic Games Launcher nie ma jeszcze listy zainstalowanych gier (installations.jsonl w {0}). Uruchom launcher, zaloguj się, zamknij go i ponownie uruchom ten plik. Jeśli to nie pomoże, użyj sposobu zapasowego z instrukcji w aplikacji.",
             "Kopia listy gier launchera: {0}\nJeśli coś pójdzie nie tak, zamknij launcher i skopiuj ją z powrotem jako {1}",
             "DLC włączone w Steam: {0}.",
+            "Przedmioty z Warsztatu Steam dla „{0}”: {1}",
+            "workshop.txt jest niepełny lub uszkodzony. Skopiuj folder z telefonu jeszcze raz.",
+            "Brak pliku {0} lub jest niepełny: folder nie skopiował się w całości. Skopiuj go z telefonu jeszcze raz. Nic nie zostało zmienione.",
+            "Kopiuję i sprawdzam przedmioty",
+            "Plik {0} różni się od przedmiotu w Steam: skopiował się z błędami. Skopiuj folder z telefonu jeszcze raz. Nic nie zostało zmienione.",
+            "{0} zaktualizowany (kopia starego: {1}).",
+            "{0} utworzony.",
+            "Gotowe! Zainstalowano przedmiotów z Warsztatu: {0}. Uruchom Steam.",
+            "Ten folder można teraz usunąć.",
         },
     };
     // @@STRINGS-END
@@ -436,6 +485,7 @@ public static class GameCourierPatch
         if (dir == null) dir = AppDomain.CurrentDomain.BaseDirectory;
         dir = Path.GetFullPath(dir);
         if (egl) return AddToEpicLauncher(dir, eglDataArg, eglNewDataArg);
+        if (File.Exists(Path.Combine(dir, "workshop.txt"))) return InstallWorkshop(dir, steamappsArg);
 
         Plan plan = ReadPlan(Path.Combine(dir, "patch.txt"));
         Console.WriteLine(F(HEADER, plan.Name, plan.FromBuild, plan.ToBuild));
@@ -1239,6 +1289,191 @@ public static class GameCourierPatch
             if (!string.IsNullOrEmpty(l) && !string.Equals(l, plan.LangTo, StringComparison.OrdinalIgnoreCase)) return l;
         }
         return null;
+    }
+
+    // ------------------------------------------------------------ workshop
+
+    static int InstallWorkshop(string dir, string steamappsArg)
+    {
+        string appId = null, name = null, account = null;
+        List<WsItem> items = new List<WsItem>();
+        Dictionary<string, WsItem> byId = new Dictionary<string, WsItem>();
+        bool end = false;
+        foreach (string raw in File.ReadAllLines(Path.Combine(dir, "workshop.txt"), Encoding.UTF8))
+        {
+            if (raw.Length == 0) continue;
+            string[] f = raw.Split('\t');
+            switch (f[0])
+            {
+                case "GAMECOURIER-WORKSHOP": if (f[1] != "1") throw new PatchError(F(FORMAT, f[1])); break;
+                case "APP": appId = f[1]; name = f.Length > 3 ? f[3] : f[2]; break;
+                case "ACCOUNT": account = f[1]; break;
+                case "ITEM":
+                {
+                    WsItem it = new WsItem();
+                    it.Id = f[1]; it.Manifest = f[2]; it.TimeUpdated = f[3]; it.Size = long.Parse(f[4]); it.Title = f.Length > 5 ? f[5] : f[1];
+                    items.Add(it); byId[it.Id] = it;
+                    break;
+                }
+                case "F": { WsFile w = new WsFile(); w.Size = long.Parse(f[2]); w.Sha = f[3]; w.Path = Safe(f[4]); byId[f[1]].Files.Add(w); break; }
+                case "D": byId[f[1]].Dirs.Add(Safe(f[2])); break;
+                case "END": end = true; break;
+            }
+        }
+        if (!end || appId == null) throw new PatchError(T(WS_LIST_BROKEN));
+        Console.WriteLine(F(WS_HEADER, name, items.Count));
+        foreach (WsItem it in items) Console.WriteLine("  " + it.Title + " (" + it.Id + ", " + Size(it.Size) + ")");
+        Console.WriteLine();
+        string steamapps = FindSteamapps(appId, steamappsArg);
+        Console.WriteLine(F(LIBRARY, steamapps));
+        WaitForSteamToClose();
+
+        string wsRoot = Path.Combine(steamapps, "workshop");
+        string content = Path.Combine(Path.Combine(wsRoot, "content"), appId);
+        long need = 64L << 20, total = 0;
+        foreach (WsItem it in items) foreach (WsFile w in it.Files)
+        {
+            string src = Path.Combine(Path.Combine(dir, it.Id), w.Path);
+            if (!File.Exists(src) || new FileInfo(src).Length != w.Size) throw new PatchError(F(WS_MISSING, Path.Combine(it.Id, w.Path)));
+            need += w.Size; total += w.Size;
+        }
+        try
+        {
+            long free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(steamapps))).AvailableFreeSpace;
+            if (free < need) throw new PatchError(F(NO_SPACE, Path.GetPathRoot(Path.GetFullPath(steamapps)), Size(need), Size(free)));
+        }
+        catch (PatchError) { throw; }
+        catch (Exception) { }
+        Directory.CreateDirectory(content);
+
+        // 1. Every item is copied next to its place and checked file by file; nothing installed changes until all are right.
+        long done = 0;
+        try
+        {
+            foreach (WsItem it in items)
+            {
+                string tmp = Path.Combine(content, it.Id + ".sdlnew");
+                if (Directory.Exists(tmp)) DeleteTree(tmp);
+                Directory.CreateDirectory(tmp);
+                foreach (string d in it.Dirs) Directory.CreateDirectory(Path.Combine(tmp, d));
+                foreach (WsFile w in it.Files)
+                {
+                    string src = Path.Combine(Path.Combine(dir, it.Id), w.Path), dst = Path.Combine(tmp, w.Path);
+                    Directory.CreateDirectory(Path.GetDirectoryName(dst));
+                    string got = CopyHashed(src, dst, done, total);
+                    done += w.Size;
+                    if (w.Sha != "-" && got != w.Sha) throw new PatchError(F(WS_BAD_FILE, Path.Combine(it.Id, w.Path)));
+                }
+            }
+            Progress(T(WS_COPYING), total, total);
+            Console.WriteLine();
+        }
+        catch
+        {
+            foreach (WsItem it in items) { string tmp = Path.Combine(content, it.Id + ".sdlnew"); try { if (Directory.Exists(tmp)) DeleteTree(tmp); } catch { } }
+            throw;
+        }
+
+        // 2. The checked copies take the place of the old versions.
+        foreach (WsItem it in items)
+        {
+            string target = Path.Combine(content, it.Id), tmp = target + ".sdlnew", old = target + ".sdlold";
+            if (Directory.Exists(old)) DeleteTree(old);
+            if (Directory.Exists(target)) Directory.Move(target, old);
+            Directory.Move(tmp, target);
+            try { if (Directory.Exists(old)) DeleteTree(old); }
+            catch (Exception e) { Console.WriteLine(F(DELETE_FAILED, old, e.Message)); }
+        }
+
+        // 3. Steam's list of the game's Workshop items.
+        UpdateWorkshopAcf(wsRoot, appId, account, items, dir);
+        Console.WriteLine();
+        Console.WriteLine(F(WS_DONE, items.Count));
+        Console.WriteLine(T(WS_CAN_DELETE));
+        return 0;
+    }
+
+    /** Copies a file and returns the SHA-1 of what was written, read back from the disk. */
+    static string CopyHashed(string src, string dst, long doneBefore, long total)
+    {
+        byte[] buf = new byte[1 << 20];
+        using (FileStream i = new FileStream(src, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (FileStream o = new FileStream(dst, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            int n;
+            long copied = 0;
+            while ((n = i.Read(buf, 0, buf.Length)) > 0)
+            {
+                o.Write(buf, 0, n);
+                copied += n;
+                if ((copied & ((64L << 20) - 1)) < n) Progress(T(WS_COPYING), doneBefore + copied, total);
+            }
+        }
+        using (FileStream r = new FileStream(dst, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (SHA1 sha = SHA1.Create())
+            return Hex(sha.ComputeHash(r));
+    }
+
+    static void DeleteTree(string d)
+    {
+        foreach (string f in Directory.GetFiles(d, "*", SearchOption.AllDirectories)) ClearReadOnly(f);
+        Directory.Delete(d, true);
+    }
+
+    static Vdf Section(Vdf parent, string name)
+    {
+        Vdf s = parent.Get(name);
+        if (s == null) { s = new Vdf(name, null); parent.Children.Add(s); }
+        return s;
+    }
+
+    static void UpdateWorkshopAcf(string wsRoot, string appId, string account, List<WsItem> items, string dir)
+    {
+        string path = Path.Combine(wsRoot, "appworkshop_" + appId + ".acf");
+        string now = ((long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds).ToString();
+        Vdf acf;
+        string backup = null;
+        if (File.Exists(path))
+        {
+            backup = Path.Combine(dir, "appworkshop_" + appId + ".acf.backup");
+            if (!File.Exists(backup)) File.Copy(path, backup);
+            acf = Vdf.Parse(File.ReadAllText(path, Encoding.UTF8));
+        }
+        else
+        {
+            acf = new Vdf("AppWorkshop", null);
+            acf.Set("appid", appId);
+            acf.Set("SizeOnDisk", "0");
+            acf.Set("NeedsUpdate", "0");
+            acf.Set("NeedsDownload", "0");
+            acf.Set("TimeLastUpdated", "0");
+            acf.Set("TimeLastAppRan", "0");
+        }
+        Vdf inst = Section(acf, "WorkshopItemsInstalled"), det = Section(acf, "WorkshopItemDetails");
+        foreach (WsItem it in items)
+        {
+            Vdf e = Section(inst, it.Id);
+            e.Set("size", it.Size.ToString());
+            e.Set("timeupdated", it.TimeUpdated);
+            e.Set("manifest", it.Manifest);
+            Vdf d = Section(det, it.Id);
+            d.Set("manifest", it.Manifest);
+            d.Set("timeupdated", it.TimeUpdated);
+            d.Set("timetouched", now);
+            if (account != null) d.Set("subscribedby", account);
+            d.Set("latest_timeupdated", it.TimeUpdated);
+            d.Set("latest_manifest", it.Manifest);
+        }
+        long sum = 0;
+        foreach (Vdf e in inst.Children) { long v; if (long.TryParse(e.Str("size"), out v)) sum += v; }
+        acf.Set("SizeOnDisk", sum.ToString());
+        acf.Set("TimeLastUpdated", now);
+        Directory.CreateDirectory(wsRoot);
+        string tmp = path + ".sdlnew";
+        File.WriteAllText(tmp, acf.ToText(), new UTF8Encoding(false));
+        if (File.Exists(path)) { ClearReadOnly(path); File.Replace(tmp, path, null); }
+        else File.Move(tmp, path);
+        Console.WriteLine(backup != null ? F(WS_ACF_UPDATED, Path.GetFileName(path), Path.GetFileName(backup)) : F(WS_ACF_CREATED, Path.GetFileName(path)));
     }
 
     // ---------------------------------------------------------------- misc

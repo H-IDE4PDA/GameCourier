@@ -61,6 +61,10 @@ public final class Library {
         public final List<Dlc> dlcs = new ArrayList<>();
         /** DLC of the game with nothing of their own to download (their content is usually in the game's files). */
         public int dlcWithoutFiles;
+        /** Depot that carries the game's Workshop items (appinfo depots/workshopdepot); 0: the app's own id. */
+        public int workshopDepot;
+        /** The game has a Steam Workshop (appinfo common/workshop_visible). */
+        public boolean hasWorkshop;
     }
 
     private final CMClient cm;
@@ -220,6 +224,8 @@ public final class Library {
         if (d.installDir == null || d.installDir.trim().isEmpty()) d.installDir = sanitize(d.name);
         KV depots = info.get("depots");
         d.buildId = depots.get("branches").get("public").num("buildid", 0);
+        d.workshopDepot = (int) depots.num("workshopdepot", 0);
+        d.hasWorkshop = info.get("common").bool("workshop_visible");
         Set<String> langs = new LinkedHashSet<>();
         for (KV c : depots.children) {
             int id;

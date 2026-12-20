@@ -64,6 +64,11 @@ public final class DownloadService extends Service {
         return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "SteamUpdates");
     }
 
+    /** Folder in Download/SteamUpdates for a game's Workshop items. */
+    public static String workshopFolderName(Library.AppDetails app) {
+        return SteamPatch.sanitize(app.name) + t(S.WS_FOLDER_SUFFIX);
+    }
+
     /** Creates Download/SteamUpdates with a short hint file, so the folder is there to copy appmanifest files into. */
     public static File ensureUpdatesFolder() {
         File root = updatesRoot();
@@ -318,6 +323,7 @@ public final class DownloadService extends Service {
                 Library.AppDetails app = s.details(job.appId);
                 job.installDir = app.installDir;
                 Downloader d;
+                int workshopItems = 0;
                 if ("steam-patch".equals(job.kind)) {
                     SteamPatch.Installed from = SteamPatch.parseAcf(job.acf);
                     List<Library.Depot> targets = SteamPatch.targets(app, from, new java.util.HashSet<>(job.addDlc));
@@ -334,6 +340,21 @@ public final class DownloadService extends Service {
                     d = new Downloader(s.cm(), app, targets, from.language, root, listener);
                     d.setPatchFrom(from);
                     job.gameDir = d.patchDir().getPath();
+                } else if ("steam-workshop".equals(job.kind)) {
+                    List<com.h_ide4pda.gamecourier.core.Workshop.Item> items = new ArrayList<>();
+                    for (com.h_ide4pda.gamecourier.core.Workshop.Item it : com.h_ide4pda.gamecourier.core.Workshop.details(s.cm(), job.workshopIds)) {
+                        if (it.appId != 0 && it.appId != app.appId) { Log.w("Workshop item " + it.id + " is for app " + it.appId + ", skipped"); continue; }
+                        if (!it.downloadable()) { Log.w("Workshop item " + it.id + " cannot be downloaded: result " + it.result + ", manifest " + it.manifest + ", banned " + it.banned); continue; }
+                        items.add(it);
+                    }
+                    if (items.isEmpty()) throw new IOException(t(S.WS_NOTHING));
+                    File root = ensureUpdatesFolder();
+                    if (!root.isDirectory()) throw new IOException(t(S.SVC_005) + root);
+                    workshopItems = items.size();
+                    d = new Downloader(s.cm(), app, new ArrayList<Library.Depot>(), job.language, root, listener);
+                    File dir = new File(root, workshopFolderName(app));
+                    d.setWorkshop(items, dir);
+                    job.gameDir = dir.getPath();
                 } else {
                     List<Library.Depot> depots = new ArrayList<>();
                     for (int id : job.depotIds) {
@@ -349,6 +370,8 @@ public final class DownloadService extends Service {
                 if (job.cancel || q.paused() || netLost) d.stop();
                 d.run();
                 stopped = d.isStopped();
+                if ("steam-workshop".equals(job.kind) && !d.isStopped())
+                    job.patchSummary = com.h_ide4pda.gamecourier.core.I18n.f(S.SVC_WS_DONE, workshopItems, MainActivity.size(d.workshopBytes()));
                 SteamPatch.Plan plan = d.lastPlan();
                 if (plan != null) {
                     job.patchSummary = t(S.SVC_013) + plan.changedFiles + " (" + MainActivity.size(plan.changedBytes) + ")"

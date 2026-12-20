@@ -2689,3 +2689,243 @@ en = DLC switched on in Steam: {0}.
 ru = DLC включены в Steam: {0}.
 uk = DLC увімкнено в Steam: {0}.
 pl = DLC włączone w Steam: {0}.
+
+[pc_ws_header]
+en = Steam Workshop items for “{0}”: {1}
+ru = Предметы мастерской Steam для «{0}»: {1}
+uk = Предмети майстерні Steam для «{0}»: {1}
+pl = Przedmioty z Warsztatu Steam dla „{0}”: {1}
+
+[pc_ws_list_broken]
+en = workshop.txt is incomplete or damaged. Copy the folder from the phone again.
+ru = workshop.txt неполный или повреждён. Скопируйте папку с телефона ещё раз.
+uk = workshop.txt неповний або пошкоджений. Скопіюйте папку з телефона ще раз.
+pl = workshop.txt jest niepełny lub uszkodzony. Skopiuj folder z telefonu jeszcze raz.
+
+[pc_ws_missing]
+en = The file {0} is missing or incomplete: the folder was not copied completely. Copy it from the phone again. Nothing has been changed.
+ru = Файла {0} нет или он неполный: папка скопировалась не целиком. Скопируйте её с телефона ещё раз. Ничего не изменено.
+uk = Файлу {0} немає або він неповний: папка скопіювалася не повністю. Скопіюйте її з телефона ще раз. Нічого не змінено.
+pl = Brak pliku {0} lub jest niepełny: folder nie skopiował się w całości. Skopiuj go z telefonu jeszcze raz. Nic nie zostało zmienione.
+
+[pc_ws_copying]
+en = Copying and checking the items
+ru = Копирую и проверяю предметы
+uk = Копіюю і перевіряю предмети
+pl = Kopiuję i sprawdzam przedmioty
+
+[pc_ws_bad_file]
+en = The file {0} differs from the item on Steam: it was copied with errors. Copy the folder from the phone again. Nothing has been changed.
+ru = Файл {0} отличается от предмета в Steam: он скопировался с ошибками. Скопируйте папку с телефона ещё раз. Ничего не изменено.
+uk = Файл {0} відрізняється від предмета в Steam: він скопіювався з помилками. Скопіюйте папку з телефона ще раз. Нічого не змінено.
+pl = Plik {0} różni się od przedmiotu w Steam: skopiował się z błędami. Skopiuj folder z telefonu jeszcze raz. Nic nie zostało zmienione.
+
+[pc_ws_acf_updated]
+en = {0} updated (copy of the old one: {1}).
+ru = {0} обновлён (копия старого: {1}).
+uk = {0} оновлено (копія старого: {1}).
+pl = {0} zaktualizowany (kopia starego: {1}).
+
+[pc_ws_acf_created]
+en = {0} created.
+ru = {0} создан.
+uk = {0} створено.
+pl = {0} utworzony.
+
+[pc_ws_done]
+en = Done! Workshop items installed: {0}. Start Steam.
+ru = Готово! Установлено предметов мастерской: {0}. Запускайте Steam.
+uk = Готово! Встановлено предметів майстерні: {0}. Запускайте Steam.
+pl = Gotowe! Zainstalowano przedmiotów z Warsztatu: {0}. Uruchom Steam.
+
+[pc_ws_can_delete]
+en = This folder can be deleted now.
+ru = Эту папку теперь можно удалить.
+uk = Цю папку тепер можна видалити.
+pl = Ten folder można teraz usunąć.
+
+[file_bat_workshop]
+en = Install Workshop items.bat
+ru = Установить предметы мастерской.bat
+uk = Встановити предмети майстерні.bat
+pl = Zainstaluj przedmioty z Warsztatu.bat
+
+[ws_no_access]
+en = Steam does not give access to this game’s Workshop files: the game is not on the account.
+ru = Steam не даёт доступ к файлам мастерской этой игры: игры нет на аккаунте.
+uk = Steam не дає доступу до файлів майстерні цієї гри: гри немає на акаунті.
+pl = Steam nie daje dostępu do plików Warsztatu tej gry: gry nie ma na koncie.
+
+[ui_ws_open]
+en = Workshop…
+ru = Мастерская…
+uk = Майстерня…
+pl = Warsztat…
+
+[ui_ws_title]
+en = Workshop
+ru = Мастерская
+uk = Майстерня
+pl = Warsztat
+
+[ui_ws_how]
+en = Here are the items of this game you are subscribed to on Steam. Subscribe in the Steam app or on the Workshop page, then come back. To see what the computer already has, copy steamapps\\workshop\\appworkshop_%d.acf from it into Download/SteamUpdates.
+ru = Здесь предметы этой игры, на которые вы подписаны в Steam. Подпишитесь в приложении Steam или на странице мастерской и вернитесь сюда. Чтобы видеть, что уже есть на компьютере, скопируйте с него steamapps\\workshop\\appworkshop_%d.acf в Download/SteamUpdates.
+uk = Тут предмети цієї гри, на які ви підписані в Steam. Підпишіться в застосунку Steam або на сторінці майстерні й поверніться сюди. Щоб бачити, що вже є на комп’ютері, скопіюйте з нього steamapps\\workshop\\appworkshop_%d.acf у Download/SteamUpdates.
+pl = Tu są przedmioty tej gry, które subskrybujesz w Steam. Zasubskrybuj je w aplikacji Steam lub na stronie Warsztatu i wróć tutaj. Aby widzieć, co jest już na komputerze, skopiuj z niego steamapps\\workshop\\appworkshop_%d.acf do Download/SteamUpdates.
+
+[ui_ws_loading]
+en = Loading your subscriptions…
+ru = Загружаю подписки…
+uk = Завантажую підписки…
+pl = Wczytuję subskrypcje…
+
+[ui_ws_pc_found]
+en = %1$s from the computer: %2$d items installed.
+ru = %1$s с компьютера: установлено предметов: %2$d.
+uk = %1$s з комп’ютера: встановлено предметів: %2$d.
+pl = %1$s z komputera: zainstalowane przedmioty: %2$d.
+
+[ui_ws_pc_none]
+en = There is no %s in Download/SteamUpdates: what the computer already has is unknown, so nothing is ticked.
+ru = В Download/SteamUpdates нет %s: неизвестно, что уже есть на компьютере, поэтому ничего не отмечено.
+uk = У Download/SteamUpdates немає %s: невідомо, що вже є на комп’ютері, тому нічого не позначено.
+pl = W Download/SteamUpdates nie ma %s: nie wiadomo, co już jest na komputerze, więc nic nie jest zaznaczone.
+
+[ui_ws_pc_bad]
+en = %s could not be read.
+ru = Не удалось прочитать %s.
+uk = Не вдалося прочитати %s.
+pl = Nie udało się odczytać %s.
+
+[ui_ws_subs]
+en = Subscriptions: %d
+ru = Подписок: %d
+uk = Підписок: %d
+pl = Subskrypcje: %d
+
+[ui_ws_no_subs]
+en = The account has no subscriptions to this game’s items. Subscribe in the Steam app or add an item by link below.
+ru = На аккаунте нет подписок на предметы этой игры. Подпишитесь в приложении Steam или добавьте предмет по ссылке ниже.
+uk = На акаунті немає підписок на предмети цієї гри. Підпишіться в застосунку Steam або додайте предмет за посиланням нижче.
+pl = Na koncie nie ma subskrypcji przedmiotów tej gry. Zasubskrybuj je w aplikacji Steam lub dodaj przedmiot z linku poniżej.
+
+[ui_ws_subs_failed]
+en = Could not get the subscriptions: 
+ru = Не удалось получить подписки: 
+uk = Не вдалося отримати підписки: 
+pl = Nie udało się pobrać subskrypcji: 
+
+[ui_ws_on_pc]
+en =  · on the computer
+ru =  · на компьютере
+uk =  · на комп’ютері
+pl =  · na komputerze
+
+[ui_ws_missing]
+en =  · not on the computer
+ru =  · нет на компьютере
+uk =  · немає на комп’ютері
+pl =  · brak na komputerze
+
+[ui_ws_outdated]
+en =  · update available
+ru =  · есть обновление
+uk =  · є оновлення
+pl =  · jest aktualizacja
+
+[ui_ws_unsupported]
+en =  · cannot be downloaded
+ru =  · не скачивается
+uk =  · не завантажується
+pl =  · nie da się pobrać
+
+[ui_ws_not_subscribed]
+en =  · not subscribed: subscribe in Steam too
+ru =  · нет подписки: подпишитесь и в Steam
+uk =  · немає підписки: підпишіться і в Steam
+pl =  · brak subskrypcji: zasubskrybuj też w Steam
+
+[ui_ws_add_title]
+en = Add by link
+ru = Добавить по ссылке
+uk = Додати за посиланням
+pl = Dodaj z linku
+
+[ui_ws_add_hint]
+en = Workshop item link or number
+ru = Ссылка на предмет мастерской или его номер
+uk = Посилання на предмет майстерні або його номер
+pl = Link do przedmiotu z Warsztatu lub jego numer
+
+[ui_ws_add]
+en = Add
+ru = Добавить
+uk = Додати
+pl = Dodaj
+
+[ui_ws_bad_link]
+en = There is no item number in the link.
+ru = В ссылке не найден номер предмета.
+uk = У посиланні не знайдено номер предмета.
+pl = W linku nie ma numeru przedmiotu.
+
+[ui_ws_not_found]
+en = Steam does not know this item, or it is hidden.
+ru = Steam не знает такого предмета, или он скрыт.
+uk = Steam не знає такого предмета, або його приховано.
+pl = Steam nie zna tego przedmiotu lub jest on ukryty.
+
+[ui_ws_other_game]
+en = This item is for another game.
+ru = Этот предмет для другой игры.
+uk = Цей предмет для іншої гри.
+pl = Ten przedmiot jest do innej gry.
+
+[ui_ws_chosen]
+en = Ticked: %1$d, %2$s
+ru = Отмечено: %1$d, %2$s
+uk = Позначено: %1$d, %2$s
+pl = Zaznaczone: %1$d, %2$s
+
+[ui_ws_go]
+en = Download ticked items
+ru = Скачать отмеченные
+uk = Завантажити позначені
+pl = Pobierz zaznaczone
+
+[ui_ws_job]
+en =  — Workshop
+ru =  — мастерская
+uk =  — майстерня
+pl =  — Warsztat
+
+[ui_ws_kind]
+en = Workshop for the computer
+ru = мастерская для компьютера
+uk = майстерня для комп’ютера
+pl = Warsztat dla komputera
+
+[ui_ws_done]
+en = Done! The items are in Download/SteamUpdates/%1$s.\n%2$s\n\nOn the computer:\n1. Copy this whole folder from the phone to the computer, anywhere.\n2. Close Steam completely: icon next to the clock → right-click → “Exit Steam”.\n3. Run “Install Workshop items.bat” in the folder. It finds the game, copies the items into its Workshop folder, checks every file and adds the items to Steam’s Workshop list. If anything does not match, nothing changes.\n4. Start Steam.\n\nThe items must be among the subscriptions of the same Steam account as on the computer.
+ru = Готово! Предметы лежат в Download/SteamUpdates/%1$s.\n%2$s\n\nНа компьютере:\n1. Скопируйте эту папку с телефона на компьютер целиком, куда угодно.\n2. Закройте Steam полностью: значок у часов → правой кнопкой → «Выход».\n3. Запустите в папке «Установить предметы мастерской.bat». Он найдёт игру, скопирует предметы в её мастерскую, проверит каждый файл и запишет предметы в список мастерской Steam. Если что-то не сойдётся, ничего не изменится.\n4. Запустите Steam.\n\nПредметы должны быть в подписках того же аккаунта Steam, что и на компьютере.
+uk = Готово! Предмети лежать у Download/SteamUpdates/%1$s.\n%2$s\n\nНа комп’ютері:\n1. Скопіюйте цю папку з телефона на комп’ютер повністю, куди завгодно.\n2. Повністю закрийте Steam: значок біля годинника → правою кнопкою → вихід зі Steam.\n3. Запустіть у папці «Встановити предмети майстерні.bat». Він знайде гру, скопіює предмети в її майстерню, перевірить кожен файл і запише предмети до списку майстерні Steam. Якщо щось не збіжиться, нічого не зміниться.\n4. Запустіть Steam.\n\nПредмети мають бути в підписках того самого акаунта Steam, що й на комп’ютері.
+pl = Gotowe! Przedmioty są w Download/SteamUpdates/%1$s.\n%2$s\n\nNa komputerze:\n1. Skopiuj cały ten folder z telefonu na komputer, w dowolne miejsce.\n2. Całkowicie zamknij Steam: ikona obok zegara → prawy przycisk → wyjście ze Steam.\n3. Uruchom w folderze „Zainstaluj przedmioty z Warsztatu.bat”. Znajdzie grę, skopiuje przedmioty do jej Warsztatu, sprawdzi każdy plik i dopisze przedmioty do listy Warsztatu w Steam. Jeśli coś się nie zgadza, nic się nie zmieni.\n4. Uruchom Steam.\n\nPrzedmioty muszą być w subskrypcjach tego samego konta Steam co na komputerze.
+
+[ws_nothing]
+en = None of the chosen items can be downloaded now.
+ru = Ни один из выбранных предметов сейчас нельзя скачать.
+uk = Жоден із вибраних предметів зараз не можна завантажити.
+pl = Żadnego z wybranych przedmiotów nie można teraz pobrać.
+
+[ws_folder_suffix]
+en =  (Workshop)
+ru =  (мастерская)
+uk =  (майстерня)
+pl =  (Warsztat)
+
+[svc_ws_done]
+en = Workshop items: %1$d (%2$s).
+ru = Предметов мастерской: %1$d (%2$s).
+uk = Предметів майстерні: %1$d (%2$s).
+pl = Przedmiotów z Warsztatu: %1$d (%2$s).

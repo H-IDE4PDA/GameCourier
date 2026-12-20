@@ -115,6 +115,7 @@ public final class MainActivity extends Activity {
     private final int[] listPos = {0, 0}, listTop = {0, 0};
     private Library.AppDetails currentApp;
     private Runnable gameBack;
+    private Runnable workshopBack;
     private AlertDialog guardDialog;
     private Runnable poller;
 
@@ -181,6 +182,7 @@ public final class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (screen.equals("game") && gameBack != null) gameBack.run();
+        else if (screen.equals("workshop") && workshopBack != null) workshopBack.run();
         else if (screen.equals("game") || screen.equals("download") || screen.equals("epicgame") || screen.equals("updates") || screen.equals("settings")) showLibrary(false);
         else if (screen.equals("update")) showLaptopUpdates();
         else if (screen.equals("dark")) showDownload();
@@ -1206,11 +1208,13 @@ public final class MainActivity extends Activity {
                 final List<Library.Dlc> missing = SteamPatch.missingDlc(app, in);
                 ui.post(() -> {
                     if (seq != screenSeq) return;
+                    int at = 0;
+                    if (app.hasWorkshop) more.addView(button(t(S.UI_WS_OPEN), v -> showWorkshop(in, app, again)), at++);
                     // the whole game, as from the game list: when it is gone from the computer or should be downloaded anew
-                    more.addView(button(t(S.UI_PC_WHOLE), v -> showGame(app, again)), 0);
+                    more.addView(button(t(S.UI_PC_WHOLE), v -> showGame(app, again)), at++);
                     TextView wholeNote = text(t(S.UI_PC_WHOLE_NOTE), 12, false);
                     wholeNote.setAlpha(0.7f);
-                    more.addView(wholeNote, 1);
+                    more.addView(wholeNote, at);
                     if (!in.betaKey.isEmpty() && !in.betaKey.equalsIgnoreCase("public")) {
                         info.setText(t(S.UI_154) + in.betaKey + t(S.UI_155));
                         return;
@@ -1281,6 +1285,164 @@ public final class MainActivity extends Activity {
                 Log.e("Update check failed", t);
                 ui.post(() -> { if (seq == screenSeq) info.setText(t(S.UI_042) + friendlyError(t)); });
             }
+        });
+    }
+
+    /**
+     * The game's Steam Workshop: items of this game the account is subscribed to, marked with what the computer has
+     * (from its appworkshop_<appid>.acf copied into Download/SteamUpdates), and items added by link. Ticked items are
+     * downloaded into their own folder in SteamUpdates with an installer for the computer.
+     */
+    private void showWorkshop(final SteamPatch.Installed in, final Library.AppDetails app, final Runnable back) {
+        workshopBack = back;
+        LinearLayout c = column();
+        c.addView(button(t(S.UI_143), v -> back.run()));
+        c.addView(text(t(S.UI_WS_TITLE) + " · " + app.name, 22, true));
+        TextView how = text(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_HOW, app.appId), 13, false);
+        how.setAlpha(0.8f);
+        c.addView(how);
+        final TextView pcNote = text("", 13, false);
+        c.addView(pcNote);
+        final TextView status = status(14);
+        status.setText(t(S.UI_WS_LOADING));
+        c.addView(status);
+        final LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        c.addView(list);
+        c.addView(text(t(S.UI_WS_ADD_TITLE), 14, true));
+        final EditText link = new EditText(this);
+        link.setSingleLine(true);
+        link.setHint(t(S.UI_WS_ADD_HINT));
+        c.addView(link);
+        final Button add = button(t(S.UI_WS_ADD), null);
+        c.addView(add);
+        final TextView summary = text("", 14, false);
+        c.addView(summary);
+        final Button go = button(t(S.UI_WS_GO), null);
+        go.setEnabled(false);
+        c.addView(go);
+        setScreen("workshop", scroll(c));
+        final int seq = screenSeq;
+
+        final Map<Long, com.h_ide4pda.gamecourier.core.Workshop.Item> items = new LinkedHashMap<>();
+        final Map<Long, CheckBox> boxes = new LinkedHashMap<>();
+        final com.h_ide4pda.gamecourier.core.Workshop.Installed[] pc = {null};
+        final Runnable recalc = () -> {
+            long bytes = 0;
+            int n = 0;
+            for (Map.Entry<Long, CheckBox> e : boxes.entrySet()) {
+                if (!e.getValue().isChecked()) continue;
+                n++;
+                bytes += items.get(e.getKey()).fileSize;
+            }
+            summary.setText(n == 0 ? "" : com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_CHOSEN, n, size(bytes))
+                    + t(S.UI_114) + NetworkGate.label(NetworkGate.mode(this)) + t(S.UI_115));
+            go.setText(DownloadService.queue(this).busy() ? downloadLabel() : t(S.UI_WS_GO));
+            go.setEnabled(n > 0);
+        };
+        // one line per item; returns its box, or null when the item cannot be downloaded
+        final java.util.function.BiFunction<com.h_ide4pda.gamecourier.core.Workshop.Item, Boolean, CheckBox> addRow = (it, subscribed) -> {
+            CheckBox b = new CheckBox(this);
+            String state = "";
+            boolean tick = false;
+            if (!it.downloadable()) state = t(S.UI_WS_UNSUPPORTED);
+            else if (pc[0] != null) {
+                Long have = pc[0].manifests.get(it.id);
+                if (have == null) { state = t(S.UI_WS_MISSING); tick = true; }
+                else if (have != it.manifest) { state = t(S.UI_WS_OUTDATED); tick = true; }
+                else state = t(S.UI_WS_ON_PC);
+            }
+            if (!subscribed) { state += t(S.UI_WS_NOT_SUBSCRIBED); tick = it.downloadable(); }
+            b.setText(it.title + (it.fileSize > 0 ? " — " + size(it.fileSize) : "") + state);
+            b.setChecked(tick);
+            items.put(it.id, it);
+            list.addView(b);
+            if (!it.downloadable()) { b.setEnabled(false); return null; }
+            boxes.put(it.id, b);
+            b.setOnCheckedChangeListener((v, x) -> recalc.run());
+            return b;
+        };
+
+        bg.execute(() -> {
+            com.h_ide4pda.gamecourier.core.Workshop.Installed found = null;
+            String pcText;
+            File acf = new File(DownloadService.updatesRoot(), "appworkshop_" + app.appId + ".acf");
+            try {
+                if (acf.isFile()) {
+                    found = com.h_ide4pda.gamecourier.core.Workshop.parseAcf(java.nio.file.Files.readAllBytes(acf.toPath()));
+                    pcText = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_PC_FOUND, acf.getName(), found.manifests.size());
+                } else pcText = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_PC_NONE, acf.getName());
+            } catch (Exception e) {
+                Log.w("appworkshop file rejected: " + e);
+                pcText = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_PC_BAD, acf.getName());
+            }
+            String err = null;
+            List<com.h_ide4pda.gamecourier.core.Workshop.Item> subs = new ArrayList<>();
+            try {
+                subs = session.workshopSubscriptions(app.appId);
+            } catch (Throwable e) {
+                Log.e("Workshop subscriptions failed", e);
+                err = friendlyError(e);
+            }
+            final com.h_ide4pda.gamecourier.core.Workshop.Installed f = found;
+            final String pt = pcText, er = err;
+            final List<com.h_ide4pda.gamecourier.core.Workshop.Item> got = subs;
+            ui.post(() -> {
+                if (seq != screenSeq) return;
+                pc[0] = f;
+                pcNote.setText(pt);
+                if (er != null) status.setText(t(S.UI_WS_SUBS_FAILED) + er);
+                else if (got.isEmpty()) status.setText(t(S.UI_WS_NO_SUBS));
+                else status.setText(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_SUBS, got.size()));
+                for (com.h_ide4pda.gamecourier.core.Workshop.Item it : got) if (!items.containsKey(it.id)) addRow.apply(it, true);
+                recalc.run();
+            });
+        });
+
+        add.setOnClickListener(v -> {
+            final long id = com.h_ide4pda.gamecourier.core.Workshop.parseId(link.getText().toString());
+            if (id == 0) { toast(t(S.UI_WS_BAD_LINK)); return; }
+            if (boxes.containsKey(id)) { boxes.get(id).setChecked(true); link.setText(""); return; }
+            add.setEnabled(false);
+            bg.execute(() -> {
+                String problem = null;
+                com.h_ide4pda.gamecourier.core.Workshop.Item it = null;
+                try {
+                    List<com.h_ide4pda.gamecourier.core.Workshop.Item> r = session.workshopDetails(java.util.Collections.singletonList(id));
+                    it = r.isEmpty() ? null : r.get(0);
+                    if (it == null || it.result != 1) problem = t(S.UI_WS_NOT_FOUND);
+                    else if (it.appId != app.appId) problem = t(S.UI_WS_OTHER_GAME);
+                } catch (Throwable e) {
+                    problem = t(S.UI_042) + friendlyError(e);
+                }
+                final String pr = problem;
+                final com.h_ide4pda.gamecourier.core.Workshop.Item item = it;
+                ui.post(() -> {
+                    if (seq != screenSeq) return;
+                    add.setEnabled(true);
+                    if (pr != null) { toast(pr); return; }
+                    if (items.containsKey(item.id)) { CheckBox b = boxes.get(item.id); if (b != null) b.setChecked(true); }
+                    else addRow.apply(item, false);
+                    link.setText("");
+                    recalc.run();
+                });
+            });
+        });
+
+        go.setOnClickListener(v -> {
+            Job j = new Job();
+            j.kind = "steam-workshop";
+            j.appId = app.appId;
+            j.name = app.name + t(S.UI_WS_JOB);
+            j.language = in.language;
+            j.installDir = app.installDir;
+            for (Map.Entry<Long, CheckBox> e : boxes.entrySet()) {
+                if (!e.getValue().isChecked()) continue;
+                j.workshopIds.add(e.getKey());
+                j.estimate += items.get(e.getKey()).fileSize;
+            }
+            if (j.workshopIds.isEmpty()) return;
+            enqueue(j, back);
         });
     }
 
@@ -1837,13 +1999,15 @@ public final class MainActivity extends Activity {
     private static String kindLabel(Job j) {
         if ("epic".equals(j.kind)) return "Epic Games";
         if ("steam-patch".equals(j.kind)) return t(S.UI_268);
+        if ("steam-workshop".equals(j.kind)) return t(S.UI_WS_KIND);
         return "Steam";
     }
 
     private void showFinished(final Job j, final Runnable rebuild) {
         String msg;
         if (DownloadQueue.DONE.equals(j.phase)) {
-            msg = "epic".equals(j.kind) ? epicDoneHelp(j) : "steam-patch".equals(j.kind) ? patchDoneHelp(j) : steamDoneHelp(j);
+            msg = "epic".equals(j.kind) ? epicDoneHelp(j) : "steam-patch".equals(j.kind) ? patchDoneHelp(j)
+                    : "steam-workshop".equals(j.kind) ? workshopDoneHelp(j) : steamDoneHelp(j);
         } else if (DownloadQueue.CANCELLED.equals(j.phase)) {
             msg = t(S.UI_269);
         } else {
@@ -1879,6 +2043,11 @@ public final class MainActivity extends Activity {
                 + t(S.UI_286)
                 + t(S.UI_287)
                 + t(S.UI_288);
+    }
+
+    private static String workshopDoneHelp(Job st) {
+        String dir = st.gameDir != null ? new File(st.gameDir).getName() : "";
+        return com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_DONE, dir, st.patchSummary != null ? st.patchSummary : "");
     }
 
     private static String epicDoneHelp(Job st) {

@@ -115,6 +115,7 @@ public final class Downloader {
     /** Runs the whole download on the calling thread. Throws on failure; returns normally when done or stopped. */
     public void run() throws IOException {
         if (patchFrom != null) { runPatch(); return; }
+        if (workshopItems != null) { runWorkshop(); return; }
         File state = stateDir();
         if (!state.isDirectory() && !state.mkdirs()) throw new IOException("Cannot create " + state);
         File game = gameDir();
@@ -140,23 +141,58 @@ public final class Downloader {
         }
         if (manifests.isEmpty()) throw new IOException("Steam did not give access to any depot of this game");
 
+        List<Part> parts = new ArrayList<>();
+        long sizeOnDisk = 0;
+        for (Map.Entry<Library.Depot, DepotManifest> e : manifests.entrySet()) {
+            parts.add(new Part(e.getKey().depotId, keys.get(e.getKey().depotId), e.getValue(), game));
+            sizeOnDisk += filesSize(e.getValue());
+        }
+        if (!fetch(parts, state)) return;
+
+        listener.onStatus(t(S.DL_007));
+        writeAppManifest(manifests, sizeOnDisk);
+        for (File f : listOrEmpty(state)) f.delete();
+        state.delete();
+        new File(libraryRoot, ".gamecourier").delete();
+        listener.onStatus(t(S.QUEUE_010));
+        Log.i("Download complete: " + app.name);
+    }
+
+    /** The files of one manifest, written under {@code dir}. */
+    private static final class Part {
+        final int depotId;
+        final byte[] key;
+        final DepotManifest m;
+        final File dir;
+        Part(int depotId, byte[] key, DepotManifest m, File dir) { this.depotId = depotId; this.key = key; this.m = m; this.dir = dir; }
+    }
+
+    private static long filesSize(DepotManifest m) {
+        long n = 0;
+        for (DepotManifest.FileEntry f : m.files) if (!f.isDirectory() && !f.isSymlink()) n += f.size;
+        return n;
+    }
+
+    /**
+     * Downloads the files of these manifests and checks every file against its SHA-1; chunks already done in an
+     * earlier session (journals in {@code state}) are not fetched again. Returns false when stopped.
+     */
+    private boolean fetch(List<Part> parts, File state) throws IOException {
         listener.onStatus(t(S.DL_004));
         List<Job> jobs = new ArrayList<>();
         List<Journal> journals = new ArrayList<>();
-        long totalBytes = 0, doneBytesInitial = 0;
+        long totalBytes = 0, doneBytesInitial = 0, sizeOnDisk = 0;
         int totalChunks = 0, doneChunksInitial = 0;
-        long sizeOnDisk = 0;
         Map<String, Job> allJobs = new HashMap<>();
         List<Object[]> toVerify = new ArrayList<>();
-        for (Map.Entry<Library.Depot, DepotManifest> e : manifests.entrySet()) {
-            Library.Depot d = e.getKey();
-            DepotManifest m = e.getValue();
-            Journal j = new Journal(new File(state, "depot_" + d.depotId + "_" + Long.toUnsignedString(m.gid) + ".done"));
+        for (Part part : parts) {
+            DepotManifest m = part.m;
+            Journal j = new Journal(new File(state, "depot_" + part.depotId + "_" + Long.toUnsignedString(m.gid) + ".done"));
             journals.add(j);
             Map<String, Job> byChunk = new LinkedHashMap<>();
             for (DepotManifest.FileEntry f : m.files) {
-                if (stopped) return;
-                File out = safeChild(game, f.name);
+                if (stopped) { for (Journal x : journals) x.close(); return false; }
+                File out = safeChild(part.dir, f.name);
                 if (f.isDirectory()) { out.mkdirs(); continue; }
                 if (f.isSymlink()) { Log.w("Symlink skipped: " + f.name + " -> " + f.linkTarget); continue; }
                 File parent = out.getParentFile();
@@ -169,15 +205,15 @@ public final class Downloader {
                     String hex = hex(c.sha);
                     Job job = byChunk.get(hex);
                     if (job == null) {
-                        job = new Job(d.depotId, keys.get(d.depotId), c, hex, j);
+                        job = new Job(part.depotId, part.key, c, hex, j);
                         byChunk.put(hex, job);
                     }
                     job.targets.add(new Target(out, c.offset));
                 }
-                toVerify.add(new Object[]{out, f, d.depotId});
+                toVerify.add(new Object[]{out, f, part.depotId + "_" + Long.toUnsignedString(m.gid)});
             }
             for (Job job : byChunk.values()) {
-                allJobs.put(d.depotId + ":" + job.shaHex, job);
+                allJobs.put(part.depotId + "_" + Long.toUnsignedString(m.gid) + ":" + job.shaHex, job);
                 totalChunks++;
                 totalBytes += job.chunk.compressedSize;
                 if (j.done.contains(job.shaHex)) {
@@ -191,12 +227,12 @@ public final class Downloader {
 
         try {
             download(jobs, totalBytes, doneBytesInitial, totalChunks, doneChunksInitial);
-            if (stopped) return;
+            if (stopped) return false;
             // Chunks counted as done in an earlier session are trusted by the journal, so every file is
             // checked against the SHA-1 in the manifest and the chunks of a file that differs come again.
             for (int round = 0; ; round++) {
                 List<Object[]> bad = verifyFiles(toVerify);
-                if (stopped) return;
+                if (stopped) return false;
                 if (bad.isEmpty()) break;
                 if (round >= 2) throw new IOException(t(S.DL_005) + bad.size()
                         + t(S.DL_006) + ((DepotManifest.FileEntry) bad.get(0)[1]).name + ")");
@@ -211,20 +247,12 @@ public final class Downloader {
                     }
                 }
                 download(new ArrayList<>(again.values()), againBytes, 0, again.size(), 0);
-                if (stopped) return;
+                if (stopped) return false;
             }
         } finally {
             for (Journal j : journals) j.close();
         }
-        if (stopped) return;
-
-        listener.onStatus(t(S.DL_007));
-        writeAppManifest(manifests, sizeOnDisk);
-        for (File f : listOrEmpty(state)) f.delete();
-        state.delete();
-        new File(libraryRoot, ".gamecourier").delete();
-        listener.onStatus(t(S.QUEUE_010));
-        Log.i("Download complete: " + app.name);
+        return !stopped;
     }
 
     /** Compares every downloaded file with the SHA-1 in its manifest; returns {file, entry, depot} of those that differ. */
@@ -274,6 +302,109 @@ public final class Downloader {
         }
         Log.i("Verified " + files.size() + " files, " + bad.size() + " differ");
         return new ArrayList<>(bad);
+    }
+
+    // ------------------------------------------------------------- workshop
+
+    private List<Workshop.Item> workshopItems;
+    private File workshopDir;
+    private long workshopBytes;
+
+    /**
+     * Switches this downloader to Workshop items of the app: each item's files go to {@code dir}/<item id>, with
+     * workshop.txt (the list the installer works from), apply.cs and the installer's .bat.
+     */
+    public void setWorkshop(List<Workshop.Item> items, File dir) { workshopItems = items; workshopDir = dir; }
+
+    /** Bytes of the Workshop items downloaded (their files on disk). */
+    public long workshopBytes() { return workshopBytes; }
+
+    private void runWorkshop() throws IOException {
+        File dir = workshopDir;
+        File state = new File(dir, ".state");
+        if (!state.isDirectory() && !state.mkdirs()) throw new IOException("Cannot create " + state);
+        listener.onStatus(t(S.DL_001));
+        loadServers();
+        // DepotDownloader does the same: the depot is appinfo's workshopdepot, else the app's own id
+        int depot = app.workshopDepot != 0 ? app.workshopDepot : app.appId;
+        listener.onStatus(t(S.DL_002) + depot);
+        byte[] key = depotKey(depot);
+        if (key == null) throw new IOException(t(S.WS_NO_ACCESS));
+        Set<String> wanted = new HashSet<>();
+        for (Workshop.Item it : workshopItems) wanted.add(String.valueOf(it.id));
+        // items of an earlier download that are not wanted now leave the folder: it is copied to the computer whole
+        for (File f : listOrEmpty(dir)) {
+            if (f.isDirectory() && f.getName().matches("\\d+") && !wanted.contains(f.getName())) deleteTree(f);
+        }
+        List<Part> parts = new ArrayList<>();
+        Map<Part, Workshop.Item> itemOf = new LinkedHashMap<>();
+        for (Workshop.Item it : workshopItems) {
+            if (stopped) return;
+            listener.onStatus(t(S.DL_003) + it.title);
+            DepotManifest m = manifest(depot, it.manifest, key, state);
+            File itemDir = new File(dir, String.valueOf(it.id));
+            removeOtherFiles(itemDir, m);
+            Part part = new Part(depot, key, m, itemDir);
+            parts.add(part);
+            itemOf.put(part, it);
+        }
+        if (!fetch(parts, state)) return;
+
+        listener.onStatus(t(S.DL_015));
+        StringBuilder b = new StringBuilder("GAMECOURIER-WORKSHOP\t1\n");
+        b.append("APP\t").append(app.appId).append('\t').append(app.installDir).append('\t').append(SteamPatch.oneLine(app.name)).append('\n');
+        b.append("DEPOT\t").append(depot).append('\n');
+        // the account the items are installed for: Steam keeps it with each item (subscribedby)
+        if (cm.steamId() != 0) b.append("ACCOUNT\t").append(cm.steamId() & 0xFFFFFFFFL).append('\n');
+        workshopBytes = 0;
+        for (Part part : parts) {
+            Workshop.Item it = itemOf.get(part);
+            long size = filesSize(part.m);
+            workshopBytes += size;
+            b.append("ITEM\t").append(it.id).append('\t').append(Long.toUnsignedString(part.m.gid)).append('\t').append(it.timeUpdated)
+                    .append('\t').append(size).append('\t').append(SteamPatch.oneLine(it.title)).append('\n');
+            for (DepotManifest.FileEntry f : part.m.files) {
+                if (f.isSymlink()) continue;
+                if (f.isDirectory()) { b.append("D\t").append(it.id).append('\t').append(f.name).append('\n'); continue; }
+                b.append("F\t").append(it.id).append('\t').append(f.size).append('\t')
+                        .append(f.size == 0 || SteamPatch.isZero(f.shaContent) ? "-" : hex(f.shaContent)).append('\t').append(f.name).append('\n');
+            }
+        }
+        b.append("END\n");
+        writeFile(new File(dir, "workshop.txt"), b.toString().getBytes(StandardCharsets.UTF_8));
+        writeFile(new File(dir, "apply.cs"), SteamPatch.utf8(PatchTool.SOURCE));
+        for (String n : PatchTool.allNames(S.FILE_BAT_WORKSHOP)) if (!n.equals(t(S.FILE_BAT_WORKSHOP))) new File(dir, n).delete();
+        writeFile(new File(dir, t(S.FILE_BAT_WORKSHOP)), PatchTool.bat().replace("\n", "\r\n").getBytes(StandardCharsets.US_ASCII));
+        for (File f : listOrEmpty(state)) f.delete();
+        state.delete();
+        listener.onStatus(t(S.QUEUE_010));
+        Log.i("Workshop items complete: " + parts.size() + " in " + dir + ", " + workshopBytes + " bytes");
+    }
+
+    /** Files in an item's folder that its manifest no longer has (an older version downloaded before) are deleted. */
+    private static void removeOtherFiles(File itemDir, DepotManifest m) {
+        if (!itemDir.isDirectory()) return;
+        Set<String> keep = new HashSet<>();
+        for (DepotManifest.FileEntry f : m.files) keep.add(f.name.replace('\\', '/').toLowerCase(java.util.Locale.ROOT));
+        removeOther(itemDir, "", keep);
+    }
+
+    private static void removeOther(File dir, String prefix, Set<String> keep) {
+        for (File f : listOrEmpty(dir)) {
+            String rel = prefix + f.getName();
+            if (f.isDirectory()) {
+                removeOther(f, rel + "/", keep);
+                if (!keep.contains(rel.toLowerCase(java.util.Locale.ROOT))) f.delete();   // only when empty
+            } else if (!keep.contains(rel.toLowerCase(java.util.Locale.ROOT))) {
+                Log.i("Not in the item any more: " + rel);
+                f.delete();
+            }
+        }
+    }
+
+    private static void deleteTree(File f) {
+        for (File c : listOrEmpty(f)) deleteTree(c);
+        f.delete();
     }
 
     // ---------------------------------------------------------------- patch
@@ -526,11 +657,12 @@ public final class Downloader {
             } catch (SteamException e) {
                 Log.w("Manifest request code for " + depotId + ": " + e.getMessage());
             }
-            if (code == 0) throw new IOException("Steam did not issue a manifest code for depot " + depotId + " manifest " + Long.toUnsignedString(gid));
+            // A Workshop item's manifest may come without a code: the content servers then take the address without it.
+            if (code == 0 && workshopItems == null) throw new IOException("Steam did not issue a manifest code for depot " + depotId + " manifest " + Long.toUnsignedString(gid));
             IOException last = null;
             for (int attempt = 0; attempt < 6 && raw == null; attempt++) {
                 CdnServer s = pickServer();
-                String path = "/depot/" + depotId + "/manifest/" + Long.toUnsignedString(gid) + "/5/" + Long.toUnsignedString(code);
+                String path = "/depot/" + depotId + "/manifest/" + Long.toUnsignedString(gid) + "/5" + (code != 0 ? "/" + Long.toUnsignedString(code) : "");
                 try {
                     raw = DepotManifest.unzip(httpGet(s, depotId, path, -1));
                 } catch (IOException e) {

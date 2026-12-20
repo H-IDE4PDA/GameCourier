@@ -26,13 +26,14 @@ public final class DownloadQueue {
     /** What to download plus its progress. Descriptor fields are fixed; the rest is written by the worker. */
     public static final class Job {
         public int id;
-        public String kind = "steam";                  // steam, steam-patch, epic
+        public String kind = "steam";                  // steam, steam-patch, steam-workshop, epic
         public String name = "";
         public int appId;
         public String language;
         public List<Integer> depotIds = new ArrayList<>();
         public byte[] acf;                             // steam-patch: appmanifest from the computer
         public List<Integer> addDlc = new ArrayList<>();   // steam-patch: owned DLC to add to the game on the computer
+        public List<Long> workshopIds = new ArrayList<>();  // steam-workshop: the Workshop items to download
         public String epicAppName, epicNamespace, epicCatalogItemId, epicFolder, epicBuildVersion;
         public long estimate;                          // bytes on disk, 0 when not known
 
@@ -65,6 +66,7 @@ public final class DownloadQueue {
             Job j = new Job();
             j.kind = kind; j.name = name; j.appId = appId; j.language = language; j.depotIds = new ArrayList<>(depotIds);
             j.addDlc = new ArrayList<>(addDlc);
+            j.workshopIds = new ArrayList<>(workshopIds);
             j.acf = acf; j.epicAppName = epicAppName; j.epicNamespace = epicNamespace; j.epicCatalogItemId = epicCatalogItemId;
             j.epicFolder = epicFolder; j.epicBuildVersion = epicBuildVersion; j.estimate = estimate; j.installDir = installDir;
             return j;
@@ -300,6 +302,8 @@ public final class DownloadQueue {
         for (int i = 0; i < j.depotIds.size(); i++) { if (i > 0) b.append(','); b.append(j.depotIds.get(i)); }
         b.append("],\"addDlc\":[");
         for (int i = 0; i < j.addDlc.size(); i++) { if (i > 0) b.append(','); b.append(j.addDlc.get(i)); }
+        b.append("],\"workshopIds\":[");
+        for (int i = 0; i < j.workshopIds.size(); i++) { if (i > 0) b.append(','); b.append(j.workshopIds.get(i)); }
         b.append("],");
         kv(b, "acf", j.acf == null ? null : Base64.getEncoder().encodeToString(j.acf));
         kv(b, "epicAppName", j.epicAppName); kv(b, "epicNamespace", j.epicNamespace); kv(b, "epicCatalogItemId", j.epicCatalogItemId);
@@ -322,6 +326,8 @@ public final class DownloadQueue {
         if (d instanceof List) for (Object x : (List<?>) d) j.depotIds.add((int) num(x, 0));
         Object ad = m.get("addDlc");
         if (ad instanceof List) for (Object x : (List<?>) ad) j.addDlc.add((int) num(x, 0));
+        Object wi = m.get("workshopIds");
+        if (wi instanceof List) for (Object x : (List<?>) wi) j.workshopIds.add(num(x, 0));
         String acf = str(m, "acf", null);
         if (acf != null) j.acf = Base64.getDecoder().decode(acf);
         j.epicAppName = str(m, "epicAppName", null);

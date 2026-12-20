@@ -139,6 +139,17 @@ public final class SteamSession {
         return lib.details(appId);
     }
 
+    /** Workshop items of the game the account is subscribed to. */
+    public List<com.h_ide4pda.gamecourier.core.Workshop.Item> workshopSubscriptions(int appId) throws IOException {
+        ensureLoggedOn();
+        return com.h_ide4pda.gamecourier.core.Workshop.subscriptions(cm(), appId);
+    }
+
+    public List<com.h_ide4pda.gamecourier.core.Workshop.Item> workshopDetails(List<Long> ids) throws IOException {
+        ensureLoggedOn();
+        return com.h_ide4pda.gamecourier.core.Workshop.details(cm(), ids);
+    }
+
     private List<Library.Game> readCache() {
         File f = new File(ctx.getFilesDir(), "games.tsv");
         List<Library.Game> out = new ArrayList<>();

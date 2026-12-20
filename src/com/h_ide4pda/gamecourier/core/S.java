@@ -386,6 +386,37 @@ public final class S {
     public static final int UI_PC_REMOVE_ASK = 379;
     public static final int UI_PC_REMOVE_FAILED = 380;
     public static final int SVC_DLC_ADDED = 381;
+    public static final int FILE_BAT_WORKSHOP = 382;
+    public static final int WS_NO_ACCESS = 383;
+    public static final int UI_WS_OPEN = 384;
+    public static final int UI_WS_TITLE = 385;
+    public static final int UI_WS_HOW = 386;
+    public static final int UI_WS_LOADING = 387;
+    public static final int UI_WS_PC_FOUND = 388;
+    public static final int UI_WS_PC_NONE = 389;
+    public static final int UI_WS_PC_BAD = 390;
+    public static final int UI_WS_SUBS = 391;
+    public static final int UI_WS_NO_SUBS = 392;
+    public static final int UI_WS_SUBS_FAILED = 393;
+    public static final int UI_WS_ON_PC = 394;
+    public static final int UI_WS_MISSING = 395;
+    public static final int UI_WS_OUTDATED = 396;
+    public static final int UI_WS_UNSUPPORTED = 397;
+    public static final int UI_WS_NOT_SUBSCRIBED = 398;
+    public static final int UI_WS_ADD_TITLE = 399;
+    public static final int UI_WS_ADD_HINT = 400;
+    public static final int UI_WS_ADD = 401;
+    public static final int UI_WS_BAD_LINK = 402;
+    public static final int UI_WS_NOT_FOUND = 403;
+    public static final int UI_WS_OTHER_GAME = 404;
+    public static final int UI_WS_CHOSEN = 405;
+    public static final int UI_WS_GO = 406;
+    public static final int UI_WS_JOB = 407;
+    public static final int UI_WS_KIND = 408;
+    public static final int UI_WS_DONE = 409;
+    public static final int WS_NOTHING = 410;
+    public static final int WS_FOLDER_SUFFIX = 411;
+    public static final int SVC_WS_DONE = 412;
 
     static String[] en() {
         return new String[]{
@@ -771,6 +802,37 @@ public final class S {
             "Delete %s from Download/SteamUpdates on the phone? The game on the computer is not touched. If you need the game here again, copy the file once more.",
             "Could not delete the file.",
             "\nDLC added: %d. The installer switches them on in Steam.",
+            "Install Workshop items.bat",
+            "Steam does not give access to this game’s Workshop files: the game is not on the account.",
+            "Workshop…",
+            "Workshop",
+            "Here are the items of this game you are subscribed to on Steam. Subscribe in the Steam app or on the Workshop page, then come back. To see what the computer already has, copy steamapps\\workshop\\appworkshop_%d.acf from it into Download/SteamUpdates.",
+            "Loading your subscriptions…",
+            "%1$s from the computer: %2$d items installed.",
+            "There is no %s in Download/SteamUpdates: what the computer already has is unknown, so nothing is ticked.",
+            "%s could not be read.",
+            "Subscriptions: %d",
+            "The account has no subscriptions to this game’s items. Subscribe in the Steam app or add an item by link below.",
+            "Could not get the subscriptions: ",
+            " · on the computer",
+            " · not on the computer",
+            " · update available",
+            " · cannot be downloaded",
+            " · not subscribed: subscribe in Steam too",
+            "Add by link",
+            "Workshop item link or number",
+            "Add",
+            "There is no item number in the link.",
+            "Steam does not know this item, or it is hidden.",
+            "This item is for another game.",
+            "Ticked: %1$d, %2$s",
+            "Download ticked items",
+            " — Workshop",
+            "Workshop for the computer",
+            "Done! The items are in Download/SteamUpdates/%1$s.\n%2$s\n\nOn the computer:\n1. Copy this whole folder from the phone to the computer, anywhere.\n2. Close Steam completely: icon next to the clock → right-click → “Exit Steam”.\n3. Run “Install Workshop items.bat” in the folder. It finds the game, copies the items into its Workshop folder, checks every file and adds the items to Steam’s Workshop list. If anything does not match, nothing changes.\n4. Start Steam.\n\nThe items must be among the subscriptions of the same Steam account as on the computer.",
+            "None of the chosen items can be downloaded now.",
+            " (Workshop)",
+            "Workshop items: %1$d (%2$s).",
         };
     }
 
@@ -1158,6 +1220,37 @@ public final class S {
             "Удалить %s из Download/SteamUpdates на телефоне? Игру на компьютере это не затронет. Если игра снова понадобится здесь, скопируйте файл ещё раз.",
             "Не удалось удалить файл.",
             "\nДобавлено DLC: %d. Установщик включит их в Steam.",
+            "Установить предметы мастерской.bat",
+            "Steam не даёт доступ к файлам мастерской этой игры: игры нет на аккаунте.",
+            "Мастерская…",
+            "Мастерская",
+            "Здесь предметы этой игры, на которые вы подписаны в Steam. Подпишитесь в приложении Steam или на странице мастерской и вернитесь сюда. Чтобы видеть, что уже есть на компьютере, скопируйте с него steamapps\\workshop\\appworkshop_%d.acf в Download/SteamUpdates.",
+            "Загружаю подписки…",
+            "%1$s с компьютера: установлено предметов: %2$d.",
+            "В Download/SteamUpdates нет %s: неизвестно, что уже есть на компьютере, поэтому ничего не отмечено.",
+            "Не удалось прочитать %s.",
+            "Подписок: %d",
+            "На аккаунте нет подписок на предметы этой игры. Подпишитесь в приложении Steam или добавьте предмет по ссылке ниже.",
+            "Не удалось получить подписки: ",
+            " · на компьютере",
+            " · нет на компьютере",
+            " · есть обновление",
+            " · не скачивается",
+            " · нет подписки: подпишитесь и в Steam",
+            "Добавить по ссылке",
+            "Ссылка на предмет мастерской или его номер",
+            "Добавить",
+            "В ссылке не найден номер предмета.",
+            "Steam не знает такого предмета, или он скрыт.",
+            "Этот предмет для другой игры.",
+            "Отмечено: %1$d, %2$s",
+            "Скачать отмеченные",
+            " — мастерская",
+            "мастерская для компьютера",
+            "Готово! Предметы лежат в Download/SteamUpdates/%1$s.\n%2$s\n\nНа компьютере:\n1. Скопируйте эту папку с телефона на компьютер целиком, куда угодно.\n2. Закройте Steam полностью: значок у часов → правой кнопкой → «Выход».\n3. Запустите в папке «Установить предметы мастерской.bat». Он найдёт игру, скопирует предметы в её мастерскую, проверит каждый файл и запишет предметы в список мастерской Steam. Если что-то не сойдётся, ничего не изменится.\n4. Запустите Steam.\n\nПредметы должны быть в подписках того же аккаунта Steam, что и на компьютере.",
+            "Ни один из выбранных предметов сейчас нельзя скачать.",
+            " (мастерская)",
+            "Предметов мастерской: %1$d (%2$s).",
         };
     }
 
@@ -1545,6 +1638,37 @@ public final class S {
             "Видалити %s з Download/SteamUpdates на телефоні? Гру на комп’ютері це не зачепить. Якщо гра знову знадобиться тут, скопіюйте файл ще раз.",
             "Не вдалося видалити файл.",
             "\nДодано DLC: %d. Інсталятор увімкне їх у Steam.",
+            "Встановити предмети майстерні.bat",
+            "Steam не дає доступу до файлів майстерні цієї гри: гри немає на акаунті.",
+            "Майстерня…",
+            "Майстерня",
+            "Тут предмети цієї гри, на які ви підписані в Steam. Підпишіться в застосунку Steam або на сторінці майстерні й поверніться сюди. Щоб бачити, що вже є на комп’ютері, скопіюйте з нього steamapps\\workshop\\appworkshop_%d.acf у Download/SteamUpdates.",
+            "Завантажую підписки…",
+            "%1$s з комп’ютера: встановлено предметів: %2$d.",
+            "У Download/SteamUpdates немає %s: невідомо, що вже є на комп’ютері, тому нічого не позначено.",
+            "Не вдалося прочитати %s.",
+            "Підписок: %d",
+            "На акаунті немає підписок на предмети цієї гри. Підпишіться в застосунку Steam або додайте предмет за посиланням нижче.",
+            "Не вдалося отримати підписки: ",
+            " · на комп’ютері",
+            " · немає на комп’ютері",
+            " · є оновлення",
+            " · не завантажується",
+            " · немає підписки: підпишіться і в Steam",
+            "Додати за посиланням",
+            "Посилання на предмет майстерні або його номер",
+            "Додати",
+            "У посиланні не знайдено номер предмета.",
+            "Steam не знає такого предмета, або його приховано.",
+            "Цей предмет для іншої гри.",
+            "Позначено: %1$d, %2$s",
+            "Завантажити позначені",
+            " — майстерня",
+            "майстерня для комп’ютера",
+            "Готово! Предмети лежать у Download/SteamUpdates/%1$s.\n%2$s\n\nНа комп’ютері:\n1. Скопіюйте цю папку з телефона на комп’ютер повністю, куди завгодно.\n2. Повністю закрийте Steam: значок біля годинника → правою кнопкою → вихід зі Steam.\n3. Запустіть у папці «Встановити предмети майстерні.bat». Він знайде гру, скопіює предмети в її майстерню, перевірить кожен файл і запише предмети до списку майстерні Steam. Якщо щось не збіжиться, нічого не зміниться.\n4. Запустіть Steam.\n\nПредмети мають бути в підписках того самого акаунта Steam, що й на комп’ютері.",
+            "Жоден із вибраних предметів зараз не можна завантажити.",
+            " (майстерня)",
+            "Предметів майстерні: %1$d (%2$s).",
         };
     }
 
@@ -1932,6 +2056,37 @@ public final class S {
             "Usunąć %s z Download/SteamUpdates na telefonie? Gra na komputerze pozostanie bez zmian. Jeśli gra znów będzie tu potrzebna, skopiuj plik jeszcze raz.",
             "Nie udało się usunąć pliku.",
             "\nDodane DLC: %d. Instalator włączy je w Steam.",
+            "Zainstaluj przedmioty z Warsztatu.bat",
+            "Steam nie daje dostępu do plików Warsztatu tej gry: gry nie ma na koncie.",
+            "Warsztat…",
+            "Warsztat",
+            "Tu są przedmioty tej gry, które subskrybujesz w Steam. Zasubskrybuj je w aplikacji Steam lub na stronie Warsztatu i wróć tutaj. Aby widzieć, co jest już na komputerze, skopiuj z niego steamapps\\workshop\\appworkshop_%d.acf do Download/SteamUpdates.",
+            "Wczytuję subskrypcje…",
+            "%1$s z komputera: zainstalowane przedmioty: %2$d.",
+            "W Download/SteamUpdates nie ma %s: nie wiadomo, co już jest na komputerze, więc nic nie jest zaznaczone.",
+            "Nie udało się odczytać %s.",
+            "Subskrypcje: %d",
+            "Na koncie nie ma subskrypcji przedmiotów tej gry. Zasubskrybuj je w aplikacji Steam lub dodaj przedmiot z linku poniżej.",
+            "Nie udało się pobrać subskrypcji: ",
+            " · na komputerze",
+            " · brak na komputerze",
+            " · jest aktualizacja",
+            " · nie da się pobrać",
+            " · brak subskrypcji: zasubskrybuj też w Steam",
+            "Dodaj z linku",
+            "Link do przedmiotu z Warsztatu lub jego numer",
+            "Dodaj",
+            "W linku nie ma numeru przedmiotu.",
+            "Steam nie zna tego przedmiotu lub jest on ukryty.",
+            "Ten przedmiot jest do innej gry.",
+            "Zaznaczone: %1$d, %2$s",
+            "Pobierz zaznaczone",
+            " — Warsztat",
+            "Warsztat dla komputera",
+            "Gotowe! Przedmioty są w Download/SteamUpdates/%1$s.\n%2$s\n\nNa komputerze:\n1. Skopiuj cały ten folder z telefonu na komputer, w dowolne miejsce.\n2. Całkowicie zamknij Steam: ikona obok zegara → prawy przycisk → wyjście ze Steam.\n3. Uruchom w folderze „Zainstaluj przedmioty z Warsztatu.bat”. Znajdzie grę, skopiuje przedmioty do jej Warsztatu, sprawdzi każdy plik i dopisze przedmioty do listy Warsztatu w Steam. Jeśli coś się nie zgadza, nic się nie zmieni.\n4. Uruchom Steam.\n\nPrzedmioty muszą być w subskrypcjach tego samego konta Steam co na komputerze.",
+            "Żadnego z wybranych przedmiotów nie można teraz pobrać.",
+            " (Warsztat)",
+            "Przedmiotów z Warsztatu: %1$d (%2$s).",
         };
     }
 }
