@@ -1327,6 +1327,7 @@ public final class MainActivity extends Activity {
         final Map<Long, com.h_ide4pda.gamecourier.core.Workshop.Item> items = new LinkedHashMap<>();
         final Map<Long, CheckBox> boxes = new LinkedHashMap<>();
         final com.h_ide4pda.gamecourier.core.Workshop.Installed[] pc = {null};
+        final boolean[] subsKnown = {false};   // the account's subscriptions came: an item not among them is marked so
         final Runnable recalc = () -> {
             long bytes = 0;
             int n = 0;
@@ -1352,7 +1353,7 @@ public final class MainActivity extends Activity {
                 else if (have != it.manifest) { state = t(S.UI_WS_OUTDATED); tick = true; }
                 else state = t(S.UI_WS_ON_PC);
             }
-            if (!subscribed) { state += t(S.UI_WS_NOT_SUBSCRIBED); tick = it.downloadable(); }
+            if (!subscribed) state += t(S.UI_WS_NOT_SUBSCRIBED);
             b.setText(it.title + (it.fileSize > 0 ? " — " + size(it.fileSize) : "") + state);
             b.setChecked(tick);
             items.put(it.id, it);
@@ -1390,6 +1391,7 @@ public final class MainActivity extends Activity {
             ui.post(() -> {
                 if (seq != screenSeq) return;
                 pc[0] = f;
+                subsKnown[0] = er == null;
                 pcNote.setText(pt);
                 if (er != null) status.setText(t(S.UI_WS_SUBS_FAILED) + er);
                 else if (got.isEmpty()) status.setText(t(S.UI_WS_NO_SUBS));
@@ -1421,8 +1423,9 @@ public final class MainActivity extends Activity {
                     if (seq != screenSeq) return;
                     add.setEnabled(true);
                     if (pr != null) { toast(pr); return; }
-                    if (items.containsKey(item.id)) { CheckBox b = boxes.get(item.id); if (b != null) b.setChecked(true); }
-                    else addRow.apply(item, false);
+                    CheckBox b = items.containsKey(item.id) ? boxes.get(item.id) : addRow.apply(item, !subsKnown[0]);
+                    if (b != null) b.setChecked(true);
+                    else toast(t(S.UI_WS_UNSUPPORTED).replace(" · ", ""));
                     link.setText("");
                     recalc.run();
                 });
