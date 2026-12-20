@@ -378,6 +378,13 @@ public class PatchTest {
         check("old-format plan: nothing downloaded again, plan replaced", Log.dump().contains("its plan now names the depot of each file")
                 && sha1(Files.readAllBytes(bothData.toPath())).equals(dataSha) && bothData.lastModified() == dataTime
                 && new String(Files.readAllBytes(new File(bothDir, "patch.txt").toPath()), StandardCharsets.UTF_8).equals(bothPlan));
+        // the plan of the previous build had the depot of each file, but no optional-DLC flag: kept as well
+        Files.write(new File(bothDir, "patch.txt").toPath(), bothPlan.replaceAll("(?m)^(DEPOT(\t[^\t\n]*){5})\t[01]$", "$1").getBytes(StandardCharsets.UTF_8));
+        Downloader again3 = new Downloader(cm, app2, t777, in777.language, new File(work, "updates-777-dlc"), quiet());
+        again3.setPatchFrom(in777);
+        again3.run();
+        check("plan without optional flags: nothing downloaded again, plan replaced", sha1(Files.readAllBytes(bothData.toPath())).equals(dataSha)
+                && bothData.lastModified() == dataTime && new String(Files.readAllBytes(new File(bothDir, "patch.txt").toPath()), StandardCharsets.UTF_8).equals(bothPlan));
         // a computer at 778 without the DLC
         File newer = new File(work, "laptop-778-nodlc");
         new Downloader(cm, app2, noDlc, "russian", newer, quiet()).run();

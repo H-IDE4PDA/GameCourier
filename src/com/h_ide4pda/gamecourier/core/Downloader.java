@@ -556,7 +556,7 @@ public final class Downloader {
                 listener.onStatus(t(S.QUEUE_010));
                 return;
             }
-            if (planFile.isFile() && data.isFile() && data.length() == plan.dataSize && sha1Hex(planFile).equals(sha1WithoutDepots(planNew))) {
+            if (planFile.isFile() && data.isFile() && data.length() == plan.dataSize && olderPlanFormat(planFile, planNew)) {
                 // The same update, downloaded by an app whose plan did not say which depot each file is from: the data
                 // stays, only the plan and the installer are replaced (the installer can then install a DLC alone).
                 Log.i("This update is already downloaded in " + dir + "; its plan now names the depot of each file");
@@ -625,14 +625,23 @@ public final class Downloader {
     private SteamPatch.Plan lastPlan;
     public SteamPatch.Plan lastPlan() { return lastPlan; }
 
-    /** SHA-1 of a plan as an app before 0.7.4 wrote it: FILE lines without the depot, DEPOT lines without the optional flag. */
-    static String sha1WithoutDepots(File plan) throws IOException {
+    /**
+     * The same plan as {@code plan}, written by an earlier build of 0.7.4: without the depot of each file, or without
+     * the optional-DLC flag of each depot. The data of such an update is the same, so it is kept.
+     */
+    static boolean olderPlanFormat(File old, File plan) throws IOException {
+        String have = sha1Hex(old);
+        return have.equals(planSha1(plan, false, false)) || have.equals(planSha1(plan, true, false));
+    }
+
+    /** SHA-1 of a plan with or without the depot at the end of FILE lines and the optional flag at the end of DEPOT lines. */
+    static String planSha1(File plan, boolean fileDepots, boolean depotFlags) throws IOException {
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new FileInputStream(plan), StandardCharsets.UTF_8))) {
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
             String line;
             while ((line = r.readLine()) != null) {
-                if (line.startsWith("FILE\t") && line.split("\t", -1).length == 5) line = line.substring(0, line.lastIndexOf('\t'));
-                if (line.startsWith("DEPOT\t") && line.split("\t", -1).length == 7) line = line.substring(0, line.lastIndexOf('\t'));
+                if (!fileDepots && line.startsWith("FILE\t") && line.split("\t", -1).length == 5) line = line.substring(0, line.lastIndexOf('\t'));
+                if (!depotFlags && line.startsWith("DEPOT\t") && line.split("\t", -1).length == 7) line = line.substring(0, line.lastIndexOf('\t'));
                 md.update((line + "\n").getBytes(StandardCharsets.UTF_8));
             }
             return hex(md.digest());
