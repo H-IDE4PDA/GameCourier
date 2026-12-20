@@ -2959,3 +2959,15 @@ en = The game on this computer already has build {0}. From this update only what
 ru = Игра на этом компьютере уже обновлена до сборки {0}. Из обновления будет установлено только то, чего здесь нет: депо {1} (файлов: {2}).
 uk = Гра на цьому комп’ютері вже оновлена до збірки {0}. З оновлення буде встановлено лише те, чого тут немає: депо {1} (файлів: {2}).
 pl = Gra na tym komputerze ma już kompilację {0}. Z aktualizacji zostanie zainstalowane tylko to, czego tu brakuje: depoty {1} (pliki: {2}).
+
+[ui_ws_link_note]
+en = ↗ opens the item’s page in the Steam app or the browser: subscribe or unsubscribe there, then press ⟳.
+ru = ↗ открывает страницу предмета в приложении Steam или в браузере: там можно подписаться или отписаться, затем нажмите ⟳.
+uk = ↗ відкриває сторінку предмета в застосунку Steam або в браузері: там можна підписатися чи відписатися, потім натисніть ⟳.
+pl = ↗ otwiera stronę przedmiotu w aplikacji Steam lub w przeglądarce: tam możesz zasubskrybować lub zrezygnować, potem naciśnij ⟳.
+
+[ui_ws_browse]
+en = Open the game’s Workshop
+ru = Открыть мастерскую игры
+uk = Відкрити майстерню гри
+pl = Otwórz Warsztat gry

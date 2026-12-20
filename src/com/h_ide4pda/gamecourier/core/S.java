@@ -421,6 +421,8 @@ public final class S {
     public static final int WS_WEB_FILE = 414;
     public static final int WS_WRITING = 415;
     public static final int QUEUE_GIVE_WAY = 416;
+    public static final int UI_WS_LINK_NOTE = 417;
+    public static final int UI_WS_BROWSE = 418;
 
     static String[] en() {
         return new String[]{
@@ -841,6 +843,8 @@ public final class S {
             "Downloading the item: ",
             "Writing the installer",
             "Giving way to the next download…",
+            "↗ opens the item’s page in the Steam app or the browser: subscribe or unsubscribe there, then press ⟳.",
+            "Open the game’s Workshop",
         };
     }
 
@@ -1263,6 +1267,8 @@ public final class S {
             "Скачиваю предмет: ",
             "Записываю установщик",
             "Уступаю место следующей загрузке…",
+            "↗ открывает страницу предмета в приложении Steam или в браузере: там можно подписаться или отписаться, затем нажмите ⟳.",
+            "Открыть мастерскую игры",
         };
     }
 
@@ -1685,6 +1691,8 @@ public final class S {
             "Завантажую предмет: ",
             "Записую інсталятор",
             "Поступаюся місцем наступному завантаженню…",
+            "↗ відкриває сторінку предмета в застосунку Steam або в браузері: там можна підписатися чи відписатися, потім натисніть ⟳.",
+            "Відкрити майстерню гри",
         };
     }
 
@@ -2107,6 +2115,8 @@ public final class S {
             "Pobieram przedmiot: ",
             "Zapisuję instalator",
             "Ustępuję miejsca następnemu pobieraniu…",
+            "↗ otwiera stronę przedmiotu w aplikacji Steam lub w przeglądarce: tam możesz zasubskrybować lub zrezygnować, potem naciśnij ⟳.",
+            "Otwórz Warsztat gry",
         };
     }
 }

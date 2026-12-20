@@ -1298,9 +1298,16 @@ public final class MainActivity extends Activity {
         LinearLayout c = column();
         c.addView(button(t(S.UI_143), v -> back.run()));
         c.addView(text(t(S.UI_WS_TITLE) + " · " + app.name, 22, true));
-        TextView how = text(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_HOW, app.appId), 13, false);
+        TextView how = text(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_HOW, app.appId) + "\n" + t(S.UI_WS_LINK_NOTE), 13, false);
         how.setAlpha(0.8f);
         c.addView(how);
+        // the game's Workshop in the Steam app (or the browser): to find and subscribe to items
+        LinearLayout links = row();
+        links.addView(button(t(S.UI_WS_BROWSE), v -> openUrl("https://steamcommunity.com/app/" + app.appId + "/workshop/")),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        // back from the Steam app after subscribing: the list again, with the new subscriptions
+        links.addView(small("⟳", v -> showWorkshop(in, app, back)));
+        c.addView(links);
         final TextView pcNote = text("", 13, false);
         c.addView(pcNote);
         final TextView status = status(14);
@@ -1357,7 +1364,11 @@ public final class MainActivity extends Activity {
             b.setText(it.title + (it.fileSize > 0 ? " — " + size(it.fileSize) : "") + state);
             b.setChecked(tick);
             items.put(it.id, it);
-            list.addView(b);
+            // ↗ the item's page in the Steam app (or the browser): subscribe, unsubscribe, read about it
+            LinearLayout line = row();
+            line.addView(b, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            line.addView(small("↗", v -> openUrl("https://steamcommunity.com/sharedfiles/filedetails/?id=" + it.id)));
+            list.addView(line);
             if (!it.downloadable()) { b.setEnabled(false); return null; }
             boxes.put(it.id, b);
             b.setOnCheckedChangeListener((v, x) -> recalc.run());
