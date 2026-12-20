@@ -12,6 +12,8 @@
   Workshop page.
 - An update with a DLC added can be installed on a computer where the game already has the new build (updated
   elsewhere or by Steam): the installer then installs only the DLC from it. Before, it refused the whole update.
+  An update downloaded by an earlier build is not downloaded again for this: starting it again on the phone only
+  rewrites its plan and installer.
 - "Download the whole game" on that screen opens the game's full download, as from the game list: for a game that is
   no longer on the computer.
 - "Remove from the list" deletes the game's appmanifest from Download/SteamUpdates on the phone (it stays there after

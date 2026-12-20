@@ -556,6 +556,19 @@ public final class Downloader {
                 listener.onStatus(t(S.QUEUE_010));
                 return;
             }
+            if (planFile.isFile() && data.isFile() && data.length() == plan.dataSize && sha1Hex(planFile).equals(sha1WithoutDepots(planNew))) {
+                // The same update, downloaded by an app whose plan did not say which depot each file is from: the data
+                // stays, only the plan and the installer are replaced (the installer can then install a DLC alone).
+                Log.i("This update is already downloaded in " + dir + "; its plan now names the depot of each file");
+                writeTool(dir);
+                if (!planFile.delete() || !planNew.renameTo(planFile)) throw new IOException("Cannot replace " + planFile);
+                for (File f : listOrEmpty(state)) f.delete();
+                state.delete();
+                lastPlan = plan;
+                listener.onProgress(1, 1, 0, 0, 0);
+                listener.onStatus(t(S.QUEUE_010));
+                return;
+            }
             // A different plan (another version on the computer or a newer build): the old update in this folder goes.
             for (File f : listOrEmpty(state)) if (f.getName().startsWith("data_")) f.delete();
             List<String> old = new ArrayList<>(Arrays.asList("patch.txt", "data.bin", "apply.cs"));
@@ -611,6 +624,21 @@ public final class Downloader {
 
     private SteamPatch.Plan lastPlan;
     public SteamPatch.Plan lastPlan() { return lastPlan; }
+
+    /** SHA-1 of a plan as an app before 0.7.4 wrote it: FILE lines without the depot at the end. */
+    static String sha1WithoutDepots(File plan) throws IOException {
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new FileInputStream(plan), StandardCharsets.UTF_8))) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.startsWith("FILE\t") && line.split("\t", -1).length == 5) line = line.substring(0, line.lastIndexOf('\t'));
+                md.update((line + "\n").getBytes(StandardCharsets.UTF_8));
+            }
+            return hex(md.digest());
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IOException(e);
+        }
+    }
 
     static String sha1Hex(File f) throws IOException {
         try (java.io.InputStream in = new java.io.FileInputStream(f)) {

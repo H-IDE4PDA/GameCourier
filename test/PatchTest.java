@@ -344,6 +344,18 @@ public class PatchTest {
         String bothPlan = new String(Files.readAllBytes(new File(bothDir, "patch.txt").toPath()), StandardCharsets.UTF_8);
         check("plan files carry their depot", bothPlan.matches("(?s).*\nFILE\t[^\n]*pack1\\.dat\t\\d+\t[0-9a-f-]+\t1005\n.*")
                 && bothPlan.matches("(?s).*\nFILE\t[^\n]*game\\.exe\t\\d+\t[0-9a-f-]+\t1001\n.*"));
+        // the same update downloaded by an app whose plan had no depots: the data stays, the plan gets them
+        File bothData = new File(bothDir, "data.bin");
+        String dataSha = sha1(Files.readAllBytes(bothData.toPath()));
+        long dataTime = bothData.lastModified();
+        Files.write(new File(bothDir, "patch.txt").toPath(), bothPlan.replaceAll("(?m)^(FILE\t[^\t\n]*\t[^\t\n]*\t[^\t\n]*)\t\\d+$", "$1").getBytes(StandardCharsets.UTF_8));
+        check("old-format plan written", !new String(Files.readAllBytes(new File(bothDir, "patch.txt").toPath()), StandardCharsets.UTF_8).contains("\t1005\n"));
+        Downloader again2 = new Downloader(cm, app2, t777, in777.language, new File(work, "updates-777-dlc"), quiet());
+        again2.setPatchFrom(in777);
+        again2.run();
+        check("old-format plan: nothing downloaded again, plan replaced", Log.dump().contains("its plan now names the depot of each file")
+                && sha1(Files.readAllBytes(bothData.toPath())).equals(dataSha) && bothData.lastModified() == dataTime
+                && new String(Files.readAllBytes(new File(bothDir, "patch.txt").toPath()), StandardCharsets.UTF_8).equals(bothPlan));
         // a computer at 778 without the DLC
         File newer = new File(work, "laptop-778-nodlc");
         new Downloader(cm, app2, noDlc, "russian", newer, quiet()).run();
