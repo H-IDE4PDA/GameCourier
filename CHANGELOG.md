@@ -12,6 +12,8 @@
   Workshop page: ↗ next to an item opens its page, "Open the game's Workshop" the game's Workshop, ⟳ reloads the list. Items the computer has
   and items downloaded earlier are listed too, even without a subscription; GameCourier warns before downloading items the account is not
   subscribed to, because Steam deletes those from the computer the next time the account's subscriptions change.
+- "Guide: what to copy where" on the "Games on the computer" and "Workshop…" screens explains in plain words which
+  file goes from the computer to the phone and back, for updates, DLC, Workshop items and whole games.
 - Optional DLC (Counter-Strike 2 Workshop Tools), which Steam does not download by itself, are now recorded the way
   Steam records them when their box is ticked (`optionaldlc` in the appmanifest), both for a whole game and for a
   DLC added to a game on the computer. Before, Steam deleted their files at its next start.

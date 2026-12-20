@@ -116,6 +116,7 @@ public final class MainActivity extends Activity {
     private Library.AppDetails currentApp;
     private Runnable gameBack;
     private Runnable workshopBack;
+    private Runnable guideBack;
     private AlertDialog guardDialog;
     private Runnable poller;
 
@@ -183,6 +184,7 @@ public final class MainActivity extends Activity {
     public void onBackPressed() {
         if (screen.equals("game") && gameBack != null) gameBack.run();
         else if (screen.equals("workshop") && workshopBack != null) workshopBack.run();
+        else if (screen.equals("guide") && guideBack != null) guideBack.run();
         else if (screen.equals("game") || screen.equals("download") || screen.equals("epicgame") || screen.equals("updates") || screen.equals("settings")) showLibrary(false);
         else if (screen.equals("update")) showLaptopUpdates();
         else if (screen.equals("dark")) showDownload();
@@ -979,11 +981,37 @@ public final class MainActivity extends Activity {
 
     private boolean updatesListed;
 
+    /** The whole way in plain words: which file goes from where to where, for updates, DLC, the Workshop and new games. */
+    private void showGuide(final Runnable back) {
+        guideBack = back;
+        LinearLayout c = column();
+        c.addView(button(t(S.UI_061), v -> back.run()));
+        c.addView(text(t(S.UI_GUIDE_TITLE), 22, true));
+        c.addView(text(t(S.UI_GUIDE_INTRO), 14, false));
+        String[][] parts = {
+                {t(S.UI_GUIDE_FOLDERS_H), t(S.UI_GUIDE_FOLDERS)},
+                {t(S.UI_GUIDE_UPDATE_H), t(S.UI_GUIDE_UPDATE)},
+                {t(S.UI_GUIDE_WS_H), t(S.UI_GUIDE_WS)},
+                {t(S.UI_GUIDE_GAME_H), t(S.UI_GUIDE_GAME)},
+                {t(S.UI_GUIDE_NUMBER_H), t(S.UI_GUIDE_NUMBER)},
+        };
+        for (String[] p : parts) {
+            TextView h = text(p[0], 17, true);
+            h.setPadding(0, dp(16), 0, dp(4));
+            c.addView(h);
+            TextView body = text(p[1], 14, false);
+            body.setTextIsSelectable(true);
+            c.addView(body);
+        }
+        setScreen("guide", scroll(c));
+    }
+
     private void showLaptopUpdates() {
         updatesListed = Environment.isExternalStorageManager();
         LinearLayout c = column();
         c.addView(button(t(S.UI_061), v -> showLibrary(false)));
         c.addView(text(t(S.UI_122), 22, true));
+        c.addView(button(t(S.UI_GUIDE_OPEN), v -> showGuide(this::showLaptopUpdates)));
         c.addView(text(t(S.UI_123)
                 + t(S.UI_124)
                 + t(S.UI_125)
@@ -1301,6 +1329,7 @@ public final class MainActivity extends Activity {
         TextView how = text(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_HOW, app.appId) + "\n" + t(S.UI_WS_LINK_NOTE), 13, false);
         how.setAlpha(0.8f);
         c.addView(how);
+        c.addView(button(t(S.UI_GUIDE_OPEN), v -> showGuide(() -> showWorkshop(in, app, back))));
         // the game's Workshop in the Steam app (or the browser): to find and subscribe to items
         LinearLayout links = row();
         links.addView(button(t(S.UI_WS_BROWSE), v -> openUrl("https://steamcommunity.com/app/" + app.appId + "/workshop/")),

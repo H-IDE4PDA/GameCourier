@@ -425,6 +425,19 @@ public final class S {
     public static final int UI_WS_BROWSE = 418;
     public static final int UI_WS_UNSUB_WARN = 419;
     public static final int UI_WS_UNSUB_GO = 420;
+    public static final int UI_GUIDE_OPEN = 421;
+    public static final int UI_GUIDE_TITLE = 422;
+    public static final int UI_GUIDE_INTRO = 423;
+    public static final int UI_GUIDE_FOLDERS_H = 424;
+    public static final int UI_GUIDE_FOLDERS = 425;
+    public static final int UI_GUIDE_UPDATE_H = 426;
+    public static final int UI_GUIDE_UPDATE = 427;
+    public static final int UI_GUIDE_WS_H = 428;
+    public static final int UI_GUIDE_WS = 429;
+    public static final int UI_GUIDE_GAME_H = 430;
+    public static final int UI_GUIDE_GAME = 431;
+    public static final int UI_GUIDE_NUMBER_H = 432;
+    public static final int UI_GUIDE_NUMBER = 433;
 
     static String[] en() {
         return new String[]{
@@ -849,6 +862,19 @@ public final class S {
             "Open the game’s Workshop",
             "Not subscribed: %d of the chosen items. Steam deletes such an item from the computer the next time the account’s subscriptions change. Subscribe to them via ↗ first, or download anyway.",
             "Download anyway",
+            "Guide: what to copy where",
+            "How to get a game onto the computer",
+            "The phone downloads, the computer installs. You move the files between them yourself: with a USB cable, a flash drive or cloud storage.",
+            "Where things are",
+            "• Phone: updates, DLC and Workshop items are in Download/SteamUpdates (the app creates it), whole games in Download/SteamLibrary.\n• Computer: the steamapps folder of the Steam library the game is in. Usually C:\\Program Files (x86)\\Steam\\steamapps; on another drive, for example, D:\\SteamLibrary\\steamapps.\n• By cable: connect the phone, turn on file transfer in the USB notification, then open the phone in File Explorer on the computer → phone storage → Download.",
+            "Update a game or add DLC",
+            "1. Computer → phone: from steamapps, copy the game’s appmanifest_<number>.acf into Download/SteamUpdates. You can copy all such files at once.\n2. Phone: “Games on the computer” → the game → tick the DLC you want → the download button.\n3. Phone → computer: a folder named after the game appears in Download/SteamUpdates. Copy the whole folder to the computer, anywhere, for example to the desktop.\n4. Exit Steam completely (icon next to the clock → right-click → “Exit Steam”) and run “Install update.bat” in that folder.\n5. Start Steam: there is nothing left to download.\n6. The installer changed the appmanifest on the computer, so next time copy it to the phone again.",
+            "Workshop maps and mods",
+            "1. Subscribe to the items with the same Steam account as on the computer. In “Workshop…”, ↗ opens an item’s page. Steam deletes items without a subscription the next time the subscriptions change.\n2. Optional: to see what the computer already has, copy steamapps\\workshop\\appworkshop_<number>.acf from it into Download/SteamUpdates.\n3. Phone: “Games on the computer” → the game (its appmanifest is needed, see above) → “Workshop…” → tick the items → “Download ticked items”.\n4. A folder “<game> (Workshop)” appears. Copy it to the computer, exit Steam and run “Install Workshop items.bat” in it.\n5. Start Steam.",
+            "A whole new game",
+            "1. Phone: pick the game in your Steam games and download it. If the game was on the computer before: “Games on the computer” → the game → “Download the whole game”.\n2. The files go to Download/SteamLibrary/steamapps.\n3. Computer: exit Steam, copy the steamapps folder from the phone into the Steam folder (usually C:\\Program Files (x86)\\Steam) or into another Steam library, and agree to merge the folders.\n4. Start Steam: the game shows up as installed.",
+            "The number in the file name",
+            "It is the game’s number on Steam: Counter-Strike 2, for example, is 730. Don’t know the number? Copy all the appmanifest_*.acf files: the app shows the games’ names.",
         };
     }
 
@@ -1275,6 +1301,19 @@ public final class S {
             "Открыть мастерскую игры",
             "Без подписки: %d из выбранных предметов. Такой предмет Steam удаляет с компьютера при следующем изменении подписок. Сначала подпишитесь на них через ↗ или скачайте всё равно.",
             "Скачать всё равно",
+            "Инструкция: что откуда копировать",
+            "Как перенести игру на компьютер",
+            "Телефон скачивает, компьютер устанавливает. Файлы между ними вы переносите сами: по USB-кабелю, на флешке или через облако.",
+            "Где что лежит",
+            "• Телефон: обновления, DLC и предметы мастерской лежат в Download/SteamUpdates (её создаёт приложение), игры целиком — в Download/SteamLibrary.\n• Компьютер: папка steamapps той библиотеки Steam, где стоит игра. Обычно C:\\Program Files (x86)\\Steam\\steamapps, на другом диске, например, D:\\SteamLibrary\\steamapps.\n• По кабелю: подключите телефон, в уведомлении о USB включите передачу файлов, затем на компьютере откройте телефон в Проводнике → память телефона → Download.",
+            "Обновить игру или добавить DLC",
+            "1. Компьютер → телефон: из steamapps скопируйте файл appmanifest_<номер>.acf этой игры в Download/SteamUpdates. Можно скопировать все такие файлы сразу.\n2. Телефон: «Игры на компьютере» → игра → отметьте нужные DLC → кнопка загрузки.\n3. Телефон → компьютер: в Download/SteamUpdates появится папка с названием игры. Скопируйте её на компьютер целиком, куда угодно, например на рабочий стол.\n4. Закройте Steam полностью (значок у часов → правой кнопкой → «Выход») и запустите в этой папке «Установить обновление.bat».\n5. Запустите Steam: докачивать ничего не нужно.\n6. Установщик изменил appmanifest на компьютере, поэтому в следующий раз скопируйте его на телефон заново.",
+            "Карты и моды из мастерской",
+            "1. Подпишитесь на предметы тем же аккаунтом Steam, что на компьютере. В «Мастерская…» кнопка ↗ открывает страницу предмета. Предметы без подписки Steam удаляет при следующем изменении подписок.\n2. Необязательно: чтобы видеть, что уже есть на компьютере, скопируйте с него steamapps\\workshop\\appworkshop_<номер>.acf в Download/SteamUpdates.\n3. Телефон: «Игры на компьютере» → игра (нужен её appmanifest, см. выше) → «Мастерская…» → отметьте предметы → «Скачать отмеченные».\n4. Появится папка «<игра> (мастерская)». Скопируйте её на компьютер, закройте Steam и запустите в ней «Установить предметы мастерской.bat».\n5. Запустите Steam.",
+            "Новая игра целиком",
+            "1. Телефон: выберите игру в списке своих игр Steam и скачайте её. Если игра раньше была на компьютере: «Игры на компьютере» → игра → «Скачать игру целиком».\n2. Файлы лягут в Download/SteamLibrary/steamapps.\n3. Компьютер: закройте Steam, скопируйте папку steamapps с телефона в папку Steam (обычно C:\\Program Files (x86)\\Steam) или другой библиотеки Steam и согласитесь объединить папки.\n4. Запустите Steam: игра появится как установленная.",
+            "Номер в имени файла",
+            "Это номер игры в Steam: например, у Counter-Strike 2 — 730. Не знаете номер — скопируйте все файлы appmanifest_*.acf: приложение покажет названия игр.",
         };
     }
 
@@ -1701,6 +1740,19 @@ public final class S {
             "Відкрити майстерню гри",
             "Без підписки: %d з вибраних предметів. Такий предмет Steam видаляє з комп’ютера при наступній зміні підписок. Спершу підпишіться на них через ↗ або завантажте все одно.",
             "Завантажити все одно",
+            "Інструкція: що звідки копіювати",
+            "Як перенести гру на комп’ютер",
+            "Телефон завантажує, комп’ютер встановлює. Файли між ними ви переносите самі: USB-кабелем, на флешці або через хмару.",
+            "Де що лежить",
+            "• Телефон: оновлення, DLC і предмети майстерні лежать у Download/SteamUpdates (її створює застосунок), ігри повністю — у Download/SteamLibrary.\n• Комп’ютер: папка steamapps тієї бібліотеки Steam, де стоїть гра. Зазвичай C:\\Program Files (x86)\\Steam\\steamapps, на іншому диску, наприклад, D:\\SteamLibrary\\steamapps.\n• Кабелем: підключіть телефон, у сповіщенні про USB увімкніть передавання файлів, потім на комп’ютері відкрийте телефон у Провіднику → пам’ять телефона → Download.",
+            "Оновити гру або додати DLC",
+            "1. Комп’ютер → телефон: зі steamapps скопіюйте файл appmanifest_<номер>.acf цієї гри в Download/SteamUpdates. Можна скопіювати всі такі файли одразу.\n2. Телефон: «Ігри на комп’ютері» → гра → позначте потрібні DLC → кнопка завантаження.\n3. Телефон → комп’ютер: у Download/SteamUpdates з’явиться папка з назвою гри. Скопіюйте її на комп’ютер повністю, куди завгодно, наприклад на робочий стіл.\n4. Повністю закрийте Steam (значок біля годинника → правою кнопкою → вихід зі Steam) і запустіть у цій папці «Встановити оновлення.bat».\n5. Запустіть Steam: докачувати нічого не треба.\n6. Інсталятор змінив appmanifest на комп’ютері, тож наступного разу скопіюйте його на телефон знову.",
+            "Мапи й моди з майстерні",
+            "1. Підпишіться на предмети тим самим акаунтом Steam, що на комп’ютері. У «Майстерня…» кнопка ↗ відкриває сторінку предмета. Предмети без підписки Steam видаляє при наступній зміні підписок.\n2. Необов’язково: щоб бачити, що вже є на комп’ютері, скопіюйте з нього steamapps\\workshop\\appworkshop_<номер>.acf у Download/SteamUpdates.\n3. Телефон: «Ігри на комп’ютері» → гра (потрібен її appmanifest, див. вище) → «Майстерня…» → позначте предмети → «Завантажити позначені».\n4. З’явиться папка «<гра> (майстерня)». Скопіюйте її на комп’ютер, закрийте Steam і запустіть у ній «Встановити предмети майстерні.bat».\n5. Запустіть Steam.",
+            "Нова гра повністю",
+            "1. Телефон: виберіть гру у списку своїх ігор Steam і завантажте її. Якщо гра раніше була на комп’ютері: «Ігри на комп’ютері» → гра → «Завантажити гру повністю».\n2. Файли ляжуть у Download/SteamLibrary/steamapps.\n3. Комп’ютер: закрийте Steam, скопіюйте папку steamapps з телефона в папку Steam (зазвичай C:\\Program Files (x86)\\Steam) або іншої бібліотеки Steam і погодьтеся об’єднати папки.\n4. Запустіть Steam: гра з’явиться як встановлена.",
+            "Номер в імені файлу",
+            "Це номер гри в Steam: наприклад, у Counter-Strike 2 — 730. Не знаєте номер — скопіюйте всі файли appmanifest_*.acf: застосунок покаже назви ігор.",
         };
     }
 
@@ -2127,6 +2179,19 @@ public final class S {
             "Otwórz Warsztat gry",
             "Bez subskrypcji: %d z wybranych przedmiotów. Taki przedmiot Steam usuwa z komputera przy następnej zmianie subskrypcji. Najpierw zasubskrybuj je przez ↗ albo pobierz mimo to.",
             "Pobierz mimo to",
+            "Instrukcja: co skąd kopiować",
+            "Jak przenieść grę na komputer",
+            "Telefon pobiera, komputer instaluje. Pliki między nimi przenosisz sam: kablem USB, na pendrivie albo przez chmurę.",
+            "Gdzie co leży",
+            "• Telefon: aktualizacje, DLC i przedmioty z Warsztatu są w Download/SteamUpdates (tworzy go aplikacja), całe gry w Download/SteamLibrary.\n• Komputer: folder steamapps tej biblioteki Steam, w której jest gra. Zwykle C:\\Program Files (x86)\\Steam\\steamapps, na innym dysku na przykład D:\\SteamLibrary\\steamapps.\n• Kablem: podłącz telefon, w powiadomieniu o USB włącz przesyłanie plików, potem na komputerze otwórz telefon w Eksploratorze plików → pamięć telefonu → Download.",
+            "Zaktualizować grę lub dodać DLC",
+            "1. Komputer → telefon: ze steamapps skopiuj plik appmanifest_<numer>.acf tej gry do Download/SteamUpdates. Możesz skopiować wszystkie takie pliki naraz.\n2. Telefon: „Gry na komputerze” → gra → zaznacz potrzebne DLC → przycisk pobierania.\n3. Telefon → komputer: w Download/SteamUpdates pojawi się folder z nazwą gry. Skopiuj go w całości na komputer, gdziekolwiek, na przykład na pulpit.\n4. Całkowicie zamknij Steam (ikona obok zegara → prawy przycisk → wyjście ze Steam) i uruchom w tym folderze „Zainstaluj aktualizację.bat”.\n5. Uruchom Steam: nic nie trzeba dociągać.\n6. Instalator zmienił appmanifest na komputerze, więc następnym razem skopiuj go na telefon ponownie.",
+            "Mapy i mody z Warsztatu",
+            "1. Zasubskrybuj przedmioty tym samym kontem Steam co na komputerze. W „Warsztat…” przycisk ↗ otwiera stronę przedmiotu. Przedmioty bez subskrypcji Steam usuwa przy następnej zmianie subskrypcji.\n2. Opcjonalnie: aby widzieć, co już jest na komputerze, skopiuj z niego steamapps\\workshop\\appworkshop_<numer>.acf do Download/SteamUpdates.\n3. Telefon: „Gry na komputerze” → gra (potrzebny jej appmanifest, patrz wyżej) → „Warsztat…” → zaznacz przedmioty → „Pobierz zaznaczone”.\n4. Pojawi się folder „<gra> (Warsztat)”. Skopiuj go na komputer, zamknij Steam i uruchom w nim „Zainstaluj przedmioty z Warsztatu.bat”.\n5. Uruchom Steam.",
+            "Cała nowa gra",
+            "1. Telefon: wybierz grę na liście swoich gier Steam i pobierz ją. Jeśli gra była wcześniej na komputerze: „Gry na komputerze” → gra → „Pobierz całą grę”.\n2. Pliki trafią do Download/SteamLibrary/steamapps.\n3. Komputer: zamknij Steam, skopiuj folder steamapps z telefonu do folderu Steam (zwykle C:\\Program Files (x86)\\Steam) lub innej biblioteki Steam i zgódź się na scalenie folderów.\n4. Uruchom Steam: gra pojawi się jako zainstalowana.",
+            "Numer w nazwie pliku",
+            "To numer gry w Steam: na przykład Counter-Strike 2 ma 730. Nie znasz numeru? Skopiuj wszystkie pliki appmanifest_*.acf: aplikacja pokaże nazwy gier.",
         };
     }
 }
