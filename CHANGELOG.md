@@ -9,7 +9,9 @@
   by link. Ticked items are downloaded into their own folder in SteamUpdates; "Install Workshop items.bat" in it
   copies them into the game's Workshop folder, checks every file and adds them to Steam's Workshop list, the way
   Steam records them (old items kept as one web file too). Subscribe to the items in the Steam app or on the
-  Workshop page: ↗ next to an item opens its page, "Open the game's Workshop" the game's Workshop, ⟳ reloads the list.
+  Workshop page: ↗ next to an item opens its page, "Open the game's Workshop" the game's Workshop, ⟳ reloads the list. Items the computer has
+  are listed too, even without a subscription; GameCourier warns before downloading items the account is not
+  subscribed to, because Steam deletes those from the computer the next time the account's subscriptions change.
 - Optional DLC (Counter-Strike 2 Workshop Tools), which Steam does not download by itself, are now recorded the way
   Steam records them when their box is ticked (`optionaldlc` in the appmanifest), both for a whole game and for a
   DLC added to a game on the computer. Before, Steam deleted their files at its next start.

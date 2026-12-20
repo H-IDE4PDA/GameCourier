@@ -1335,6 +1335,7 @@ public final class MainActivity extends Activity {
         final Map<Long, CheckBox> boxes = new LinkedHashMap<>();
         final com.h_ide4pda.gamecourier.core.Workshop.Installed[] pc = {null};
         final boolean[] subsKnown = {false};   // the account's subscriptions came: an item not among them is marked so
+        final Set<Long> notSubscribed = new HashSet<>();   // Steam removes these from the computer when it syncs
         final Runnable recalc = () -> {
             long bytes = 0;
             int n = 0;
@@ -1360,7 +1361,7 @@ public final class MainActivity extends Activity {
                 else if (!current) { state = t(S.UI_WS_OUTDATED); tick = true; }
                 else state = t(S.UI_WS_ON_PC);
             }
-            if (!subscribed) state += t(S.UI_WS_NOT_SUBSCRIBED);
+            if (!subscribed) { state += t(S.UI_WS_NOT_SUBSCRIBED); notSubscribed.add(it.id); }
             b.setText(it.title + (it.fileSize > 0 ? " — " + size(it.fileSize) : "") + state);
             b.setChecked(tick);
             items.put(it.id, it);
@@ -1396,9 +1397,25 @@ public final class MainActivity extends Activity {
                 Log.e("Workshop subscriptions failed", e);
                 err = friendlyError(e);
             }
+            // items the computer has but the account is not subscribed to: shown too, so their page is one tap away
+            List<com.h_ide4pda.gamecourier.core.Workshop.Item> onPc = new ArrayList<>();
+            if (found != null) {
+                Set<Long> known = new HashSet<>();
+                for (com.h_ide4pda.gamecourier.core.Workshop.Item it : subs) known.add(it.id);
+                List<Long> rest = new ArrayList<>();
+                for (Long id : found.manifests.keySet()) if (!known.contains(id)) rest.add(id);
+                if (!rest.isEmpty()) {
+                    try {
+                        for (com.h_ide4pda.gamecourier.core.Workshop.Item it : session.workshopDetails(rest))
+                            if (it.result == 1 && it.appId == app.appId) onPc.add(it);
+                    } catch (Throwable e) {
+                        Log.w("Details of the computer's Workshop items failed: " + e);
+                    }
+                }
+            }
             final com.h_ide4pda.gamecourier.core.Workshop.Installed f = found;
             final String pt = pcText, er = err;
-            final List<com.h_ide4pda.gamecourier.core.Workshop.Item> got = subs;
+            final List<com.h_ide4pda.gamecourier.core.Workshop.Item> got = subs, extra = onPc;
             ui.post(() -> {
                 if (seq != screenSeq) return;
                 pc[0] = f;
@@ -1408,6 +1425,7 @@ public final class MainActivity extends Activity {
                 else if (got.isEmpty()) status.setText(t(S.UI_WS_NO_SUBS));
                 else status.setText(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_SUBS, got.size()));
                 for (com.h_ide4pda.gamecourier.core.Workshop.Item it : got) if (!items.containsKey(it.id)) addRow.apply(it, true);
+                for (com.h_ide4pda.gamecourier.core.Workshop.Item it : extra) if (!items.containsKey(it.id)) addRow.apply(it, !subsKnown[0]);
                 recalc.run();
             });
         });
@@ -1444,6 +1462,10 @@ public final class MainActivity extends Activity {
         });
 
         go.setOnClickListener(v -> {
+            int unsubscribed = 0;
+            for (Map.Entry<Long, CheckBox> e : boxes.entrySet())
+                if (e.getValue().isChecked() && notSubscribed.contains(e.getKey())) unsubscribed++;
+            final Runnable start = () -> {
             Job j = new Job();
             j.kind = "steam-workshop";
             j.appId = app.appId;
@@ -1457,6 +1479,14 @@ public final class MainActivity extends Activity {
             }
             if (j.workshopIds.isEmpty()) return;
             enqueue(j, back);
+            };
+            if (unsubscribed == 0) { start.run(); return; }
+            // Steam deletes installed items the account is not subscribed to the next time its subscriptions change
+            new AlertDialog.Builder(this)
+                    .setMessage(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_WS_UNSUB_WARN, unsubscribed))
+                    .setPositiveButton(t(S.UI_WS_UNSUB_GO), (d, w) -> start.run())
+                    .setNegativeButton(t(S.UI_030), null)
+                    .show();
         });
     }
 

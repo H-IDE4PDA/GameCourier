@@ -2769,10 +2769,10 @@ uk = Майстерня
 pl = Warsztat
 
 [ui_ws_how]
-en = Here are the items of this game you are subscribed to on Steam. Subscribe in the Steam app or on the Workshop page, then come back. To see what the computer already has, copy steamapps\\workshop\\appworkshop_%d.acf from it into Download/SteamUpdates.
-ru = Здесь предметы этой игры, на которые вы подписаны в Steam. Подпишитесь в приложении Steam или на странице мастерской и вернитесь сюда. Чтобы видеть, что уже есть на компьютере, скопируйте с него steamapps\\workshop\\appworkshop_%d.acf в Download/SteamUpdates.
-uk = Тут предмети цієї гри, на які ви підписані в Steam. Підпишіться в застосунку Steam або на сторінці майстерні й поверніться сюди. Щоб бачити, що вже є на комп’ютері, скопіюйте з нього steamapps\\workshop\\appworkshop_%d.acf у Download/SteamUpdates.
-pl = Tu są przedmioty tej gry, które subskrybujesz w Steam. Zasubskrybuj je w aplikacji Steam lub na stronie Warsztatu i wróć tutaj. Aby widzieć, co jest już na komputerze, skopiuj z niego steamapps\\workshop\\appworkshop_%d.acf do Download/SteamUpdates.
+en = Here are the items of this game you are subscribed to on Steam, and those the computer has. Subscribe in the Steam app or on the Workshop page, then come back. To see what the computer already has, copy steamapps\\workshop\\appworkshop_%d.acf from it into Download/SteamUpdates.
+ru = Здесь предметы этой игры, на которые вы подписаны в Steam, и те, что есть на компьютере. Подпишитесь в приложении Steam или на странице мастерской и вернитесь сюда. Чтобы видеть, что уже есть на компьютере, скопируйте с него steamapps\\workshop\\appworkshop_%d.acf в Download/SteamUpdates.
+uk = Тут предмети цієї гри, на які ви підписані в Steam, і ті, що є на комп’ютері. Підпишіться в застосунку Steam або на сторінці майстерні й поверніться сюди. Щоб бачити, що вже є на комп’ютері, скопіюйте з нього steamapps\\workshop\\appworkshop_%d.acf у Download/SteamUpdates.
+pl = Tu są przedmioty tej gry, które subskrybujesz w Steam, i te, które są na komputerze. Zasubskrybuj je w aplikacji Steam lub na stronie Warsztatu i wróć tutaj. Aby widzieć, co jest już na komputerze, skopiuj z niego steamapps\\workshop\\appworkshop_%d.acf do Download/SteamUpdates.
 
 [ui_ws_loading]
 en = Loading your subscriptions…
@@ -2841,10 +2841,10 @@ uk =  · не завантажується
 pl =  · nie da się pobrać
 
 [ui_ws_not_subscribed]
-en =  · not subscribed: subscribe in Steam too
-ru =  · нет подписки: подпишитесь и в Steam
-uk =  · немає підписки: підпишіться і в Steam
-pl =  · brak subskrypcji: zasubskrybuj też w Steam
+en =  · not subscribed: subscribe via ↗, or Steam will delete it
+ru =  · нет подписки: подпишитесь через ↗, иначе Steam его удалит
+uk =  · немає підписки: підпишіться через ↗, інакше Steam його видалить
+pl =  · brak subskrypcji: zasubskrybuj przez ↗, inaczej Steam go usunie
 
 [ui_ws_add_title]
 en = Add by link
@@ -2907,10 +2907,10 @@ uk = майстерня для комп’ютера
 pl = Warsztat dla komputera
 
 [ui_ws_done]
-en = Done! The items are in Download/SteamUpdates/%1$s.\n%2$s\n\nOn the computer:\n1. Copy this whole folder from the phone to the computer, anywhere.\n2. Close Steam completely: icon next to the clock → right-click → “Exit Steam”.\n3. Run “Install Workshop items.bat” in the folder. It finds the game, copies the items into its Workshop folder, checks every file and adds the items to Steam’s Workshop list. If anything does not match, nothing changes.\n4. Start Steam.\n\nThe items must be among the subscriptions of the same Steam account as on the computer.
-ru = Готово! Предметы лежат в Download/SteamUpdates/%1$s.\n%2$s\n\nНа компьютере:\n1. Скопируйте эту папку с телефона на компьютер целиком, куда угодно.\n2. Закройте Steam полностью: значок у часов → правой кнопкой → «Выход».\n3. Запустите в папке «Установить предметы мастерской.bat». Он найдёт игру, скопирует предметы в её мастерскую, проверит каждый файл и запишет предметы в список мастерской Steam. Если что-то не сойдётся, ничего не изменится.\n4. Запустите Steam.\n\nПредметы должны быть в подписках того же аккаунта Steam, что и на компьютере.
-uk = Готово! Предмети лежать у Download/SteamUpdates/%1$s.\n%2$s\n\nНа комп’ютері:\n1. Скопіюйте цю папку з телефона на комп’ютер повністю, куди завгодно.\n2. Повністю закрийте Steam: значок біля годинника → правою кнопкою → вихід зі Steam.\n3. Запустіть у папці «Встановити предмети майстерні.bat». Він знайде гру, скопіює предмети в її майстерню, перевірить кожен файл і запише предмети до списку майстерні Steam. Якщо щось не збіжиться, нічого не зміниться.\n4. Запустіть Steam.\n\nПредмети мають бути в підписках того самого акаунта Steam, що й на комп’ютері.
-pl = Gotowe! Przedmioty są w Download/SteamUpdates/%1$s.\n%2$s\n\nNa komputerze:\n1. Skopiuj cały ten folder z telefonu na komputer, w dowolne miejsce.\n2. Całkowicie zamknij Steam: ikona obok zegara → prawy przycisk → wyjście ze Steam.\n3. Uruchom w folderze „Zainstaluj przedmioty z Warsztatu.bat”. Znajdzie grę, skopiuje przedmioty do jej Warsztatu, sprawdzi każdy plik i dopisze przedmioty do listy Warsztatu w Steam. Jeśli coś się nie zgadza, nic się nie zmieni.\n4. Uruchom Steam.\n\nPrzedmioty muszą być w subskrypcjach tego samego konta Steam co na komputerze.
+en = Done! The items are in Download/SteamUpdates/%1$s.\n%2$s\n\nOn the computer:\n1. Copy this whole folder from the phone to the computer, anywhere.\n2. Close Steam completely: icon next to the clock → right-click → “Exit Steam”.\n3. Run “Install Workshop items.bat” in the folder. It finds the game, copies the items into its Workshop folder, checks every file and adds the items to Steam’s Workshop list. If anything does not match, nothing changes.\n4. Start Steam.\n\nSubscribe to the items with the same Steam account as on the computer, before you start Steam: the next time the account’s subscriptions change, Steam deletes the items it is not subscribed to.
+ru = Готово! Предметы лежат в Download/SteamUpdates/%1$s.\n%2$s\n\nНа компьютере:\n1. Скопируйте эту папку с телефона на компьютер целиком, куда угодно.\n2. Закройте Steam полностью: значок у часов → правой кнопкой → «Выход».\n3. Запустите в папке «Установить предметы мастерской.bat». Он найдёт игру, скопирует предметы в её мастерскую, проверит каждый файл и запишет предметы в список мастерской Steam. Если что-то не сойдётся, ничего не изменится.\n4. Запустите Steam.\n\nПодпишитесь на предметы тем же аккаунтом Steam, что и на компьютере, до запуска Steam: при следующем изменении подписок Steam удаляет предметы без подписки.
+uk = Готово! Предмети лежать у Download/SteamUpdates/%1$s.\n%2$s\n\nНа комп’ютері:\n1. Скопіюйте цю папку з телефона на комп’ютер повністю, куди завгодно.\n2. Повністю закрийте Steam: значок біля годинника → правою кнопкою → вихід зі Steam.\n3. Запустіть у папці «Встановити предмети майстерні.bat». Він знайде гру, скопіює предмети в її майстерню, перевірить кожен файл і запише предмети до списку майстерні Steam. Якщо щось не збіжиться, нічого не зміниться.\n4. Запустіть Steam.\n\nПідпишіться на предмети тим самим акаунтом Steam, що й на комп’ютері, до запуску Steam: при наступній зміні підписок Steam видаляє предмети без підписки.
+pl = Gotowe! Przedmioty są w Download/SteamUpdates/%1$s.\n%2$s\n\nNa komputerze:\n1. Skopiuj cały ten folder z telefonu na komputer, w dowolne miejsce.\n2. Całkowicie zamknij Steam: ikona obok zegara → prawy przycisk → wyjście ze Steam.\n3. Uruchom w folderze „Zainstaluj przedmioty z Warsztatu.bat”. Znajdzie grę, skopiuje przedmioty do jej Warsztatu, sprawdzi każdy plik i dopisze przedmioty do listy Warsztatu w Steam. Jeśli coś się nie zgadza, nic się nie zmieni.\n4. Uruchom Steam.\n\nZasubskrybuj przedmioty tym samym kontem Steam co na komputerze, zanim uruchomisz Steam: przy następnej zmianie subskrypcji Steam usuwa przedmioty bez subskrypcji.
 
 [ws_nothing]
 en = None of the chosen items can be downloaded now.
@@ -2971,3 +2971,15 @@ en = Open the game’s Workshop
 ru = Открыть мастерскую игры
 uk = Відкрити майстерню гри
 pl = Otwórz Warsztat gry
+
+[ui_ws_unsub_warn]
+en = Not subscribed: %d of the chosen items. Steam deletes such an item from the computer the next time the account’s subscriptions change. Subscribe to them via ↗ first, or download anyway.
+ru = Без подписки: %d из выбранных предметов. Такой предмет Steam удаляет с компьютера при следующем изменении подписок. Сначала подпишитесь на них через ↗ или скачайте всё равно.
+uk = Без підписки: %d з вибраних предметів. Такий предмет Steam видаляє з комп’ютера при наступній зміні підписок. Спершу підпишіться на них через ↗ або завантажте все одно.
+pl = Bez subskrypcji: %d z wybranych przedmiotów. Taki przedmiot Steam usuwa z komputera przy następnej zmianie subskrypcji. Najpierw zasubskrybuj je przez ↗ albo pobierz mimo to.
+
+[ui_ws_unsub_go]
+en = Download anyway
+ru = Скачать всё равно
+uk = Завантажити все одно
+pl = Pobierz mimo to
