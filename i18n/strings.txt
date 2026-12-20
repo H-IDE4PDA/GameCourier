@@ -2613,10 +2613,10 @@ uk =  (вимкнено в Steam)
 pl =  (wyłączone w Steam)
 
 [ui_pc_dlc_note]
-en = Ticked DLC are downloaded with the update, and the installer switches them on in Steam. A DLC that is not switched off in Steam is downloaded by Steam itself once the computer is online.
-ru = Отмеченные DLC скачаются вместе с обновлением, а установщик включит их в Steam. DLC, которое не выключено в Steam, Steam скачает сам, когда компьютер будет в сети.
-uk = Позначені DLC завантажаться разом з оновленням, а інсталятор увімкне їх у Steam. DLC, яке не вимкнено в Steam, Steam завантажить сам, коли комп’ютер буде в мережі.
-pl = Zaznaczone DLC pobiorą się razem z aktualizacją, a instalator włączy je w Steam. DLC, które nie jest wyłączone w Steam, Steam pobierze sam, gdy komputer będzie online.
+en = Ticked DLC are downloaded with the update, and the installer switches them on in Steam. A regular DLC that is not switched off in Steam is downloaded by Steam itself once the computer is online; an optional one (such as Workshop Tools) only when ticked.
+ru = Отмеченные DLC скачаются вместе с обновлением, а установщик включит их в Steam. Обычное DLC, которое не выключено в Steam, Steam скачает сам, когда компьютер будет в сети; необязательное (например, Workshop Tools) — только если его отметить.
+uk = Позначені DLC завантажаться разом з оновленням, а інсталятор увімкне їх у Steam. Звичайне DLC, яке не вимкнено в Steam, Steam завантажить сам, коли комп’ютер буде в мережі; необов’язкове (наприклад, Workshop Tools) — лише якщо його позначити.
+pl = Zaznaczone DLC pobiorą się razem z aktualizacją, a instalator włączy je w Steam. Zwykłe DLC, które nie jest wyłączone w Steam, Steam pobierze sam, gdy komputer będzie online; opcjonalne (na przykład Workshop Tools) — tylko po zaznaczeniu.
 
 [ui_pc_dlc_size]
 en = \nTicked DLC: %s on disk

@@ -65,6 +65,24 @@ public class LibraryTest {
         check("no DLC chosen: game only " + none, none.equals(Arrays.asList(500)));
         check("chosen DLC come along, a DLC not on the account never does: " + with, with.equals(Arrays.asList(500, 5011)));
 
+        // Counter-Strike 2: Workshop Tools (2279721) is an optional DLC, marked in its depot's config
+        String csVdf = "\"730\" {\n"
+                + " \"common\" { \"name\" \"Counter-Strike 2\" }\n"
+                + " \"config\" { \"installdir\" \"Counter-Strike Global Offensive\" }\n"
+                + " \"depots\" {\n"
+                + "  \"2347771\" { \"config\" { \"oslist\" \"windows\" } \"manifests\" { \"public\" { \"gid\" \"1\" \"size\" \"100\" } } }\n"
+                + "  \"2347779\" { \"config\" { \"oslist\" \"windows\" \"optionaldlc\" \"2279721\" } \"dlcappid\" \"2279721\" \"manifests\" { \"public\" { \"gid\" \"2\" \"size\" \"40\" } } }\n"
+                + "  \"5021\" { \"config\" { \"oslist\" \"windows\" } \"dlcappid\" \"502\" \"manifests\" { \"public\" { \"gid\" \"3\" \"size\" \"30\" } } }\n"
+                + "  \"branches\" { \"public\" { \"buildid\" \"9\" } }\n"
+                + " }\n"
+                + "}\n";
+        Library.AppDetails cs = Library.parseDetails(730, KV.parseText(csVdf.getBytes(StandardCharsets.UTF_8)),
+                new HashSet<>(Arrays.asList(730, 2279721, 502)), new HashSet<Integer>());
+        Library.Depot tools = null, other = null;
+        for (Library.Depot d : cs.depots) { if (d.depotId == 2347779) tools = d; if (d.depotId == 5021) other = d; }
+        check("optional DLC from its depot config", cs.dlcs.get(0).appId == 2279721 && cs.dlcs.get(0).optional && Library.optionalDlc(cs, tools)
+                && !cs.dlcs.get(1).optional && !Library.optionalDlc(cs, other));
+
         // METAL GEAR SOLID V (287700): English and Japanese depots only, DLC without files of their own
         String mgsVdf = "\"287700\" {\n"
                 + " \"common\" { \"name\" \"METAL GEAR SOLID V: THE PHANTOM PAIN\" \"supported_languages\" { \"english\" { \"supported\" \"true\" } \"russian\" { \"supported\" \"true\" } \"japanese\" { \"supported\" \"true\" } } }\n"

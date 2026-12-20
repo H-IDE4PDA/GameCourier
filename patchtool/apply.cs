@@ -19,7 +19,7 @@ public static class GameCourierPatch
 
     sealed class Part { public long Dest; public int Len; public uint Adler; public bool FromData; public long SrcOff; public string Src; }
     sealed class FileItem { public string Path; public long Size; public string Sha, Depot; public List<Part> Parts = new List<Part>(); }
-    sealed class DepotItem { public string Id, OldGid, NewGid, Size, Dlc; }
+    sealed class DepotItem { public string Id, OldGid, NewGid, Size, Dlc; public bool Optional; }
     sealed class WsFile { public string Path, Sha; public long Size; }
     sealed class WsItem { public string Id, Manifest, TimeUpdated, Title, Ugc; public long Size; public List<WsFile> Files = new List<WsFile>(); public List<string> Dirs = new List<string>(); }
 
@@ -533,8 +533,9 @@ public static class GameCourierPatch
         {
             if (AlreadyUpdated(plan, acf))
             {
-                // Files are up to date; a wrong language in the appmanifest is still fixed (games from GameCourier before 0.7.3).
-                if (LanguageToFix(plan, acf) != null) UpdateAcf(plan, acf, acfPath, dir);
+                // Files are up to date; a wrong language in the appmanifest is still fixed (games from GameCourier before 0.7.3),
+                // and an optional DLC Steam would delete without its "optionaldlc" entry gets it.
+                if (LanguageToFix(plan, acf) != null || OptionalDlcMissing(plan, acf)) UpdateAcf(plan, acf, acfPath, dir);
                 else Console.WriteLine(F(ALREADY, plan.ToBuild));
                 return 0;
             }
@@ -588,6 +589,7 @@ public static class GameCourierPatch
                     case "DEPOT":
                         DepotItem d = new DepotItem();
                         d.Id = f[1]; d.OldGid = f[2]; d.NewGid = f[3]; d.Size = f[4]; d.Dlc = f[5];
+                        d.Optional = f.Length > 6 && f[6] == "1";
                         p.Depots.Add(d);
                         break;
                     case "DATA": p.DataSize = long.Parse(f[1]); break;
@@ -1306,30 +1308,77 @@ public static class GameCourierPatch
 
     /**
      * A DLC whose files the update brings must not stay switched off in Steam (DisabledDLC, the box unticked in the
-     * game's properties): its appid leaves that list. Returns the DLC switched on.
+     * game's properties): its appid leaves that list. An optional DLC (Counter-Strike 2 Workshop Tools), which Steam
+     * does not download by itself, must also be listed in "optionaldlc", as Steam does when its box is ticked:
+     * without that Steam deletes its files. Returns the DLC switched on.
      */
     static List<string> EnableDlc(Plan plan, Vdf acf)
     {
-        List<string> dlc = new List<string>();
-        foreach (DepotItem d in plan.Depots) if (d.Dlc != "0" && !dlc.Contains(d.Dlc)) dlc.Add(d.Dlc);
+        List<string> dlc = new List<string>(), optional = new List<string>();
+        foreach (DepotItem d in plan.Depots)
+        {
+            if (d.Dlc == "0") continue;
+            if (!dlc.Contains(d.Dlc)) dlc.Add(d.Dlc);
+            if (d.Optional && !optional.Contains(d.Dlc)) optional.Add(d.Dlc);
+        }
         List<string> enabled = new List<string>();
         foreach (string name in new string[] { "UserConfig", "MountedConfig" })
         {
             Vdf sec = acf.Get(name);
-            Vdf off = sec != null ? sec.Get("DisabledDLC") : null;
-            if (off == null || off.Value == null) continue;
-            List<string> keep = new List<string>();
-            foreach (string x in off.Value.Split(','))
+            if (sec == null)
             {
-                string id = x.Trim();
-                if (id.Length == 0) continue;
-                if (dlc.Contains(id)) { if (!enabled.Contains(id)) enabled.Add(id); }
-                else keep.Add(id);
+                if (optional.Count == 0) continue;
+                sec = new Vdf(name, null);
+                acf.Children.Add(sec);
             }
-            if (keep.Count == 0) sec.Children.Remove(off);
-            else off.Value = string.Join(",", keep.ToArray());
+            Vdf off = sec.Get("DisabledDLC");
+            if (off != null && off.Value != null)
+            {
+                List<string> keep = new List<string>();
+                foreach (string x in off.Value.Split(','))
+                {
+                    string id = x.Trim();
+                    if (id.Length == 0) continue;
+                    if (dlc.Contains(id)) { if (!enabled.Contains(id)) enabled.Add(id); }
+                    else keep.Add(id);
+                }
+                if (keep.Count == 0) sec.Children.Remove(off);
+                else off.Value = string.Join(",", keep.ToArray());
+            }
+            if (optional.Count > 0)
+            {
+                Vdf on = sec.Get("optionaldlc");
+                List<string> list = new List<string>();
+                if (on != null && on.Value != null) foreach (string x in on.Value.Split(',')) if (x.Trim().Length > 0) list.Add(x.Trim());
+                foreach (string id in optional)
+                {
+                    if (list.Contains(id)) continue;
+                    list.Add(id);
+                    if (!enabled.Contains(id)) enabled.Add(id);
+                }
+                if (on == null) sec.Children.Add(new Vdf("optionaldlc", string.Join(",", list.ToArray())));
+                else on.Value = string.Join(",", list.ToArray());
+            }
         }
         return enabled;
+    }
+
+    /** An optional DLC of the plan that is installed but missing from "optionaldlc": Steam would delete its files. */
+    static bool OptionalDlcMissing(Plan plan, Vdf acf)
+    {
+        foreach (DepotItem d in plan.Depots)
+        {
+            if (!d.Optional || d.Dlc == "0") continue;
+            foreach (string name in new string[] { "UserConfig", "MountedConfig" })
+            {
+                Vdf sec = acf.Get(name);
+                Vdf on = sec != null ? sec.Get("optionaldlc") : null;
+                bool listed = false;
+                if (on != null && on.Value != null) foreach (string x in on.Value.Split(',')) if (x.Trim() == d.Dlc) listed = true;
+                if (!listed) return true;
+            }
+        }
+        return false;
     }
 
     /** The appmanifest's language when the plan says Steam would delete the game with it, otherwise null. */

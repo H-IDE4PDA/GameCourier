@@ -98,6 +98,7 @@ public class IntegrationTest {
         check("acf owner", "76561198000000001".equals(kv.str("LastOwner")));
         check("acf depots", kv.get("InstalledDepots").children.size() == 3);
         check("acf dlc depot", "1100".equals(kv.get("InstalledDepots").get("1005").str("dlcappid")));
+        check("acf optional DLC listed", "1100".equals(kv.get("UserConfig").str("optionaldlc")) && "1100".equals(kv.get("MountedConfig").str("optionaldlc")));
         check("acf language", "russian".equals(kv.get("UserConfig").str("language")));
         check("acf manifest gid", "5000000000000001001".equals(kv.get("InstalledDepots").get("1001").str("manifest")));
 

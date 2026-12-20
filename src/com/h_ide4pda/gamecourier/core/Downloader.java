@@ -625,13 +625,14 @@ public final class Downloader {
     private SteamPatch.Plan lastPlan;
     public SteamPatch.Plan lastPlan() { return lastPlan; }
 
-    /** SHA-1 of a plan as an app before 0.7.4 wrote it: FILE lines without the depot at the end. */
+    /** SHA-1 of a plan as an app before 0.7.4 wrote it: FILE lines without the depot, DEPOT lines without the optional flag. */
     static String sha1WithoutDepots(File plan) throws IOException {
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new FileInputStream(plan), StandardCharsets.UTF_8))) {
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
             String line;
             while ((line = r.readLine()) != null) {
                 if (line.startsWith("FILE\t") && line.split("\t", -1).length == 5) line = line.substring(0, line.lastIndexOf('\t'));
+                if (line.startsWith("DEPOT\t") && line.split("\t", -1).length == 7) line = line.substring(0, line.lastIndexOf('\t'));
                 md.update((line + "\n").getBytes(StandardCharsets.UTF_8));
             }
             return hex(md.digest());
@@ -994,8 +995,18 @@ public final class Downloader {
         // Owned DLC left out of the download: Steam would download it on its own unless it is switched off, the way
         // Steam records a DLC unticked in the game's properties (DisabledDLC, appids separated by commas).
         String disabled = disabledDlc(app, lang, manifests.keySet());
+        // Optional DLC downloaded (Counter-Strike 2 Workshop Tools): Steam keeps them only while they are listed here.
+        java.util.TreeSet<Integer> opt = new java.util.TreeSet<>();
+        for (Library.Depot d : manifests.keySet()) if (d.dlcAppId != 0 && Library.optionalDlc(app, d)) opt.add(d.dlcAppId);
+        StringBuilder optional = new StringBuilder();
+        for (int x : opt) { if (optional.length() > 0) optional.append(','); optional.append(x); }
         KV uc = root.addSection("UserConfig").add("language", lang);
         KV mc = root.addSection("MountedConfig").add("language", lang);
+        if (optional.length() > 0) {
+            uc.add("optionaldlc", optional.toString());
+            mc.add("optionaldlc", optional.toString());
+            Log.i("Optional DLC in the appmanifest: " + optional);
+        }
         if (!disabled.isEmpty()) {
             uc.add("DisabledDLC", disabled);
             mc.add("DisabledDLC", disabled);

@@ -35,6 +35,8 @@ public final class Library {
         public boolean shared;   // redistributable from another app; Steam installs these itself
         public boolean owned;
         public boolean encryptedManifest;
+        /** Depot of an optional DLC (config "optionaldlc" = its appid): Steam installs it only when the user ticks it. */
+        public boolean optionalDlc;
     }
 
     /** A DLC that has files of its own (depots) in this game. */
@@ -43,6 +45,12 @@ public final class Library {
         public String name;
         /** On the account: bought separately, part of the game's edition, or a free DLC added to the library. */
         public boolean owned;
+        /**
+         * Optional DLC (appinfo extended/optionaldlc, or optionaldlc in its depots' config), such as Counter-Strike 2
+         * Workshop Tools: Steam does not download it by itself and keeps it only while it is listed in the
+         * appmanifest's "optionaldlc"; without that Steam deletes its files.
+         */
+        public boolean optional;
         public final List<Depot> depots = new ArrayList<>();
         Dlc(int appId) { this.appId = appId; }
     }
@@ -207,6 +215,7 @@ public final class Library {
                     KV i = names.get(x.appId);
                     String n = i == null ? null : i.get("common").str("name");
                     if (n != null && !n.trim().isEmpty()) x.name = n.trim();
+                    if (i != null && (i.get("extended").bool("optionaldlc") || i.get("common").bool("optionaldlc"))) x.optional = true;
                 }
             } catch (IOException e) {
                 Log.w("DLC names unavailable: " + e.getMessage());
@@ -240,6 +249,8 @@ public final class Library {
             dp.language = nz(cfg.str("language"));
             dp.lowViolence = cfg.bool("lowviolence");
             dp.steamDeck = cfg.bool("steamdeck");
+            String opt = cfg.str("optionaldlc");
+            dp.optionalDlc = opt != null && !opt.trim().isEmpty() && !opt.trim().equals("0");
             dp.dlcAppId = (int) c.num("dlcappid", 0);
             dp.encryptedManifest = c.get("encryptedmanifests").valid();
             KV pub = c.get("manifests").get("public");
@@ -268,6 +279,7 @@ public final class Library {
             if (x == null) dlcs.put(dp.dlcAppId, x = new Dlc(dp.dlcAppId));
             x.depots.add(dp);
             if (dp.owned) x.owned = true;
+            if (dp.optionalDlc) x.optional = true;
             if (x.name == null && dp.name != null && !dp.name.trim().isEmpty()) x.name = dp.name.trim();
         }
         for (Dlc x : dlcs.values()) {
@@ -295,6 +307,13 @@ public final class Library {
         d.supportedLanguages.addAll(sup);
         Log.i("App " + appId + ": depot languages " + d.languages + ", supported " + d.supportedLanguages);
         return d;
+    }
+
+    /** Whether the DLC of this depot is optional (see Dlc.optional). */
+    public static boolean optionalDlc(AppDetails app, Depot d) {
+        if (d.optionalDlc) return true;
+        for (Dlc x : app.dlcs) if (x.appId == d.dlcAppId && x.optional) return true;
+        return false;
     }
 
     /** Depots Steam on 64-bit Windows would install for this language, with every owned DLC or none. */

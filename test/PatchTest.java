@@ -312,7 +312,7 @@ public class PatchTest {
         File adDir = ad.patchDir();
         String adPlan = new String(Files.readAllBytes(new File(adDir, "patch.txt").toPath()), StandardCharsets.UTF_8);
         check("DLC plan: same build, depot 1005 of DLC 1100 is new", adPlan.contains("\nBUILD\t778\t778\n")
-                && adPlan.contains("\nDEPOT\t1005\t0\t" + g2.get("1005") + "\t") && adPlan.matches("(?s).*\nDEPOT\t1005\t[^\n]*\t1100\n.*"));
+                && adPlan.contains("\nDEPOT\t1005\t0\t" + g2.get("1005") + "\t") && adPlan.matches("(?s).*\nDEPOT\t1005\t[^\n]*\t1100\t1\n.*"));
         check("DLC plan: only the DLC's file, nothing deleted", ad.lastPlan().changedFiles == 1 && ad.lastPlan().deletedFiles == 0);
         check("alreadyDownloaded tells the DLC update apart", SteamPatch.alreadyDownloaded(adDir, 1000, 778, 778, withDlc)
                 && !SteamPatch.alreadyDownloaded(adDir, 1000, 778, 778, plain) && SteamPatch.alreadyDownloaded(adDir, 1000, 778, 778));
@@ -324,10 +324,31 @@ public class PatchTest {
         check("acf: DLC depot with dlcappid", "1100".equals(da.get("InstalledDepots").get("1005").str("dlcappid"))
                 && String.valueOf(g2.get("1005")).equals(da.get("InstalledDepots").get("1005").str("manifest")));
         check("acf: DLC 1100 switched on, 999 still off", "999".equals(da.get("UserConfig").str("DisabledDLC")) && "999".equals(da.get("MountedConfig").str("DisabledDLC")));
+        check("acf: the optional DLC listed in optionaldlc", "1100".equals(da.get("UserConfig").str("optionaldlc")) && "1100".equals(da.get("MountedConfig").str("optionaldlc"))
+                && adPlan.matches("(?s).*\nDEPOT\t1005\t[^\n]*\t1100\t1\n.*"));
         SteamPatch.Installed di = SteamPatch.parseAcf(Files.readAllBytes(ndAcf.toPath()));
         check("the phone sees the DLC installed", SteamPatch.missingDlc(app2, di).isEmpty() && SteamPatch.upToDate(app2, di, SteamPatch.targets(app2, di)));
         Output dlcAgain = apply(exe, adDir, new File(noDlcLaptop, "steamapps"));
         check("second DLC run: nothing more to do", dlcAgain.rc == 0 && dlcAgain.text.contains("уже обновлена"));
+        // an optional DLC installed but missing from optionaldlc (an install by an earlier app): the next run adds it
+        KV lost = KV.parseText(Files.readAllBytes(ndAcf.toPath()));
+        for (String sec : new String[]{"UserConfig", "MountedConfig"}) lost.get(sec).children.removeIf(k -> k.name.equals("optionaldlc"));
+        Files.write(ndAcf.toPath(), lost.toText().getBytes(StandardCharsets.UTF_8));
+        Output fixOpt = apply(exe, adDir, new File(noDlcLaptop, "steamapps"));
+        KV fo = KV.parseText(Files.readAllBytes(ndAcf.toPath()));
+        check("already installed, optionaldlc missing: added", fixOpt.rc == 0 && fixOpt.text.contains("DLC включены в Steam: 1100")
+                && "1100".equals(fo.get("UserConfig").str("optionaldlc")) && "1100".equals(fo.get("MountedConfig").str("optionaldlc")));
+        // a regular DLC (not optional) gets no optionaldlc entry
+        File regDir = new File(work, "updates-dlc-regular");
+        copyTree(adDir, regDir);
+        String regPlan = adPlan.replaceAll("(?m)^(DEPOT\t1005\t[^\n]*\t1100)\t1$", "$1\t0");
+        Files.write(new File(regDir, "patch.txt").toPath(), regPlan.getBytes(StandardCharsets.UTF_8));
+        File regLaptop = new File(work, "laptop-nodlc-regular");
+        new Downloader(cm, app2, noDlc, "russian", regLaptop, quiet()).run();
+        Output ro = apply(exe, regDir, new File(regLaptop, "steamapps"));
+        KV rk = KV.parseText(Files.readAllBytes(new File(regLaptop, "steamapps/appmanifest_1000.acf").toPath()));
+        check("regular DLC: switched on without optionaldlc", ro.rc == 0 && !regPlan.equals(adPlan) && rk.get("UserConfig").str("optionaldlc") == null
+                && rk.get("UserConfig").str("DisabledDLC") == null && "1100".equals(rk.get("InstalledDepots").get("1005").str("dlcappid")));
 
         // ---------------------------------------------------------------- 7b. update + DLC, installed where the game is newer already
         // The update is made from a computer at build 777 without the DLC, with the DLC ticked. On a computer that
@@ -348,7 +369,8 @@ public class PatchTest {
         File bothData = new File(bothDir, "data.bin");
         String dataSha = sha1(Files.readAllBytes(bothData.toPath()));
         long dataTime = bothData.lastModified();
-        Files.write(new File(bothDir, "patch.txt").toPath(), bothPlan.replaceAll("(?m)^(FILE\t[^\t\n]*\t[^\t\n]*\t[^\t\n]*)\t\\d+$", "$1").getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(bothDir, "patch.txt").toPath(), bothPlan.replaceAll("(?m)^(FILE\t[^\t\n]*\t[^\t\n]*\t[^\t\n]*)\t\\d+$", "$1")
+                .replaceAll("(?m)^(DEPOT(\t[^\t\n]*){5})\t[01]$", "$1").getBytes(StandardCharsets.UTF_8));
         check("old-format plan written", !new String(Files.readAllBytes(new File(bothDir, "patch.txt").toPath()), StandardCharsets.UTF_8).contains("\t1005\n"));
         Downloader again2 = new Downloader(cm, app2, t777, in777.language, new File(work, "updates-777-dlc"), quiet());
         again2.setPatchFrom(in777);
@@ -370,7 +392,7 @@ public class PatchTest {
                 && filesMatch(new File(newer, "steamapps/common/Test Game Dir"), v2));
         KV na2 = KV.parseText(Files.readAllBytes(new File(newer, "steamapps/appmanifest_1000.acf").toPath()));
         check("newer computer: acf has the DLC, switched on, build 778", "1100".equals(na2.get("InstalledDepots").get("1005").str("dlcappid"))
-                && na2.get("UserConfig").str("DisabledDLC") == null && "778".equals(na2.str("buildid")));
+                && na2.get("UserConfig").str("DisabledDLC") == null && "1100".equals(na2.get("UserConfig").str("optionaldlc")) && "778".equals(na2.str("buildid")));
         // a computer at 777 without the DLC: the whole update and the DLC
         File older = new File(work, "laptop-777-nodlc");
         new Downloader(cm, app1, Library.select(app1, "russian", Collections.<Integer>emptySet()), "russian", older, quiet()).run();

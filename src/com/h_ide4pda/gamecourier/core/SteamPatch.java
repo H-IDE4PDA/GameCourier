@@ -385,7 +385,9 @@ public final class SteamPatch {
             DepotManifest m = newM.get(d.depotId);
             long size = m != null ? m.totalOriginalSize : from.sizes.getOrDefault(d.depotId, d.size);
             h.append("DEPOT\t").append(d.depotId).append('\t').append(old == null ? "0" : Long.toUnsignedString(old)).append('\t')
-                    .append(Long.toUnsignedString(d.manifestGid)).append('\t').append(size).append('\t').append(d.dlcAppId).append('\n');
+                    .append(Long.toUnsignedString(d.manifestGid)).append('\t').append(size).append('\t').append(d.dlcAppId)
+                    // 1: an optional DLC, which the installer lists in the appmanifest's "optionaldlc"
+                    .append('\t').append(d.dlcAppId != 0 && Library.optionalDlc(app, d) ? 1 : 0).append('\n');
         }
         h.append("DATA\t").append(p.dataSize).append('\n');
         h.append("COUNTS\t").append(p.changedFiles).append('\t').append(p.deletedFiles).append('\t').append(dirs).append('\n');

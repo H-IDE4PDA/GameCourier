@@ -308,7 +308,7 @@ def appinfo():
   }
 
 OTHER_APPS = {
-    1100: {"appid": "1100", "common": {"name": "Test DLC", "type": "DLC"}},
+    1100: {"appid": "1100", "common": {"name": "Test DLC", "type": "DLC"}, "extended": {"dlcforappid": "1000", "optionaldlc": "1"}},
     1200: {"appid": "1200", "common": {"name": "Other DLC", "type": "DLC"}},
     2000: {"appid": "2000", "common": {"name": "Another Game", "type": "game"}},
     3000: {"appid": "3000", "common": {"name": "Soundtrack", "type": "Music"}},
