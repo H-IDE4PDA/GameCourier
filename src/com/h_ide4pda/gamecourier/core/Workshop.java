@@ -125,6 +125,20 @@ public final class Workshop {
         }
     }
 
+    /** Ids of the items in a workshop.txt GameCourier wrote for this game; empty for another game's list or a bad one. */
+    public static List<Long> downloadedIds(byte[] workshopTxt, int appId) {
+        List<Long> ids = new ArrayList<>();
+        boolean game = false;
+        for (String line : new String(workshopTxt, java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+            String[] f = line.split("\t", -1);
+            if (f[0].equals("APP") && f.length > 1) game = f[1].equals(String.valueOf(appId));
+            else if (f[0].equals("ITEM") && f.length > 1 && game) {
+                try { ids.add(Long.parseLong(f[1])); } catch (NumberFormatException ignored) { }
+            }
+        }
+        return ids;
+    }
+
     public static Installed parseAcf(byte[] data) throws IOException {
         KV root = KV.parseText(data);
         if (!root.name.equalsIgnoreCase("AppWorkshop")) throw new IOException("Not an appworkshop file");

@@ -1397,13 +1397,22 @@ public final class MainActivity extends Activity {
                 Log.e("Workshop subscriptions failed", e);
                 err = friendlyError(e);
             }
-            // items the computer has but the account is not subscribed to: shown too, so their page is one tap away
+            // items the computer has, or GameCourier downloaded for this game, without a subscription: shown too,
+            // so their page is one tap away
             List<com.h_ide4pda.gamecourier.core.Workshop.Item> onPc = new ArrayList<>();
-            if (found != null) {
+            Set<Long> mine = new java.util.LinkedHashSet<>();
+            if (found != null) mine.addAll(found.manifests.keySet());
+            File downloaded = new File(new File(DownloadService.updatesRoot(), DownloadService.workshopFolderName(app)), "workshop.txt");
+            try {
+                if (downloaded.isFile()) mine.addAll(com.h_ide4pda.gamecourier.core.Workshop.downloadedIds(java.nio.file.Files.readAllBytes(downloaded.toPath()), app.appId));
+            } catch (Exception e) {
+                Log.w("workshop.txt unreadable: " + e);
+            }
+            {
                 Set<Long> known = new HashSet<>();
                 for (com.h_ide4pda.gamecourier.core.Workshop.Item it : subs) known.add(it.id);
                 List<Long> rest = new ArrayList<>();
-                for (Long id : found.manifests.keySet()) if (!known.contains(id)) rest.add(id);
+                for (Long id : mine) if (!known.contains(id)) rest.add(id);
                 if (!rest.isEmpty()) {
                     try {
                         for (com.h_ide4pda.gamecourier.core.Workshop.Item it : session.workshopDetails(rest))

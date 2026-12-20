@@ -469,6 +469,8 @@ public class PatchTest {
                 && wsList.contains("\nITEM\t9002\t" + wsGids.get("9002") + "\t1700002000\t" + wsSizes.get("9002") + "\tSkin Pack v2\n")
                 && wsList.contains("\nITEM\t9003\t-1\t1600000000\t" + legacy.fileSize + "\tOld Single File\t575691590883977885\nF\t9003\t" + legacy.fileSize + "\t")
                 && wsList.endsWith("END\n"));
+        check("workshop.txt item ids for this game only", Workshop.downloadedIds(wsList.getBytes(StandardCharsets.UTF_8), 1000).equals(Arrays.asList(9001L, 9002L, 9003L))
+                && Workshop.downloadedIds(wsList.getBytes(StandardCharsets.UTF_8), 730).isEmpty());
         check("workshop folder has the installer", new File(wsDir, "Установить предметы мастерской.bat").isFile()
                 && Arrays.equals(Files.readAllBytes(new File(wsDir, "apply.cs").toPath()), Files.readAllBytes(toolSource.toPath())));
 
