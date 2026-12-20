@@ -151,6 +151,21 @@ public final class DownloadQueue {
     /** Worker: the job stopped with outcome DONE, ERROR, CANCELLED or PAUSED. */
     public synchronized void finish(Job j, String outcome) {
         if (j != active) return;
+        Job up = promoted;
+        promoted = null;
+        if (up != null && !waiting.contains(up)) up = null;   // cancelled meanwhile
+        if (PAUSED.equals(outcome) && up != null) {
+            // stopped to give way (promote): first in line now, it continues later from where it stopped
+            j.phase = QUEUED;
+            j.status = t(S.QUEUE_001);
+            j.speed = 0;
+            waiting.remove(up);
+            waiting.add(0, j);
+            active = up;
+            changed();
+            return;
+        }
+        if (up != null) { waiting.remove(up); waiting.add(0, up); }   // it finished before giving way: the chosen job is next
         if (PAUSED.equals(outcome)) {
             // pause() already set the flag; if the user pressed "continue" meanwhile, the job simply runs again.
             j.phase = PAUSED;
@@ -203,6 +218,42 @@ public final class DownloadQueue {
         }
         if (waiting.remove(j)) changed();
         return After.NOTHING;
+    }
+
+    /** The waiting job that takes the running one's place once its worker has stopped it (promote). */
+    private Job promoted;
+
+    /** True while the active job is being stopped to give way to another (promote): its stop is no error. */
+    public synchronized boolean givingWay(Job j) { return j == active && promoted != null; }
+
+    /**
+     * The first waiting job goes above the active one and starts; the active job becomes first in line and later
+     * continues from where it stopped. STOP_WORKER: the caller stops the running download, and finish() swaps them.
+     */
+    public synchronized After promote(Job j) {
+        if (!waiting.contains(j)) return After.NOTHING;
+        if (active == null) {
+            waiting.remove(j);
+            active = j;
+            changed();
+            return paused ? After.NOTHING : After.START_WORKER;
+        }
+        if (active.running()) {
+            promoted = j;
+            active.status = t(S.QUEUE_GIVE_WAY);
+            changed();
+            return After.STOP_WORKER;
+        }
+        // not running (the queue is paused, or the worker has not taken it yet): swap at once
+        Job was = active;
+        waiting.remove(j);
+        was.phase = QUEUED;
+        was.status = t(S.QUEUE_001);
+        was.speed = 0;
+        waiting.add(0, was);
+        active = j;
+        changed();
+        return paused ? After.NOTHING : After.START_WORKER;
     }
 
     /** Moves a waiting job up (delta < 0) or down. */

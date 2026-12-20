@@ -420,6 +420,7 @@ public final class S {
     public static final int WS_MANIFEST = 413;
     public static final int WS_WEB_FILE = 414;
     public static final int WS_WRITING = 415;
+    public static final int QUEUE_GIVE_WAY = 416;
 
     static String[] en() {
         return new String[]{
@@ -839,6 +840,7 @@ public final class S {
             "Item file list: ",
             "Downloading the item: ",
             "Writing the installer",
+            "Giving way to the next download…",
         };
     }
 
@@ -1260,6 +1262,7 @@ public final class S {
             "Список файлов предмета: ",
             "Скачиваю предмет: ",
             "Записываю установщик",
+            "Уступаю место следующей загрузке…",
         };
     }
 
@@ -1681,6 +1684,7 @@ public final class S {
             "Список файлів предмета: ",
             "Завантажую предмет: ",
             "Записую інсталятор",
+            "Поступаюся місцем наступному завантаженню…",
         };
     }
 
@@ -2102,6 +2106,7 @@ public final class S {
             "Lista plików przedmiotu: ",
             "Pobieram przedmiot: ",
             "Zapisuję instalator",
+            "Ustępuję miejsca następnemu pobieraniu…",
         };
     }
 }

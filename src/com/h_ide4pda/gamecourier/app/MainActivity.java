@@ -1613,7 +1613,9 @@ public final class MainActivity extends Activity {
                 LinearLayout r = row();
                 r.addView(text((i + 1) + ". " + j.name + "\n" + kindLabel(j) + (j.estimate > 0 ? " · ≈ " + size(j.estimate) : ""), 14, false),
                         new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-                r.addView(small("▲", v -> { q.move(j, -1); rebuild[0].run(); }));
+                // the first in line goes up into the download itself: the running one gives way and waits first in line
+                final boolean first = i == 0;
+                r.addView(small("▲", v -> { if (first) DownloadService.promote(this, j); else q.move(j, -1); rebuild[0].run(); }));
                 r.addView(small("▼", v -> { q.move(j, 1); rebuild[0].run(); }));
                 r.addView(small("✕", v -> { DownloadService.cancel(this, j); rebuild[0].run(); }));
                 queueBox.addView(r);

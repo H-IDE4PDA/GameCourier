@@ -116,6 +116,17 @@ public final class DownloadService extends Service {
         }
     }
 
+    /** The waiting job starts now; the running one pauses and becomes first in line (see DownloadQueue.promote). */
+    public static void promote(Context ctx, Job j) {
+        DownloadQueue.After a = queue(ctx).promote(j);
+        if (a == DownloadQueue.After.STOP_WORKER) {
+            Runnable st = stopper;
+            if (st != null) st.run();
+        } else if (a == DownloadQueue.After.START_WORKER) {
+            startWorker(ctx);
+        }
+    }
+
     public static DownloadQueue.Result retry(Context ctx, Job j) {
         DownloadQueue.Result r = queue(ctx).retry(j);
         if (r.ok && r.startNow) startWorker(ctx);
@@ -216,7 +227,7 @@ public final class DownloadService extends Service {
                 String lastWhy = null;
                 while (net == null) {
                     if (job.cancel) return DownloadQueue.CANCELLED;
-                    if (q.paused()) return DownloadQueue.PAUSED;
+                    if (q.paused() || q.givingWay(job)) return DownloadQueue.PAUSED;
                     String why = gate.reason();
                     if (why == null) net = gate.allowed();
                     if (net != null) break;
@@ -266,7 +277,7 @@ public final class DownloadService extends Service {
                     gate.bind(null);
                 }
                 if (job.cancel) return DownloadQueue.CANCELLED;
-                if (DownloadQueue.PAUSED.equals(r) && q.paused()) return DownloadQueue.PAUSED;
+                if (DownloadQueue.PAUSED.equals(r) && (q.paused() || q.givingWay(job))) return DownloadQueue.PAUSED;
                 if (netLost || (DownloadQueue.ERROR.equals(r) && gate.reason() != null)) {
                     Log.i("Network gone or not allowed any more; " + job.key() + " waits and continues (" + r + ", " + job.error + ")");
                     job.error = null;
@@ -312,7 +323,7 @@ public final class DownloadService extends Service {
                 EpicDownloader d = new EpicDownloader(api, job.epicGame(), root, listener);
                 job.gameDir = d.gameDir().getPath();
                 stopper = d::stop;
-                if (job.cancel || q.paused() || netLost) d.stop();
+                if (job.cancel || q.paused() || netLost || q.givingWay(job)) d.stop();
                 d.run();
                 stopped = d.isStopped();
             } else {
@@ -367,7 +378,7 @@ public final class DownloadService extends Service {
                     job.gameDir = d.gameDir().getPath();
                 }
                 stopper = d::stop;
-                if (job.cancel || q.paused() || netLost) d.stop();
+                if (job.cancel || q.paused() || netLost || q.givingWay(job)) d.stop();
                 d.run();
                 stopped = d.isStopped();
                 if ("steam-workshop".equals(job.kind) && !d.isStopped())
@@ -385,7 +396,7 @@ public final class DownloadService extends Service {
             return DownloadQueue.DONE;
         } catch (Throwable t) {
             if (job.cancel) return DownloadQueue.CANCELLED;
-            if (q.paused() || netLost) return DownloadQueue.PAUSED;
+            if (q.paused() || netLost || q.givingWay(job)) return DownloadQueue.PAUSED;
             Log.e("Download failed: " + job.key(), t);
             job.error = t instanceof OutOfMemoryError ? com.h_ide4pda.gamecourier.core.I18n.t(S.SVC_OUT_OF_MEMORY)
                     : t.getMessage() != null ? t.getMessage() : t.toString();

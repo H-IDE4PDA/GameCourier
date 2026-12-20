@@ -17,6 +17,8 @@
 - Steam: a DLC on your account left unticked when downloading a game is now switched off in its appmanifest
   (DisabledDLC), as Steam does for a DLC unticked in the game's properties. Before, Steam downloaded such a DLC by
   itself once the computer was online.
+- Downloads: ▲ on the first job in the queue now starts it at once. The running download pauses, keeps what it
+  has downloaded and becomes first in line. Before, ▲ could not move a job above the running one.
 - "What's new": patch notes written the newer way (Counter-Strike 2) no longer show `[/*]` and `\[`; their list
   items are bullets again.
 - Checking whether an update is already downloaded reads only the beginning of its plan, not the whole file (tens

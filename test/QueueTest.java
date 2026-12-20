@@ -102,6 +102,35 @@ public class QueueTest {
         check("empty after cancel", q3.active() == null);
         check("adding to an empty paused queue starts", q3.add(steam(2)).startNow && !q3.paused() && q3.begin() != null);
 
+        // ▲ on the first in line: it takes over the download, the running job gives way and waits first in line
+        DownloadQueue q4 = new DownloadQueue(null);
+        Job x = steam(20), y = steam(21), z = steam(22);
+        q4.add(x); q4.add(y); q4.add(z);
+        check("x runs", q4.begin() == x && x.running());
+        check("promote y while x runs: x must stop", q4.promote(y) == DownloadQueue.After.STOP_WORKER && q4.givingWay(x) && !q4.givingWay(y));
+        q4.finish(x, DownloadQueue.PAUSED);
+        check("y active, x first in line, then z", q4.active() == y && q4.waiting().equals(Arrays.asList(x, z))
+                && DownloadQueue.QUEUED.equals(x.phase) && !q4.givingWay(y));
+        check("worker takes y", q4.begin() == y && y.running());
+        // the running job finishes before it is stopped: the chosen one still comes next
+        q4.promote(z);
+        q4.finish(y, DownloadQueue.DONE);
+        check("finished first: z next, then x", q4.active() == z && q4.waiting().equals(Arrays.asList(x)));
+        // the chosen job is cancelled before the swap: the stopped job simply continues
+        q4.begin();
+        q4.promote(x);
+        q4.cancel(x);
+        q4.finish(z, DownloadQueue.PAUSED);
+        check("cancelled meanwhile: z stays and runs again", q4.active() == z && q4.waiting().isEmpty() && q4.begin() == z);
+        // a paused queue swaps at once and stays paused
+        Job v = steam(23);
+        q4.add(v);
+        q4.pause();
+        q4.finish(z, DownloadQueue.PAUSED);
+        check("paused queue: swapped at once, nothing starts", q4.promote(v) == DownloadQueue.After.NOTHING && q4.active() == v
+                && q4.waiting().equals(Arrays.asList(z)) && q4.begin() == null);
+        check("resume starts the promoted job", q4.resume() && q4.begin() == v);
+
         f.delete();
         System.out.println(fails == 0 ? "QUEUE TEST PASSED" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
