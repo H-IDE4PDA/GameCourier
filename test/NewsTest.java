@@ -23,6 +23,11 @@ public class NewsTest {
         check("link keeps its text, entities decoded", text.contains("Read more & enjoy"));
         check("heading kept as a line", text.startsWith("Fixes\n"));
 
+        // Counter-Strike 2's notes: escaped brackets in headings, and list items whose text is a paragraph closed by [/*]
+        String cs2 = SteamNews.clean("[p]\\[ MAPS ][/p][list][*][p]Cache[/p][/*][*][p]Fixed a pixel gap[/p][/*][/list][p]\\[ MISC ][/p][list][*][p]Stability improvements.[/p][/*][/list]");
+        System.out.println(cs2);
+        check("escaped brackets and [/*] items", cs2.equals("[ MAPS ]\n• Cache\n• Fixed a pixel gap\n\n[ MISC ]\n• Stability improvements."));
+
         List<SteamNews.Item> since = SteamNews.pick(all, 1764000000L);
         check("after the computer's update: only the newer patch notes, not the sale", since.size() == 1 && since.get(0).title.equals("Patch 1.2"));
         List<SteamNews.Item> noTags = SteamNews.pick(Collections.singletonList(all.get(1)), 1764000000L);

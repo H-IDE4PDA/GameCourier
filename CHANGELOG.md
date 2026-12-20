@@ -17,6 +17,8 @@
 - Steam: a DLC on your account left unticked when downloading a game is now switched off in its appmanifest
   (DisabledDLC), as Steam does for a DLC unticked in the game's properties. Before, Steam downloaded such a DLC by
   itself once the computer was online.
+- "What's new": patch notes written the newer way (Counter-Strike 2) no longer show `[/*]` and `\[`; their list
+  items are bullets again.
 - Checking whether an update is already downloaded reads only the beginning of its plan, not the whole file (tens
   of megabytes for Battlefield 6).
 - The list of games on the computer: opening a game while the list was still being checked no longer leaves the

@@ -79,7 +79,7 @@ public final class SteamNews {
             "(?is)\\[img[^\\]]*\\].*?\\[/img\\]|\\[previewyoutube[^\\]]*\\].*?\\[/previewyoutube\\]|\\[video[^\\]]*\\].*?\\[/video\\]|\\{STEAM_CLAN_IMAGE\\}\\S*");
     private static final Pattern BULLET = Pattern.compile("(?i)\\[\\*\\]|<li[^>]*>");
     private static final Pattern BREAK = Pattern.compile(
-            "(?i)\\[/?(p|br|hr|h[1-6]|list|olist|table|tr|quote|code)\\b[^\\]]*\\]|<br\\s*/?>|</?(p|h[1-6]|ul|ol|div|tr)\\b[^>]*>");
+            "(?i)\\[/\\*\\]|\\[/?(p|br|hr|h[1-6]|list|olist|table|tr|quote|code)\\b[^\\]]*\\]|<br\\s*/?>|</?(p|h[1-6]|ul|ol|div|tr)\\b[^>]*>");
     private static final Pattern TAG = Pattern.compile(
             "(?i)\\[/?(b|i|u|s|strike|spoiler|noparse|url|td|th|tbody|thead|center|expand|dynamiclink|carousel|li|ul|ol)\\b[^\\]]*\\]|<[^>]+>");
 
@@ -89,17 +89,22 @@ public final class SteamNews {
         s = BULLET.matcher(s).replaceAll("\n• ");
         s = BREAK.matcher(s).replaceAll("\n");
         s = TAG.matcher(s).replaceAll("");
+        // brackets written as text are escaped in Steam's markup: \[ MAPS \]
+        s = s.replace("\\[", "[").replace("\\]", "]");
         s = s.replace("&nbsp;", " ").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<")
                 .replace("&gt;", ">").replace("&amp;", "&").replace("\r", "");
         StringBuilder out = new StringBuilder();
-        int blank = 0;
+        boolean blank = false;    // an empty line is due before the next text
+        boolean bullet = false;   // a "• " whose text came on the next line ([*][p]text[/p])
         for (String line : s.split("\n")) {
             String l = line.trim();
-            if (l.isEmpty() || l.equals("•")) {
-                if (out.length() > 0 && blank++ == 0) out.append('\n');
-                continue;
-            }
-            blank = 0;
+            if (l.equals("•")) { bullet = true; continue; }
+            if (l.isEmpty()) { blank = out.length() > 0; continue; }
+            if (bullet && !l.startsWith("•")) l = "• " + l;
+            // one empty line between paragraphs, none before a list item: a list stays together under its heading
+            if (blank && !l.startsWith("•")) out.append('\n');
+            blank = false;
+            bullet = false;
             out.append(l).append('\n');
         }
         return out.toString().trim();
