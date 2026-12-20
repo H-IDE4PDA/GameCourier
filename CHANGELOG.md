@@ -7,8 +7,9 @@
 - Steam Workshop: "Workshop…" on a game's screen lists the game's items you are subscribed to, marked with what the
   computer has (copy `steamapps\workshop\appworkshop_<appid>.acf` from it to Download/SteamUpdates), and takes items
   by link. Ticked items are downloaded into their own folder in SteamUpdates; "Install Workshop items.bat" in it
-  copies them into the game's Workshop folder, checks every file and adds them to Steam's Workshop list. Subscribe
-  to the items in the Steam app or on the Workshop page.
+  copies them into the game's Workshop folder, checks every file and adds them to Steam's Workshop list, the way
+  Steam records them (old items kept as one web file too). Subscribe to the items in the Steam app or on the
+  Workshop page.
 - "Download the whole game" on that screen opens the game's full download, as from the game list: for a game that is
   no longer on the computer.
 - "Remove from the list" deletes the game's appmanifest from Download/SteamUpdates on the phone (it stays there after

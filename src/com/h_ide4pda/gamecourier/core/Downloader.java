@@ -338,9 +338,21 @@ public final class Downloader {
         }
         List<Part> parts = new ArrayList<>();
         Map<Part, Workshop.Item> itemOf = new LinkedHashMap<>();
+        Map<Workshop.Item, String> legacySha = new LinkedHashMap<>();
         for (Workshop.Item it : workshopItems) {
             if (stopped) return;
-            listener.onStatus(t(S.DL_003) + it.title);
+            if (it.legacy()) {
+                // an old item kept as one web file: Steam keeps it as <handle>_legacy.bin in the item's folder
+                listener.onStatus(t(S.WS_WEB_FILE) + it.title);
+                File itemDir = new File(dir, String.valueOf(it.id));
+                File f = new File(itemDir, it.legacyFileName());
+                for (File o : listOrEmpty(itemDir)) if (!o.getName().equals(f.getName())) deleteTree(o);
+                if (!f.isFile() || it.fileSize <= 0 || f.length() != it.fileSize) downloadWebFile(it.fileUrl, f, it.fileSize);
+                if (stopped) return;
+                legacySha.put(it, sha1Hex(f));
+                continue;
+            }
+            listener.onStatus(t(S.WS_MANIFEST) + it.title);
             DepotManifest m = manifest(depot, it.manifest, key, state);
             File itemDir = new File(dir, String.valueOf(it.id));
             removeOtherFiles(itemDir, m);
@@ -350,7 +362,7 @@ public final class Downloader {
         }
         if (!fetch(parts, state)) return;
 
-        listener.onStatus(t(S.DL_015));
+        listener.onStatus(t(S.WS_WRITING));
         StringBuilder b = new StringBuilder("GAMECOURIER-WORKSHOP\t1\n");
         b.append("APP\t").append(app.appId).append('\t').append(app.installDir).append('\t').append(SteamPatch.oneLine(app.name)).append('\n');
         b.append("DEPOT\t").append(depot).append('\n');
@@ -370,6 +382,14 @@ public final class Downloader {
                         .append(f.size == 0 || SteamPatch.isZero(f.shaContent) ? "-" : hex(f.shaContent)).append('\t').append(f.name).append('\n');
             }
         }
+        for (Map.Entry<Workshop.Item, String> e : legacySha.entrySet()) {
+            Workshop.Item it = e.getKey();
+            long size = new File(new File(dir, String.valueOf(it.id)), it.legacyFileName()).length();
+            workshopBytes += size;
+            b.append("ITEM\t").append(it.id).append("\t-1\t").append(it.timeUpdated).append('\t').append(size).append('\t')
+                    .append(SteamPatch.oneLine(it.title)).append('\t').append(Long.toUnsignedString(it.ugcHandle)).append('\n');
+            b.append("F\t").append(it.id).append('\t').append(size).append('\t').append(e.getValue()).append('\t').append(it.legacyFileName()).append('\n');
+        }
         b.append("END\n");
         writeFile(new File(dir, "workshop.txt"), b.toString().getBytes(StandardCharsets.UTF_8));
         writeFile(new File(dir, "apply.cs"), SteamPatch.utf8(PatchTool.SOURCE));
@@ -379,6 +399,52 @@ public final class Downloader {
         state.delete();
         listener.onStatus(t(S.QUEUE_010));
         Log.i("Workshop items complete: " + parts.size() + " in " + dir + ", " + workshopBytes + " bytes");
+    }
+
+    /** Downloads a web file (an old Workshop item) to {@code out}, through a temporary file; checks the size when it is known. */
+    private void downloadWebFile(String address, File out, long expected) throws IOException {
+        File parent = out.getParentFile();
+        if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("Cannot create folder " + parent);
+        File tmp = new File(out.getPath() + ".part");
+        IOException last = null;
+        for (int attempt = 0; attempt < 4 && !stopped; attempt++) {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                c.setInstanceFollowRedirects(true);
+                c.setRequestProperty("User-Agent", "Valve/Steam HTTP Client 1.0");
+                int code = c.getResponseCode();
+                if (code != 200) {
+                    InputStream es = c.getErrorStream();
+                    if (es != null) es.close();
+                    throw new HttpStatusException(code, "HTTP " + code + " for " + address);
+                }
+                long got = 0;
+                try (InputStream in = c.getInputStream(); FileOutputStream o = new FileOutputStream(tmp)) {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        if (stopped) throw new IOException("Stopped");
+                        o.write(buf, 0, n);
+                        got += n;
+                        bytesWindow.addAndGet(n);
+                    }
+                }
+                if (expected > 0 && got != expected) throw new IOException("Got " + got + " of " + expected + " bytes from " + address);
+                if (out.exists() && !out.delete()) throw new IOException("Cannot replace " + out);
+                if (!tmp.renameTo(out)) throw new IOException("Cannot write " + out);
+                Log.i("Web file " + out.getName() + ": " + got + " bytes");
+                return;
+            } catch (IOException e) {
+                last = e;
+                Log.w("Web file attempt " + (attempt + 1) + ": " + e.getMessage());
+                try { Thread.sleep(1000L << attempt); } catch (InterruptedException ie) { throw new IOException("Interrupted"); }
+            }
+        }
+        tmp.delete();
+        if (stopped) return;
+        throw last != null ? last : new IOException("Download failed: " + address);
     }
 
     /** Files in an item's folder that its manifest no longer has (an older version downloaded before) are deleted. */

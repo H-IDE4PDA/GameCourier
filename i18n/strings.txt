@@ -2929,3 +2929,21 @@ en = Workshop items: %1$d (%2$s).
 ru = Предметов мастерской: %1$d (%2$s).
 uk = Предметів майстерні: %1$d (%2$s).
 pl = Przedmiotów z Warsztatu: %1$d (%2$s).
+
+[ws_manifest]
+en = Item file list: 
+ru = Список файлов предмета: 
+uk = Список файлів предмета: 
+pl = Lista plików przedmiotu: 
+
+[ws_web_file]
+en = Downloading the item: 
+ru = Скачиваю предмет: 
+uk = Завантажую предмет: 
+pl = Pobieram przedmiot: 
+
+[ws_writing]
+en = Writing the installer
+ru = Записываю установщик
+uk = Записую інсталятор
+pl = Zapisuję instalator

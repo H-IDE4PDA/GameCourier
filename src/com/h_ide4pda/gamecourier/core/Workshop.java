@@ -23,15 +23,22 @@ public final class Workshop {
         public int appId;
         public String title = "";
         public long fileSize;
-        /** Manifest of the item's files (hcontent_file); 0 for items kept as a single web file. */
+        /** Manifest of the item's files (hcontent_file); 0 for an old item kept as one web file. */
         public long manifest;
+        /** Old item kept as one web file: its address, and its handle (Steam names the file <handle>_legacy.bin). */
         public String fileUrl = "";
+        public long ugcHandle;
         public long timeUpdated;
         public int result;
         public boolean banned;
 
-        /** Items Steam downloads through its content system; old items stored as one web file are not handled. */
-        public boolean downloadable() { return result == 1 && manifest != 0 && !banned; }
+        /** An old item kept as one web file (DepotDownloader also takes file_url first when it is there). */
+        public boolean legacy() { return !fileUrl.isEmpty(); }
+
+        public boolean downloadable() { return result == 1 && !banned && (legacy() ? ugcHandle != 0 : manifest != 0); }
+
+        /** The name Steam gives an old item's single file in its folder. */
+        public String legacyFileName() { return Long.toUnsignedString(ugcHandle) + "_legacy.bin"; }
     }
 
     static Item parse(Proto.Msg m) {
@@ -41,7 +48,8 @@ public final class Workshop {
         i.appId = m.getInt(5, 0);
         i.fileSize = m.getLong(8, 0);
         i.fileUrl = nz(m.getString(10));
-        i.manifest = m.getLong(14, 0);
+        if (i.fileUrl.isEmpty()) i.manifest = m.getLong(14, 0);
+        else i.ugcHandle = m.getLong(14, 0);
         i.title = nz(m.getString(16)).trim();
         i.timeUpdated = m.getLong(20, 0) & 0xFFFFFFFFL;
         i.banned = m.getBool(28);
@@ -99,11 +107,22 @@ public final class Workshop {
         try { return Long.parseLong(m.group(1)); } catch (NumberFormatException e) { return 0; }
     }
 
-    /** Workshop items installed on the computer, from its appworkshop_<appid>.acf: id → manifest. */
+    /**
+     * Workshop items installed on the computer, from its appworkshop_<appid>.acf: id → manifest (0 for an old item kept
+     * as one file, whose manifest is -1 there: compare its time of update instead).
+     */
     public static final class Installed {
         public int appId;
         public final Map<Long, Long> manifests = new LinkedHashMap<>();
         public final Map<Long, Long> timeUpdated = new HashMap<>();
+
+        /** Whether the computer has this version of the item. */
+        public Boolean upToDate(Item it) {
+            Long m = manifests.get(it.id);
+            if (m == null) return null;
+            if (it.legacy()) return timeUpdated.getOrDefault(it.id, 0L) == it.timeUpdated;
+            return m == it.manifest;
+        }
     }
 
     public static Installed parseAcf(byte[] data) throws IOException {
@@ -114,7 +133,8 @@ public final class Workshop {
         for (KV c : root.get("WorkshopItemsInstalled").children) {
             long id;
             try { id = Long.parseLong(c.name); } catch (NumberFormatException e) { continue; }
-            in.manifests.put(id, Library.parseU64(c.str("manifest")));
+            String man = c.str("manifest");
+            in.manifests.put(id, man == null || man.startsWith("-") ? 0L : Library.parseU64(man));
             in.timeUpdated.put(id, c.num("timeupdated", 0));
         }
         return in;

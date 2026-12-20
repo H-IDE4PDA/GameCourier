@@ -174,6 +174,7 @@ WS_FILES = {
     9001: [("maps", None, 64), ("maps/test_map.vpk", text_blob(600_000, 21) + os.urandom(50_000), 0), ("readme.txt", "карта ".encode() * 300, 0)],
     9002: [("skin.vpk", text_blob(300_000, 22), 0)],
 }
+WS_LEGACY = text_blob(5000, 23)
 WS_GIDS = {i: 7000000000000000000 + i for i in WS_FILES}
 WS_SIZES = {}
 for i, files in WS_FILES.items():
@@ -181,11 +182,14 @@ for i, files in WS_FILES.items():
 WS_ITEMS = {
     9001: {"result": 1, "app": APP, "title": "Test Map", "gid": WS_GIDS[9001], "size": WS_SIZES[9001], "time": 1700001000},
     9002: {"result": 1, "app": APP, "title": "Skin Pack\tv2", "gid": WS_GIDS[9002], "size": WS_SIZES[9002], "time": 1700002000},
-    9003: {"result": 1, "app": APP, "title": "Old Single File", "gid": 0, "size": 1234, "time": 1600000000, "url": "http://example.invalid/old.bin"},
+    # an old item kept as one web file: hcontent_file is the file's handle, file_url its address
+    9003: {"result": 1, "app": APP, "title": "Old Single File", "gid": 575691590883977885, "size": len(WS_LEGACY), "time": 1600000000,
+           "url": f"http://127.0.0.1:{CDN_PORT}/ugc/575691590883977885/ABCDEF0123/"},
     9004: {"result": 1, "app": 2000, "title": "Item of another game", "gid": 7000000000000009004, "size": 10, "time": 1700000000},
 }
 WS_SUBSCRIBED = [9001, 9002, 9003]
 WS_EXPECTED = {str(i): {p: hashlib.sha1(d).hexdigest() for p, d, f in files if d is not None} for i, files in WS_FILES.items()}
+WS_EXPECTED["9003"] = {"575691590883977885_legacy.bin": hashlib.sha1(WS_LEGACY).hexdigest()}
 
 def pb_varint(v):
     out = b""
@@ -535,6 +539,11 @@ class CDN(BaseHTTPRequestHandler):
                 code = int(parts[5]) if len(parts) > 5 else 0
                 assert ver == "5" and (depot, gid) in MANIFESTS and code == (0 if depot == APP else 9000 + depot), parts
                 return self.send_bytes(200, MANIFESTS[(depot, gid)])
+            if parts[0] == "ugc" and parts[1] == "575691590883977885":
+                CDN_STATE["ugc_requests"] = CDN_STATE.get("ugc_requests", 0) + 1
+                if CDN_STATE["ugc_requests"] == 1:
+                    return self.send_bytes(503, b"busy")       # the first try fails: the client must try again
+                return self.send_bytes(200, WS_LEGACY)
             if parts[0] == "depot" and parts[2] == "chunk":
                 depot, sha = int(parts[1]), parts[3]
                 if VERSION.get("delay"):

@@ -21,7 +21,7 @@ public static class GameCourierPatch
     sealed class FileItem { public string Path; public long Size; public string Sha; public List<Part> Parts = new List<Part>(); }
     sealed class DepotItem { public string Id, OldGid, NewGid, Size, Dlc; }
     sealed class WsFile { public string Path, Sha; public long Size; }
-    sealed class WsItem { public string Id, Manifest, TimeUpdated, Title; public long Size; public List<WsFile> Files = new List<WsFile>(); public List<string> Dirs = new List<string>(); }
+    sealed class WsItem { public string Id, Manifest, TimeUpdated, Title, Ugc; public long Size; public List<WsFile> Files = new List<WsFile>(); public List<string> Dirs = new List<string>(); }
 
     sealed class Plan
     {
@@ -1312,6 +1312,8 @@ public static class GameCourierPatch
                 {
                     WsItem it = new WsItem();
                     it.Id = f[1]; it.Manifest = f[2]; it.TimeUpdated = f[3]; it.Size = long.Parse(f[4]); it.Title = f.Length > 5 ? f[5] : f[1];
+                    // an old item kept as one web file: manifest -1 and the file's handle, as Steam writes them
+                    it.Ugc = f.Length > 6 && f[6].Length > 0 ? f[6] : null;
                     items.Add(it); byId[it.Id] = it;
                     break;
                 }
@@ -1447,7 +1449,9 @@ public static class GameCourierPatch
             acf.Set("NeedsUpdate", "0");
             acf.Set("NeedsDownload", "0");
             acf.Set("TimeLastUpdated", "0");
+            acf.Set("TimeLastFullCheck", "0");
             acf.Set("TimeLastAppRan", "0");
+            acf.Set("LastBuildID", "0");
         }
         Vdf inst = Section(acf, "WorkshopItemsInstalled"), det = Section(acf, "WorkshopItemDetails");
         foreach (WsItem it in items)
@@ -1456,8 +1460,10 @@ public static class GameCourierPatch
             e.Set("size", it.Size.ToString());
             e.Set("timeupdated", it.TimeUpdated);
             e.Set("manifest", it.Manifest);
+            if (it.Ugc != null) e.Set("ugchandle", it.Ugc);
             Vdf d = Section(det, it.Id);
             d.Set("manifest", it.Manifest);
+            if (it.Ugc != null) d.Set("ugchandle", it.Ugc);
             d.Set("timeupdated", it.TimeUpdated);
             d.Set("timetouched", now);
             if (account != null) d.Set("subscribedby", account);

@@ -417,6 +417,9 @@ public final class S {
     public static final int WS_NOTHING = 410;
     public static final int WS_FOLDER_SUFFIX = 411;
     public static final int SVC_WS_DONE = 412;
+    public static final int WS_MANIFEST = 413;
+    public static final int WS_WEB_FILE = 414;
+    public static final int WS_WRITING = 415;
 
     static String[] en() {
         return new String[]{
@@ -833,6 +836,9 @@ public final class S {
             "None of the chosen items can be downloaded now.",
             " (Workshop)",
             "Workshop items: %1$d (%2$s).",
+            "Item file list: ",
+            "Downloading the item: ",
+            "Writing the installer",
         };
     }
 
@@ -1251,6 +1257,9 @@ public final class S {
             "Ни один из выбранных предметов сейчас нельзя скачать.",
             " (мастерская)",
             "Предметов мастерской: %1$d (%2$s).",
+            "Список файлов предмета: ",
+            "Скачиваю предмет: ",
+            "Записываю установщик",
         };
     }
 
@@ -1669,6 +1678,9 @@ public final class S {
             "Жоден із вибраних предметів зараз не можна завантажити.",
             " (майстерня)",
             "Предметів майстерні: %1$d (%2$s).",
+            "Список файлів предмета: ",
+            "Завантажую предмет: ",
+            "Записую інсталятор",
         };
     }
 
@@ -2087,6 +2099,9 @@ public final class S {
             "Żadnego z wybranych przedmiotów nie można teraz pobrać.",
             " (Warsztat)",
             "Przedmiotów z Warsztatu: %1$d (%2$s).",
+            "Lista plików przedmiotu: ",
+            "Pobieram przedmiot: ",
+            "Zapisuję instalator",
         };
     }
 }

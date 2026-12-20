@@ -1348,9 +1348,9 @@ public final class MainActivity extends Activity {
             boolean tick = false;
             if (!it.downloadable()) state = t(S.UI_WS_UNSUPPORTED);
             else if (pc[0] != null) {
-                Long have = pc[0].manifests.get(it.id);
-                if (have == null) { state = t(S.UI_WS_MISSING); tick = true; }
-                else if (have != it.manifest) { state = t(S.UI_WS_OUTDATED); tick = true; }
+                Boolean current = pc[0].upToDate(it);
+                if (current == null) { state = t(S.UI_WS_MISSING); tick = true; }
+                else if (!current) { state = t(S.UI_WS_OUTDATED); tick = true; }
                 else state = t(S.UI_WS_ON_PC);
             }
             if (!subscribed) state += t(S.UI_WS_NOT_SUBSCRIBED);
