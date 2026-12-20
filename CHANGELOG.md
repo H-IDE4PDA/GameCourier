@@ -1,5 +1,19 @@
 # GameCourier changelog
 
+## Next (not released yet)
+- "Update a game on the computer" is now "Games on the computer". A game's screen lists its DLC as they are on the
+  computer. DLC on your account that are not on the computer can be ticked and downloaded on their own, without the
+  whole game, or together with an update. The installer adds them to the appmanifest and switches them on in Steam.
+- "Download the whole game" on that screen opens the game's full download, as from the game list: for a game that is
+  no longer on the computer.
+- "Remove from the list" deletes the game's appmanifest from Download/SteamUpdates on the phone (it stays there after
+  the game is deleted from the computer). The screen also shows when the game was last updated.
+- Steam: a DLC on your account left unticked when downloading a game is now switched off in its appmanifest
+  (DisabledDLC), as Steam does for a DLC unticked in the game's properties. Before, Steam downloaded such a DLC by
+  itself once the computer was online.
+- Checking whether an update is already downloaded reads only the beginning of its plan, not the whole file (tens
+  of megabytes for Battlefield 6).
+
 ## 0.7.4 — 2026-12-08
 - "Update a game on the computer": opening a game while the list was still being checked no longer leaves the list
   empty after "back" (it took a restart), and the game's own check no longer waits behind the whole list. The

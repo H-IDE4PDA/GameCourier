@@ -371,6 +371,21 @@ public final class S {
     public static final int UI_LANG_FIX_GO = 364;
     public static final int SVC_LANG_FIX = 365;
     public static final int SVC_OUT_OF_MEMORY = 366;
+    public static final int UI_PC_UPDATED = 367;
+    public static final int UI_PC_DLC_INSTALLED = 368;
+    public static final int UI_PC_DLC_OFF = 369;
+    public static final int UI_PC_DLC_NOTE = 370;
+    public static final int UI_PC_DLC_SIZE = 371;
+    public static final int UI_PC_ONLY_DLC = 372;
+    public static final int UI_PC_GO_DLC = 373;
+    public static final int UI_PC_GO_BOTH = 374;
+    public static final int UI_PC_JOB_DLC = 375;
+    public static final int UI_PC_WHOLE = 376;
+    public static final int UI_PC_WHOLE_NOTE = 377;
+    public static final int UI_PC_REMOVE = 378;
+    public static final int UI_PC_REMOVE_ASK = 379;
+    public static final int UI_PC_REMOVE_FAILED = 380;
+    public static final int SVC_DLC_ADDED = 381;
 
     static String[] en() {
         return new String[]{
@@ -410,7 +425,7 @@ public final class S {
             "Refresh",
             "Sign out",
             "Sign out of the Steam account?",
-            "Update a game on the computer…",
+            "Games on the computer…",
             "Search",
             "My games (",
             "Reading licenses ",
@@ -464,10 +479,10 @@ public final class S {
             "File access",
             "To save games to the Download folder, allow the app to access all files. Then come back and tap “Download” again.",
             "Open settings",
-            "Update a game on the computer",
+            "Games on the computer",
             "1. On the computer, open the steamapps folder of the Steam library where the game is installed (usually C:\\Program Files (x86)\\Steam\\steamapps), ",
             "and copy the appmanifest_*.acf files to the phone into Download/SteamUpdates. You can copy them all at once: one file per game.\n",
-            "2. Choose a game below. The app compares the version on the computer with the current one and downloads only the changes to the same SteamUpdates folder, into a folder named after the game.\n",
+            "2. Choose a game below. The app compares it with the current version in Steam and downloads only the changes, plus the DLC you tick. Everything goes to the same SteamUpdates folder, into a folder named after the game.\n",
             "3. Move the game's folder from SteamUpdates to the computer and run “Install update.bat” in it.",
             "Choose a file manually",
             "To read the Download/SteamUpdates folder, the app needs access to all files. Tap “Allow file access”, turn the switch on and come back here. Or choose a file manually.",
@@ -741,6 +756,21 @@ public final class S {
             "Download the fix",
             "\nThe installer will also change the game language in the appmanifest from %1$s to %2$s.",
             "The app ran out of working memory (RAM, not storage space) for this download. Close other apps and press “Retry”; if it happens again, send the log to the developer.",
+            "\nLast updated: %s",
+            " — on the computer",
+            " (switched off in Steam)",
+            "Ticked DLC are downloaded with the update, and the installer switches them on in Steam. A DLC that is not switched off in Steam is downloaded by Steam itself once the computer is online.",
+            "\nTicked DLC: %s on disk",
+            ". Only the ticked DLC will be downloaded.",
+            "Download DLC",
+            "Download update and DLC",
+            " — DLC",
+            "Download the whole game",
+            "For example, if the game is no longer on the computer: the app downloads it again with all its files, as from the game list.",
+            "Remove from the list",
+            "Delete %s from Download/SteamUpdates on the phone? The game on the computer is not touched. If you need the game here again, copy the file once more.",
+            "Could not delete the file.",
+            "\nDLC added: %d. The installer switches them on in Steam.",
         };
     }
 
@@ -782,7 +812,7 @@ public final class S {
             "Обновить",
             "Выйти",
             "Выйти из аккаунта Steam?",
-            "Обновить игру на компьютере…",
+            "Игры на компьютере…",
             "Поиск",
             "Мои игры (",
             "Читаю лицензии ",
@@ -836,10 +866,10 @@ public final class S {
             "Доступ к файлам",
             "Чтобы сохранять игры в папку Download, разрешите приложению доступ ко всем файлам. Потом вернитесь и нажмите «Скачать» ещё раз.",
             "Открыть настройки",
-            "Обновить игру на компьютере",
+            "Игры на компьютере",
             "1. На компьютере откройте папку steamapps библиотеки Steam, где стоит игра (обычно C:\\Program Files (x86)\\Steam\\steamapps), ",
             "и скопируйте файлы appmanifest_*.acf на телефон в папку Download/SteamUpdates. Можно все сразу: по файлу на игру.\n",
-            "2. Выберите игру ниже. Приложение сравнит версию на компьютере с актуальной и скачает только изменения в ту же папку SteamUpdates, в папку с названием игры.\n",
+            "2. Выберите игру ниже. Приложение сравнит её с актуальной версией в Steam и скачает только изменения, а также DLC, которые вы отметите. Всё ляжет в ту же папку SteamUpdates, в папку с названием игры.\n",
             "3. Папку игры из SteamUpdates перенесите на компьютер и запустите в ней «Установить обновление.bat».",
             "Выбрать файл вручную",
             "Чтобы читать папку Download/SteamUpdates, приложению нужен доступ ко всем файлам. Нажмите «Разрешить доступ к файлам», включите переключатель и вернитесь сюда. Или выберите файл вручную.",
@@ -1113,6 +1143,21 @@ public final class S {
             "Скачать исправление",
             "\nУстановщик также поменяет язык игры в appmanifest с %1$s на %2$s.",
             "Приложению не хватило оперативной памяти (не места в хранилище) для этой загрузки. Закройте другие приложения и нажмите «Повторить»; если ошибка повторится — отправьте лог разработчику.",
+            "\nПоследнее обновление: %s",
+            " — на компьютере",
+            " (выключено в Steam)",
+            "Отмеченные DLC скачаются вместе с обновлением, а установщик включит их в Steam. DLC, которое не выключено в Steam, Steam скачает сам, когда компьютер будет в сети.",
+            "\nОтмеченные DLC: %s на диске",
+            ". Скачаются только отмеченные DLC.",
+            "Скачать DLC",
+            "Скачать обновление и DLC",
+            " — DLC",
+            "Скачать игру целиком",
+            "Например, если игры на компьютере уже нет: приложение скачает её заново со всеми файлами, как из списка игр.",
+            "Убрать из списка",
+            "Удалить %s из Download/SteamUpdates на телефоне? Игру на компьютере это не затронет. Если игра снова понадобится здесь, скопируйте файл ещё раз.",
+            "Не удалось удалить файл.",
+            "\nДобавлено DLC: %d. Установщик включит их в Steam.",
         };
     }
 
@@ -1154,7 +1199,7 @@ public final class S {
             "Оновити",
             "Вийти",
             "Вийти з акаунта Steam?",
-            "Оновити гру на комп’ютері…",
+            "Ігри на комп’ютері…",
             "Пошук",
             "Мої ігри (",
             "Читаю ліцензії ",
@@ -1208,10 +1253,10 @@ public final class S {
             "Доступ до файлів",
             "Щоб зберігати ігри в папку Download, дозвольте застосунку доступ до всіх файлів. Потім поверніться й натисніть «Завантажити» ще раз.",
             "Відкрити налаштування",
-            "Оновити гру на комп’ютері",
+            "Ігри на комп’ютері",
             "1. На комп’ютері відкрийте папку steamapps бібліотеки Steam, де встановлено гру (зазвичай C:\\Program Files (x86)\\Steam\\steamapps), ",
             "і скопіюйте файли appmanifest_*.acf на телефон у папку Download/SteamUpdates. Можна всі одразу: по файлу на гру.\n",
-            "2. Виберіть гру нижче. Застосунок порівняє версію на комп’ютері з актуальною і завантажить лише зміни в ту саму папку SteamUpdates, у папку з назвою гри.\n",
+            "2. Виберіть гру нижче. Застосунок порівняє її з актуальною версією в Steam і завантажить лише зміни, а також DLC, які ви позначите. Усе буде в тій самій папці SteamUpdates, у папці з назвою гри.\n",
             "3. Папку гри з SteamUpdates перенесіть на комп’ютер і запустіть у ній «Встановити оновлення.bat».",
             "Вибрати файл вручну",
             "Щоб читати папку Download/SteamUpdates, застосунку потрібен доступ до всіх файлів. Натисніть «Дозволити доступ до файлів», увімкніть перемикач і поверніться сюди. Або виберіть файл вручну.",
@@ -1485,6 +1530,21 @@ public final class S {
             "Завантажити виправлення",
             "\nІнсталятор також змінить мову гри в appmanifest з %1$s на %2$s.",
             "Застосунку забракло оперативної пам’яті (не місця в сховищі) для цього завантаження. Закрийте інші застосунки й натисніть «Повторити»; якщо помилка повториться — надішліть лог розробнику.",
+            "\nОстаннє оновлення: %s",
+            " — на комп’ютері",
+            " (вимкнено в Steam)",
+            "Позначені DLC завантажаться разом з оновленням, а інсталятор увімкне їх у Steam. DLC, яке не вимкнено в Steam, Steam завантажить сам, коли комп’ютер буде в мережі.",
+            "\nПозначені DLC: %s на диску",
+            ". Завантажаться лише позначені DLC.",
+            "Завантажити DLC",
+            "Завантажити оновлення і DLC",
+            " — DLC",
+            "Завантажити гру повністю",
+            "Наприклад, якщо гри на комп’ютері вже немає: застосунок завантажить її заново з усіма файлами, як зі списку ігор.",
+            "Прибрати зі списку",
+            "Видалити %s з Download/SteamUpdates на телефоні? Гру на комп’ютері це не зачепить. Якщо гра знову знадобиться тут, скопіюйте файл ще раз.",
+            "Не вдалося видалити файл.",
+            "\nДодано DLC: %d. Інсталятор увімкне їх у Steam.",
         };
     }
 
@@ -1526,7 +1586,7 @@ public final class S {
             "Odśwież",
             "Wyloguj",
             "Wylogować się z konta Steam?",
-            "Zaktualizuj grę na komputerze…",
+            "Gry na komputerze…",
             "Szukaj",
             "Moje gry (",
             "Czytam licencje ",
@@ -1580,10 +1640,10 @@ public final class S {
             "Dostęp do plików",
             "Aby zapisywać gry w folderze Download, zezwól aplikacji na dostęp do wszystkich plików. Potem wróć i naciśnij „Pobierz” jeszcze raz.",
             "Otwórz ustawienia",
-            "Zaktualizuj grę na komputerze",
+            "Gry na komputerze",
             "1. Na komputerze otwórz folder steamapps biblioteki Steam, w której jest zainstalowana gra (zwykle C:\\Program Files (x86)\\Steam\\steamapps), ",
             "i skopiuj pliki appmanifest_*.acf na telefon do folderu Download/SteamUpdates. Możesz skopiować wszystkie naraz: jeden plik na grę.\n",
-            "2. Wybierz grę poniżej. Aplikacja porówna wersję na komputerze z aktualną i pobierze tylko zmiany do tego samego folderu SteamUpdates, do folderu z nazwą gry.\n",
+            "2. Wybierz grę poniżej. Aplikacja porówna ją z aktualną wersją w Steam i pobierze tylko zmiany oraz zaznaczone DLC. Wszystko trafi do tego samego folderu SteamUpdates, do folderu z nazwą gry.\n",
             "3. Przenieś folder gry z SteamUpdates na komputer i uruchom w nim „Zainstaluj aktualizację.bat”.",
             "Wybierz plik ręcznie",
             "Aby czytać folder Download/SteamUpdates, aplikacja potrzebuje dostępu do wszystkich plików. Naciśnij „Zezwól na dostęp do plików”, włącz przełącznik i wróć tutaj. Albo wybierz plik ręcznie.",
@@ -1857,6 +1917,21 @@ public final class S {
             "Pobierz poprawkę",
             "\nInstalator zmieni też język gry w appmanifest z %1$s na %2$s.",
             "Aplikacji zabrakło pamięci operacyjnej (RAM, nie miejsca na dane) na to pobieranie. Zamknij inne aplikacje i naciśnij „Ponów”; jeśli błąd się powtórzy, wyślij log deweloperowi.",
+            "\nOstatnia aktualizacja: %s",
+            " — na komputerze",
+            " (wyłączone w Steam)",
+            "Zaznaczone DLC pobiorą się razem z aktualizacją, a instalator włączy je w Steam. DLC, które nie jest wyłączone w Steam, Steam pobierze sam, gdy komputer będzie online.",
+            "\nZaznaczone DLC: %s na dysku",
+            ". Pobiorą się tylko zaznaczone DLC.",
+            "Pobierz DLC",
+            "Pobierz aktualizację i DLC",
+            " — DLC",
+            "Pobierz całą grę",
+            "Na przykład gdy gry nie ma już na komputerze: aplikacja pobierze ją od nowa ze wszystkimi plikami, jak z listy gier.",
+            "Usuń z listy",
+            "Usunąć %s z Download/SteamUpdates na telefonie? Gra na komputerze pozostanie bez zmian. Jeśli gra znów będzie tu potrzebna, skopiuj plik jeszcze raz.",
+            "Nie udało się usunąć pliku.",
+            "\nDodane DLC: %d. Instalator włączy je w Steam.",
         };
     }
 }

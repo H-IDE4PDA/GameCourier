@@ -114,6 +114,7 @@ public final class MainActivity extends Activity {
     private final String[] query = {"", ""};
     private final int[] listPos = {0, 0}, listTop = {0, 0};
     private Library.AppDetails currentApp;
+    private Runnable gameBack;
     private AlertDialog guardDialog;
     private Runnable poller;
 
@@ -179,7 +180,8 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (screen.equals("game") || screen.equals("download") || screen.equals("epicgame") || screen.equals("updates") || screen.equals("settings")) showLibrary(false);
+        if (screen.equals("game") && gameBack != null) gameBack.run();
+        else if (screen.equals("game") || screen.equals("download") || screen.equals("epicgame") || screen.equals("updates") || screen.equals("settings")) showLibrary(false);
         else if (screen.equals("update")) showLaptopUpdates();
         else if (screen.equals("dark")) showDownload();
         else super.onBackPressed();
@@ -742,10 +744,14 @@ public final class MainActivity extends Activity {
         return n.isEmpty() ? code : n.substring(0, 1).toUpperCase(Locale.forLanguageTag(tag)) + n.substring(1);
     }
 
-    private void showGame(final Library.AppDetails app) {
+    private void showGame(final Library.AppDetails app) { showGame(app, null); }
+
+    /** {@code back}: where Back goes (the game on the computer it was opened from); null: the game list. */
+    private void showGame(final Library.AppDetails app, final Runnable back) {
         currentApp = app;
+        gameBack = back;
         LinearLayout c = column();
-        c.addView(button(t(S.UI_061), v -> showLibrary(false)));
+        c.addView(back != null ? button(t(S.UI_143), v -> back.run()) : button(t(S.UI_061), v -> showLibrary(false)));
         c.addView(text(app.name, 22, true));
         c.addView(text("AppID " + app.appId + t(S.UI_101) + app.installDir + t(S.UI_102) + app.buildId, 13, false));
 
@@ -1001,7 +1007,7 @@ public final class MainActivity extends Activity {
             for (File f : findAcfFiles()) {
                 try {
                     byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
-                    rows.add(new Object[]{f.getName(), SteamPatch.parseAcf(b), b});
+                    rows.add(new Object[]{f.getName(), SteamPatch.parseAcf(b), b, f});
                 } catch (Exception e) {
                     Log.w("Not an appmanifest: " + f + ": " + e.getMessage());
                 }
@@ -1013,8 +1019,9 @@ public final class MainActivity extends Activity {
                     final SteamPatch.Installed in = (SteamPatch.Installed) r[1];
                     final String fileName = (String) r[0];
                     final byte[] bytes = (byte[]) r[2];
+                    final File f = (File) r[3];
                     final String key = fileName + ":" + bytes.length + ":" + java.util.Arrays.hashCode(bytes);
-                    Button b = button(updateLine(in, key), v -> { updatesScrollY = updatesScroll.getScrollY(); showLaptopUpdate(bytes, fileName); });
+                    Button b = button(updateLine(in, key), v -> { updatesScrollY = updatesScroll.getScrollY(); showLaptopUpdate(bytes, fileName, f); });
                     b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
                     list.addView(b);
                     updateButtons.put(key, b);
@@ -1122,7 +1129,7 @@ public final class MainActivity extends Activity {
                 SteamPatch.parseAcf(b);
                 String name = uri.getLastPathSegment();
                 final String shown = name == null ? t(S.UI_141) : name.substring(name.lastIndexOf('/') + 1);
-                ui.post(() -> showLaptopUpdate(b, shown));
+                ui.post(() -> showLaptopUpdate(b, shown, null));
             } catch (Exception e) {
                 Log.w("Picked file rejected: " + e);
                 ui.post(() -> toast(t(S.UI_142) + friendlyError(e)));
@@ -1130,7 +1137,11 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private void showLaptopUpdate(final byte[] acfBytes, final String fileName) {
+    /**
+     * A game on the computer, from its appmanifest: the update, DLC owned but not on the computer, the whole game
+     * again. {@code file}: the appmanifest in Download/SteamUpdates (null when picked by hand), which can be removed.
+     */
+    private void showLaptopUpdate(final byte[] acfBytes, final String fileName, final File file) {
         final SteamPatch.Installed in;
         try {
             in = SteamPatch.parseAcf(acfBytes);
@@ -1138,13 +1149,23 @@ public final class MainActivity extends Activity {
             toast(friendlyError(e));
             return;
         }
+        final Runnable again = () -> showLaptopUpdate(acfBytes, fileName, file);
         LinearLayout c = column();
         c.addView(button(t(S.UI_143), v -> showLaptopUpdates()));
         c.addView(text(title(in), 22, true));
+        String updated = "";
+        if (in.lastUpdated > 0) {
+            java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM,
+                    Locale.forLanguageTag(com.h_ide4pda.gamecourier.core.I18n.lang()));
+            updated = com.h_ide4pda.gamecourier.core.I18n.f(S.UI_PC_UPDATED, df.format(new java.util.Date(in.lastUpdated * 1000)));
+        }
         c.addView(text(t(S.UI_144) + fileName + " · AppID " + in.appId + t(S.UI_145) + in.buildId + t(S.UI_146) + langName(in.language)
-                + t(S.UI_147) + in.installDir + t(S.UI_RQ), 13, false));
+                + t(S.UI_147) + in.installDir + t(S.UI_RQ) + updated, 13, false));
         final TextView info = text(t(S.UI_148), 14, false);
         c.addView(info);
+        final LinearLayout dlcBox = new LinearLayout(this);
+        dlcBox.setOrientation(LinearLayout.VERTICAL);
+        c.addView(dlcBox);
         final Button go = button(DownloadService.queue(this).busy() ? downloadLabel() : t(S.UI_149), null);
         go.setEnabled(false);
         c.addView(go);
@@ -1159,6 +1180,18 @@ public final class MainActivity extends Activity {
         final TextView depotsText = text("", 12, false);
         depotsText.setAlpha(0.7f);
         c.addView(depotsText);
+        final LinearLayout more = new LinearLayout(this);
+        more.setOrientation(LinearLayout.VERTICAL);
+        c.addView(more);
+        if (file != null) {
+            more.addView(button(t(S.UI_PC_REMOVE), v -> new AlertDialog.Builder(this)
+                    .setMessage(com.h_ide4pda.gamecourier.core.I18n.f(S.UI_PC_REMOVE_ASK, file.getName()))
+                    .setPositiveButton(t(S.UI_PC_REMOVE), (d, w) -> {
+                        if (file.delete() || !file.exists()) { Log.i("Removed " + file); updatesScrollY = 0; showLaptopUpdates(); }
+                        else toast(t(S.UI_PC_REMOVE_FAILED));
+                    })
+                    .setNegativeButton(t(S.UI_030), null).show()));
+        }
         setScreen("update", scroll(c));
         final int seq = screenSeq;
         Object[] cached = detailsCache.get(in.appId);
@@ -1169,56 +1202,78 @@ public final class MainActivity extends Activity {
             try {
                 final Library.AppDetails app = known != null ? known : session.details(in.appId);
                 if (known == null) detailsCache.put(in.appId, new Object[]{app, System.currentTimeMillis()});
-                final List<Library.Depot> targets = SteamPatch.targets(app, in);
+                final List<Library.Depot> updateTargets = SteamPatch.targets(app, in);
+                final List<Library.Dlc> missing = SteamPatch.missingDlc(app, in);
                 ui.post(() -> {
                     if (seq != screenSeq) return;
-                    StringBuilder sb = new StringBuilder(t(S.UI_150));
-                    for (Library.Depot d : targets) {
-                        Long old = in.depots.get(d.depotId);
-                        sb.append("• ").append(d.depotId).append(d.name != null ? " " + d.name : "")
-                                .append(old == null ? t(S.UI_151) + (d.size > 0 ? ", " + size(d.size) : "") : old == d.manifestGid ? t(S.UI_152) : t(S.UI_153)).append('\n');
-                    }
-                    depotsText.setText(sb.toString());
+                    // the whole game, as from the game list: when it is gone from the computer or should be downloaded anew
+                    more.addView(button(t(S.UI_PC_WHOLE), v -> showGame(app, again)), 0);
+                    TextView wholeNote = text(t(S.UI_PC_WHOLE_NOTE), 12, false);
+                    wholeNote.setAlpha(0.7f);
+                    more.addView(wholeNote, 1);
                     if (!in.betaKey.isEmpty() && !in.betaKey.equalsIgnoreCase("public")) {
                         info.setText(t(S.UI_154) + in.betaKey + t(S.UI_155));
                         return;
                     }
-                    if (targets.isEmpty()) {
+                    if (updateTargets.isEmpty()) {
                         info.setText(t(S.UI_156));
                         return;
                     }
-                    String langFix = SteamPatch.languageFix(app, in);
-                    String langText = langFix == null ? "" : com.h_ide4pda.gamecourier.core.I18n.f(S.UI_LANG_FIX, in.language, langFix, in.appId);
-                    boolean upToDate = SteamPatch.upToDate(app, in, targets);
-                    if (upToDate && langFix == null) {
-                        info.setText(t(S.UI_157) + app.buildId + t(S.UI_158));
-                        loadNews(newsTitle, news, in, true);
-                        return;
-                    }
-                    if (upToDate) {
-                        // Nothing to download, but the computer's appmanifest needs the language fixed: an update with no files does it.
-                        info.setText(t(S.UI_157) + app.buildId + "\n\n" + langText + "\n\n"
-                                + t(S.UI_163) + SteamPatch.folderName(app, in));
-                        go.setText(t(S.UI_LANG_FIX_GO));
-                    } else {
-                        info.setText(t(S.UI_159) + app.buildId + t(S.UI_160) + SteamPatch.changedDepots(in, targets)
-                                + t(S.UI_112) + targets.size() + t(S.UI_161)
-                                + t(S.UI_162) + NetworkGate.label(NetworkGate.mode(this)) + "\n"
-                                + t(S.UI_163) + SteamPatch.folderName(app, in)
-                                + (SteamPatch.alreadyDownloaded(new File(DownloadService.updatesRoot(), SteamPatch.folderName(app, in)), in.appId, in.buildId, app.buildId)
-                                   ? t(S.UI_164) : "")
-                                + (langText.isEmpty() ? "" : "\n\n" + langText));
-                    }
-                    go.setEnabled(true);
+                    final Map<Library.Dlc, CheckBox> boxes = dlcList(dlcBox, app, in, missing);
+                    final String langFix = SteamPatch.languageFix(app, in);
+                    final String langText = langFix == null ? "" : com.h_ide4pda.gamecourier.core.I18n.f(S.UI_LANG_FIX, in.language, langFix, in.appId);
+                    final boolean upToDate = SteamPatch.upToDate(app, in, updateTargets);
+                    final Runnable recalc = () -> {
+                        Set<Integer> add = chosenDlc(boxes);
+                        List<Library.Depot> targets = SteamPatch.targets(app, in, add);
+                        long dlcSize = 0;
+                        for (Library.Depot d : targets) if (d.dlcAppId != 0 && add.contains(d.dlcAppId)) dlcSize += d.size;
+                        String dlcLine = add.isEmpty() ? "" : com.h_ide4pda.gamecourier.core.I18n.f(S.UI_PC_DLC_SIZE, size(dlcSize));
+                        StringBuilder sb = new StringBuilder(t(S.UI_150));
+                        for (Library.Depot d : targets) {
+                            Long old = in.depots.get(d.depotId);
+                            sb.append("• ").append(d.depotId).append(d.name != null ? " " + d.name : "")
+                                    .append(old == null ? t(S.UI_151) + (d.size > 0 ? ", " + size(d.size) : "") : old == d.manifestGid ? t(S.UI_152) : t(S.UI_153)).append('\n');
+                        }
+                        depotsText.setText(sb.toString());
+                        String where = t(S.UI_163) + SteamPatch.folderName(app, in);
+                        boolean busy = DownloadService.queue(this).busy();
+                        if (upToDate && add.isEmpty() && langFix == null) {
+                            info.setText(t(S.UI_157) + app.buildId + t(S.UI_158));
+                            go.setText(busy ? downloadLabel() : t(S.UI_149));
+                            go.setEnabled(false);
+                            return;
+                        }
+                        if (upToDate) {
+                            // Nothing new in the game: only the ticked DLC, or an update with no files that fixes the language.
+                            info.setText(t(S.UI_157) + app.buildId + (add.isEmpty() ? "" : t(S.UI_PC_ONLY_DLC)) + dlcLine
+                                    + (langText.isEmpty() ? "" : "\n\n" + langText) + "\n\n" + where);
+                            go.setText(busy ? downloadLabel() : add.isEmpty() ? t(S.UI_LANG_FIX_GO) : t(S.UI_PC_GO_DLC));
+                        } else {
+                            info.setText(t(S.UI_159) + app.buildId + t(S.UI_160) + SteamPatch.changedDepots(in, updateTargets)
+                                    + t(S.UI_112) + updateTargets.size() + t(S.UI_161)
+                                    + t(S.UI_162) + NetworkGate.label(NetworkGate.mode(this)) + "\n"
+                                    + where + dlcLine
+                                    + (SteamPatch.alreadyDownloaded(new File(DownloadService.updatesRoot(), SteamPatch.folderName(app, in)),
+                                            in.appId, in.buildId, app.buildId, targets) ? t(S.UI_164) : "")
+                                    + (langText.isEmpty() ? "" : "\n\n" + langText));
+                            go.setText(busy ? downloadLabel() : add.isEmpty() ? t(S.UI_149) : t(S.UI_PC_GO_BOTH));
+                        }
+                        go.setEnabled(true);
+                    };
+                    for (CheckBox b : boxes.values()) b.setOnCheckedChangeListener((v, x) -> recalc.run());
+                    recalc.run();
                     loadNews(newsTitle, news, in, upToDate);
                     go.setOnClickListener(v -> {
+                        Set<Integer> add = chosenDlc(boxes);
                         Job j = new Job();
                         j.kind = "steam-patch";
                         j.appId = in.appId;
-                        j.name = app.name + t(S.UI_165);
+                        j.name = app.name + (upToDate && !add.isEmpty() ? t(S.UI_PC_JOB_DLC) : t(S.UI_165));
                         j.language = in.language;
                         j.installDir = in.installDir;
                         j.acf = acfBytes;
+                        j.addDlc.addAll(add);
                         enqueue(j, this::showLaptopUpdates);
                     });
                 });
@@ -1227,6 +1282,49 @@ public final class MainActivity extends Activity {
                 ui.post(() -> { if (seq == screenSeq) info.setText(t(S.UI_042) + friendlyError(t)); });
             }
         });
+    }
+
+    /**
+     * The game's DLC with files, as on the computer: installed ones marked, owned missing ones with a box to add them
+     * (unticked), DLC not on the account shown but not to be picked. Returns the boxes of the missing owned DLC.
+     */
+    private Map<Library.Dlc, CheckBox> dlcList(LinearLayout box, Library.AppDetails app, SteamPatch.Installed in, List<Library.Dlc> missing) {
+        Map<Library.Dlc, CheckBox> boxes = new LinkedHashMap<>();
+        if (app.dlcs.isEmpty()) return boxes;
+        box.addView(text(t(S.UI_DLC_TITLE), 14, true));
+        Set<Integer> installed = in.installedDlc();
+        boolean notOwned = false;
+        for (Library.Dlc x : app.dlcs) {
+            CheckBox b = new CheckBox(this);
+            if (installed.contains(x.appId)) {
+                b.setText(x.name + t(S.UI_PC_DLC_INSTALLED));
+                b.setChecked(true);
+                b.setEnabled(false);
+            } else if (missing.contains(x)) {
+                long sz = 0;
+                for (Library.Depot d : Library.select(app, in.language, java.util.Collections.singleton(x.appId)))
+                    if (d.dlcAppId == x.appId) sz += d.size;
+                b.setText(x.name + (sz > 0 ? " — " + size(sz) : "") + (in.disabledDlc.contains(x.appId) ? t(S.UI_PC_DLC_OFF) : ""));
+                b.setChecked(false);
+                boxes.put(x, b);
+            } else if (!x.owned) {
+                b.setText(x.name + t(S.UI_DLC_NOT_OWNED));
+                b.setEnabled(false);
+                notOwned = true;
+            } else {
+                continue;   // owned, but no files for the computer's language
+            }
+            box.addView(b);
+        }
+        StringBuilder note = new StringBuilder();
+        if (!boxes.isEmpty()) note.append(t(S.UI_PC_DLC_NOTE));
+        if (notOwned) { if (note.length() > 0) note.append('\n'); note.append(t(S.UI_DLC_FREE)); }
+        if (note.length() > 0) {
+            TextView n = text(note.toString(), 12, false);
+            n.setAlpha(0.7f);
+            box.addView(n);
+        }
+        return boxes;
     }
 
     /**

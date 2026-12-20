@@ -32,6 +32,7 @@ public final class DownloadQueue {
         public String language;
         public List<Integer> depotIds = new ArrayList<>();
         public byte[] acf;                             // steam-patch: appmanifest from the computer
+        public List<Integer> addDlc = new ArrayList<>();   // steam-patch: owned DLC to add to the game on the computer
         public String epicAppName, epicNamespace, epicCatalogItemId, epicFolder, epicBuildVersion;
         public long estimate;                          // bytes on disk, 0 when not known
 
@@ -63,6 +64,7 @@ public final class DownloadQueue {
         Job copyDescriptor() {
             Job j = new Job();
             j.kind = kind; j.name = name; j.appId = appId; j.language = language; j.depotIds = new ArrayList<>(depotIds);
+            j.addDlc = new ArrayList<>(addDlc);
             j.acf = acf; j.epicAppName = epicAppName; j.epicNamespace = epicNamespace; j.epicCatalogItemId = epicCatalogItemId;
             j.epicFolder = epicFolder; j.epicBuildVersion = epicBuildVersion; j.estimate = estimate; j.installDir = installDir;
             return j;
@@ -296,6 +298,8 @@ public final class DownloadQueue {
         kv(b, "id", j.id); kv(b, "kind", j.kind); kv(b, "name", j.name); kv(b, "appId", j.appId); kv(b, "language", j.language);
         b.append("\"depotIds\":[");
         for (int i = 0; i < j.depotIds.size(); i++) { if (i > 0) b.append(','); b.append(j.depotIds.get(i)); }
+        b.append("],\"addDlc\":[");
+        for (int i = 0; i < j.addDlc.size(); i++) { if (i > 0) b.append(','); b.append(j.addDlc.get(i)); }
         b.append("],");
         kv(b, "acf", j.acf == null ? null : Base64.getEncoder().encodeToString(j.acf));
         kv(b, "epicAppName", j.epicAppName); kv(b, "epicNamespace", j.epicNamespace); kv(b, "epicCatalogItemId", j.epicCatalogItemId);
@@ -316,6 +320,8 @@ public final class DownloadQueue {
         j.language = str(m, "language", null);
         Object d = m.get("depotIds");
         if (d instanceof List) for (Object x : (List<?>) d) j.depotIds.add((int) num(x, 0));
+        Object ad = m.get("addDlc");
+        if (ad instanceof List) for (Object x : (List<?>) ad) j.addDlc.add((int) num(x, 0));
         String acf = str(m, "acf", null);
         if (acf != null) j.acf = Base64.getDecoder().decode(acf);
         j.epicAppName = str(m, "epicAppName", null);

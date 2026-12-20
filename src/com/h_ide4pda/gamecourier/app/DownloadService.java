@@ -320,7 +320,7 @@ public final class DownloadService extends Service {
                 Downloader d;
                 if ("steam-patch".equals(job.kind)) {
                     SteamPatch.Installed from = SteamPatch.parseAcf(job.acf);
-                    List<Library.Depot> targets = SteamPatch.targets(app, from);
+                    List<Library.Depot> targets = SteamPatch.targets(app, from, new java.util.HashSet<>(job.addDlc));
                     if (!from.betaKey.isEmpty() && !from.betaKey.equalsIgnoreCase("public"))
                         throw new IOException(t(S.UI_154) + from.betaKey + t(S.SVC_008));
                     if (targets.isEmpty()) throw new IOException(t(S.SVC_009));
@@ -354,7 +354,8 @@ public final class DownloadService extends Service {
                     job.patchSummary = t(S.SVC_013) + plan.changedFiles + " (" + MainActivity.size(plan.changedBytes) + ")"
                             + t(S.SVC_014) + plan.deletedFiles + t(S.SVC_015) + MainActivity.size(plan.dataSize)
                             + t(S.SVC_016) + plan.reusedChunks
-                            + (plan.languageTo != null ? com.h_ide4pda.gamecourier.core.I18n.f(S.SVC_LANG_FIX, plan.languageFrom, plan.languageTo) : "");
+                            + (plan.languageTo != null ? com.h_ide4pda.gamecourier.core.I18n.f(S.SVC_LANG_FIX, plan.languageFrom, plan.languageTo) : "")
+                            + (!job.addDlc.isEmpty() ? com.h_ide4pda.gamecourier.core.I18n.f(S.SVC_DLC_ADDED, job.addDlc.size()) : "");
                 }
             }
             if (stopped) return job.cancel ? DownloadQueue.CANCELLED : DownloadQueue.PAUSED;

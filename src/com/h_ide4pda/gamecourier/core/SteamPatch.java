@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -36,6 +37,10 @@ public final class SteamPatch {
         public final LinkedHashMap<Integer, Long> depots = new LinkedHashMap<>();
         public final Map<Integer, Long> sizes = new HashMap<>();
         public final Map<Integer, Integer> dlc = new HashMap<>();
+        /** DLC the owner switched off in Steam (DisabledDLC): Steam does not download them. */
+        public final Set<Integer> disabledDlc = new LinkedHashSet<>();
+        /** DLC installed on the computer (the dlcappid of its depots). */
+        public Set<Integer> installedDlc() { return new HashSet<>(dlc.values()); }
     }
 
     public static Installed parseAcf(byte[] data) throws IOException {
@@ -52,6 +57,9 @@ public final class SteamPatch {
         KV uc = root.get("UserConfig"), mc = root.get("MountedConfig");
         in.language = firstNonEmpty(mc.str("language"), uc.str("language"), "english").toLowerCase(Locale.US);
         in.betaKey = firstNonEmpty(mc.str("BetaKey"), uc.str("BetaKey"), "");
+        for (String x : firstNonEmpty(mc.str("DisabledDLC"), uc.str("DisabledDLC"), "").split(",")) {
+            try { if (!x.trim().isEmpty()) in.disabledDlc.add(Integer.parseInt(x.trim())); } catch (NumberFormatException ignored) { }
+        }
         for (KV d : root.get("InstalledDepots").children) {
             int id;
             try { id = Integer.parseInt(d.name); } catch (NumberFormatException e) { continue; }
@@ -73,6 +81,14 @@ public final class SteamPatch {
 
     /** Public depots to bring up to date: the installed ones plus depots that are new in this build. */
     public static List<Library.Depot> targets(Library.AppDetails app, Installed in) {
+        return targets(app, in, null);
+    }
+
+    /**
+     * Public depots to bring up to date, plus the depots of {@code addDlc}: owned DLC not on the computer that the user
+     * chose to add. The update then also brings the DLC's files, and the installer adds it to the appmanifest.
+     */
+    public static List<Library.Depot> targets(Library.AppDetails app, Installed in, Set<Integer> addDlc) {
         Map<Integer, Library.Depot> byId = new HashMap<>();
         for (Library.Depot d : app.depots) byId.put(d.depotId, d);
         List<Library.Depot> out = new ArrayList<>();
@@ -84,14 +100,25 @@ public final class SteamPatch {
             }
             out.add(d);
         }
-        Set<Integer> installedDlc = new HashSet<>(in.dlc.values());
+        Set<Integer> installedDlc = in.installedDlc();
         for (Library.Depot d : Library.select(app, in.language, true)) {
             if (in.depots.containsKey(d.depotId)) continue;
+            boolean add = d.dlcAppId != 0 && addDlc != null && addDlc.contains(d.dlcAppId);
             // Owned DLC the user did not install stays uninstalled; a new depot of an installed DLC comes along.
-            if (d.dlcAppId != 0 && !installedDlc.contains(d.dlcAppId)) continue;
-            Log.i("New depot in this build: " + d.depotId);
+            if (d.dlcAppId != 0 && !installedDlc.contains(d.dlcAppId) && !add) continue;
+            Log.i((add ? "DLC " + d.dlcAppId + " to add: depot " : "New depot in this build: ") + d.depotId);
             out.add(d);
         }
+        return out;
+    }
+
+    /** Owned DLC with files for the computer's language that are not installed there: the ones the user can add. */
+    public static List<Library.Dlc> missingDlc(Library.AppDetails app, Installed in) {
+        Set<Integer> installed = in.installedDlc();
+        Set<Integer> withFiles = new HashSet<>();
+        for (Library.Depot d : Library.select(app, in.language, true)) if (d.dlcAppId != 0) withFiles.add(d.dlcAppId);
+        List<Library.Dlc> out = new ArrayList<>();
+        for (Library.Dlc x : app.dlcs) if (x.owned && withFiles.contains(x.appId) && !installed.contains(x.appId)) out.add(x);
         return out;
     }
 
@@ -395,19 +422,46 @@ public final class SteamPatch {
 
     /** True when {@code dir} already holds a finished update from build {@code from} to {@code to} of this app. */
     public static boolean alreadyDownloaded(java.io.File dir, int appId, long from, long to) {
+        return alreadyDownloaded(dir, appId, from, to, null);
+    }
+
+    /**
+     * The same, and the update holds exactly these depots ({@code null}: any), so an update downloaded without a DLC
+     * does not count when the DLC is wanted now. Only the plan's header and its last line are read: the plan of a
+     * large game is tens of megabytes.
+     */
+    public static boolean alreadyDownloaded(java.io.File dir, int appId, long from, long to, List<Library.Depot> depots) {
         java.io.File plan = new java.io.File(dir, "patch.txt"), data = new java.io.File(dir, "data.bin");
         if (!plan.isFile() || !data.isFile() || new java.io.File(dir, ".state").exists()) return false;
         try {
-            String text = new String(Downloader.readFile(plan), StandardCharsets.UTF_8);
+            try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(plan, "r")) {
+                if (r.length() < 4) return false;
+                byte[] end = new byte[4];
+                r.seek(r.length() - 4);
+                r.readFully(end);
+                if (!new String(end, StandardCharsets.US_ASCII).equals("END\n")) return false;
+            }
             boolean app = false, build = false;
             long size = -1;
-            for (String line : text.split("\n")) {
-                String[] f = line.split("\t");
-                if (f[0].equals("APP") && f.length > 1) app = f[1].equals(String.valueOf(appId));
-                if (f[0].equals("BUILD") && f.length > 2) build = f[1].equals(String.valueOf(from)) && f[2].equals(String.valueOf(to));
-                if (f[0].equals("DATA") && f.length > 1) size = Long.parseLong(f[1]);
+            Set<Integer> planDepots = new HashSet<>();
+            try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(
+                    new java.io.FileInputStream(plan), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    String[] f = line.split("\t");
+                    if (f[0].equals("APP") && f.length > 1) app = f[1].equals(String.valueOf(appId));
+                    else if (f[0].equals("BUILD") && f.length > 2) build = f[1].equals(String.valueOf(from)) && f[2].equals(String.valueOf(to));
+                    else if (f[0].equals("DEPOT") && f.length > 1) planDepots.add(Integer.parseInt(f[1]));
+                    else if (f[0].equals("DATA") && f.length > 1) size = Long.parseLong(f[1]);
+                    else if (f[0].equals("COUNTS")) break;   // the header ends here
+                }
             }
-            return app && build && size == data.length() && text.endsWith("END\n");
+            if (depots != null) {
+                Set<Integer> want = new HashSet<>();
+                for (Library.Depot d : depots) want.add(d.depotId);
+                if (!want.equals(planDepots)) return false;
+            }
+            return app && build && size == data.length();
         } catch (Exception e) {
             return false;
         }

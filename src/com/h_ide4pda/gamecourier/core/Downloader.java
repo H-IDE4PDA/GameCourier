@@ -765,12 +765,31 @@ public final class Downloader {
         }
         // Steam picks depots by this language, so it is the language of the depots installed (see installLanguage).
         String lang = Library.installLanguage(app, language);
-        root.addSection("UserConfig").add("language", lang);
-        root.addSection("MountedConfig").add("language", lang);
+        // Owned DLC left out of the download: Steam would download it on its own unless it is switched off, the way
+        // Steam records a DLC unticked in the game's properties (DisabledDLC, appids separated by commas).
+        String disabled = disabledDlc(app, lang, manifests.keySet());
+        KV uc = root.addSection("UserConfig").add("language", lang);
+        KV mc = root.addSection("MountedConfig").add("language", lang);
+        if (!disabled.isEmpty()) {
+            uc.add("DisabledDLC", disabled);
+            mc.add("DisabledDLC", disabled);
+            Log.i("DLC switched off in the appmanifest: " + disabled);
+        }
         File f = appManifestFile();
         f.getParentFile().mkdirs();
         writeFile(f, root.toText().getBytes(StandardCharsets.UTF_8));
         Log.i("Wrote " + f);
+    }
+
+    /** Owned DLC with files for this language that are not among the downloaded depots, sorted, comma-separated. */
+    static String disabledDlc(Library.AppDetails app, String language, java.util.Collection<Library.Depot> downloaded) {
+        Set<Integer> have = new HashSet<>();
+        for (Library.Depot d : downloaded) if (d.dlcAppId != 0) have.add(d.dlcAppId);
+        java.util.TreeSet<Integer> off = new java.util.TreeSet<>();
+        for (Library.Depot d : Library.select(app, language, true)) if (d.dlcAppId != 0 && !have.contains(d.dlcAppId)) off.add(d.dlcAppId);
+        StringBuilder sb = new StringBuilder();
+        for (int x : off) { if (sb.length() > 0) sb.append(','); sb.append(x); }
+        return sb.toString();
     }
 
     // ----------------------------------------------------------------- io

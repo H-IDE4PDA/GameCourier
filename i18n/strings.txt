@@ -219,10 +219,10 @@ uk = Вийти з акаунта Steam?
 pl = Wylogować się z konta Steam?
 
 [ui_037]
-en = Update a game on the computer…
-ru = Обновить игру на компьютере…
-uk = Оновити гру на комп’ютері…
-pl = Zaktualizuj grę na komputerze…
+en = Games on the computer…
+ru = Игры на компьютере…
+uk = Ігри на комп’ютері…
+pl = Gry na komputerze…
 
 [ui_038]
 en = Search
@@ -543,10 +543,10 @@ uk = Відкрити налаштування
 pl = Otwórz ustawienia
 
 [ui_122]
-en = Update a game on the computer
-ru = Обновить игру на компьютере
-uk = Оновити гру на комп’ютері
-pl = Zaktualizuj grę na komputerze
+en = Games on the computer
+ru = Игры на компьютере
+uk = Ігри на комп’ютері
+pl = Gry na komputerze
 
 [ui_123]
 en = 1. On the computer, open the steamapps folder of the Steam library where the game is installed (usually C:\\Program Files (x86)\\Steam\\steamapps), 
@@ -561,10 +561,10 @@ uk = і скопіюйте файли appmanifest_*.acf на телефон у �
 pl = i skopiuj pliki appmanifest_*.acf na telefon do folderu Download/SteamUpdates. Możesz skopiować wszystkie naraz: jeden plik na grę.\n
 
 [ui_125]
-en = 2. Choose a game below. The app compares the version on the computer with the current one and downloads only the changes to the same SteamUpdates folder, into a folder named after the game.\n
-ru = 2. Выберите игру ниже. Приложение сравнит версию на компьютере с актуальной и скачает только изменения в ту же папку SteamUpdates, в папку с названием игры.\n
-uk = 2. Виберіть гру нижче. Застосунок порівняє версію на комп’ютері з актуальною і завантажить лише зміни в ту саму папку SteamUpdates, у папку з назвою гри.\n
-pl = 2. Wybierz grę poniżej. Aplikacja porówna wersję na komputerze z aktualną i pobierze tylko zmiany do tego samego folderu SteamUpdates, do folderu z nazwą gry.\n
+en = 2. Choose a game below. The app compares it with the current version in Steam and downloads only the changes, plus the DLC you tick. Everything goes to the same SteamUpdates folder, into a folder named after the game.\n
+ru = 2. Выберите игру ниже. Приложение сравнит её с актуальной версией в Steam и скачает только изменения, а также DLC, которые вы отметите. Всё ляжет в ту же папку SteamUpdates, в папку с названием игры.\n
+uk = 2. Виберіть гру нижче. Застосунок порівняє її з актуальною версією в Steam і завантажить лише зміни, а також DLC, які ви позначите. Усе буде в тій самій папці SteamUpdates, у папці з назвою гри.\n
+pl = 2. Wybierz grę poniżej. Aplikacja porówna ją z aktualną wersją w Steam i pobierze tylko zmiany oraz zaznaczone DLC. Wszystko trafi do tego samego folderu SteamUpdates, do folderu z nazwą gry.\n
 
 [ui_126]
 en = 3. Move the game's folder from SteamUpdates to the computer and run “Install update.bat” in it.
@@ -2594,3 +2594,98 @@ ru = Приложению не хватило оперативной памят�
 uk = Застосунку забракло оперативної пам’яті (не місця в сховищі) для цього завантаження. Закрийте інші застосунки й натисніть «Повторити»; якщо помилка повториться — надішліть лог розробнику.
 pl = Aplikacji zabrakło pamięci operacyjnej (RAM, nie miejsca na dane) na to pobieranie. Zamknij inne aplikacje i naciśnij „Ponów”; jeśli błąd się powtórzy, wyślij log deweloperowi.
 
+[ui_pc_updated]
+en = \nLast updated: %s
+ru = \nПоследнее обновление: %s
+uk = \nОстаннє оновлення: %s
+pl = \nOstatnia aktualizacja: %s
+
+[ui_pc_dlc_installed]
+en =  — on the computer
+ru =  — на компьютере
+uk =  — на комп’ютері
+pl =  — na komputerze
+
+[ui_pc_dlc_off]
+en =  (switched off in Steam)
+ru =  (выключено в Steam)
+uk =  (вимкнено в Steam)
+pl =  (wyłączone w Steam)
+
+[ui_pc_dlc_note]
+en = Ticked DLC are downloaded with the update, and the installer switches them on in Steam. A DLC that is not switched off in Steam is downloaded by Steam itself once the computer is online.
+ru = Отмеченные DLC скачаются вместе с обновлением, а установщик включит их в Steam. DLC, которое не выключено в Steam, Steam скачает сам, когда компьютер будет в сети.
+uk = Позначені DLC завантажаться разом з оновленням, а інсталятор увімкне їх у Steam. DLC, яке не вимкнено в Steam, Steam завантажить сам, коли комп’ютер буде в мережі.
+pl = Zaznaczone DLC pobiorą się razem z aktualizacją, a instalator włączy je w Steam. DLC, które nie jest wyłączone w Steam, Steam pobierze sam, gdy komputer będzie online.
+
+[ui_pc_dlc_size]
+en = \nTicked DLC: %s on disk
+ru = \nОтмеченные DLC: %s на диске
+uk = \nПозначені DLC: %s на диску
+pl = \nZaznaczone DLC: %s na dysku
+
+[ui_pc_only_dlc]
+en = . Only the ticked DLC will be downloaded.
+ru = . Скачаются только отмеченные DLC.
+uk = . Завантажаться лише позначені DLC.
+pl = . Pobiorą się tylko zaznaczone DLC.
+
+[ui_pc_go_dlc]
+en = Download DLC
+ru = Скачать DLC
+uk = Завантажити DLC
+pl = Pobierz DLC
+
+[ui_pc_go_both]
+en = Download update and DLC
+ru = Скачать обновление и DLC
+uk = Завантажити оновлення і DLC
+pl = Pobierz aktualizację i DLC
+
+[ui_pc_job_dlc]
+en =  — DLC
+ru =  — DLC
+uk =  — DLC
+pl =  — DLC
+
+[ui_pc_whole]
+en = Download the whole game
+ru = Скачать игру целиком
+uk = Завантажити гру повністю
+pl = Pobierz całą grę
+
+[ui_pc_whole_note]
+en = For example, if the game is no longer on the computer: the app downloads it again with all its files, as from the game list.
+ru = Например, если игры на компьютере уже нет: приложение скачает её заново со всеми файлами, как из списка игр.
+uk = Наприклад, якщо гри на комп’ютері вже немає: застосунок завантажить її заново з усіма файлами, як зі списку ігор.
+pl = Na przykład gdy gry nie ma już na komputerze: aplikacja pobierze ją od nowa ze wszystkimi plikami, jak z listy gier.
+
+[ui_pc_remove]
+en = Remove from the list
+ru = Убрать из списка
+uk = Прибрати зі списку
+pl = Usuń z listy
+
+[ui_pc_remove_ask]
+en = Delete %s from Download/SteamUpdates on the phone? The game on the computer is not touched. If you need the game here again, copy the file once more.
+ru = Удалить %s из Download/SteamUpdates на телефоне? Игру на компьютере это не затронет. Если игра снова понадобится здесь, скопируйте файл ещё раз.
+uk = Видалити %s з Download/SteamUpdates на телефоні? Гру на комп’ютері це не зачепить. Якщо гра знову знадобиться тут, скопіюйте файл ще раз.
+pl = Usunąć %s z Download/SteamUpdates na telefonie? Gra na komputerze pozostanie bez zmian. Jeśli gra znów będzie tu potrzebna, skopiuj plik jeszcze raz.
+
+[ui_pc_remove_failed]
+en = Could not delete the file.
+ru = Не удалось удалить файл.
+uk = Не вдалося видалити файл.
+pl = Nie udało się usunąć pliku.
+
+[svc_dlc_added]
+en = \nDLC added: %d. The installer switches them on in Steam.
+ru = \nДобавлено DLC: %d. Установщик включит их в Steam.
+uk = \nДодано DLC: %d. Інсталятор увімкне їх у Steam.
+pl = \nDodane DLC: %d. Instalator włączy je w Steam.
+
+[pc_dlc_enabled]
+en = DLC switched on in Steam: {0}.
+ru = DLC включены в Steam: {0}.
+uk = DLC увімкнено в Steam: {0}.
+pl = DLC włączone w Steam: {0}.

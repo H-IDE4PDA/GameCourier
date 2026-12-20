@@ -100,6 +100,7 @@ public static class GameCourierPatch
     const int LANG_FIXED = 63;
     const int EGL_NO_LIST = 64;
     const int EGL_BACKUP = 65;
+    const int DLC_ENABLED = 66;
     static readonly string[] Langs = { "en", "ru", "uk", "pl" };
     static readonly string[][] Texts = {
         new string[] {
@@ -169,6 +170,7 @@ public static class GameCourierPatch
             "Game language in the appmanifest: {0} → {1}. With {0}, Steam would delete the game's files: the game has no files for that language. The language in the game itself is chosen in its settings.",
             "Epic Games Launcher has no list of installed games yet (installations.jsonl in {0}). Start the launcher, sign in, close it and run this file again. If that does not help, use the backup way from the app's instructions.",
             "A copy of the launcher's game list: {0}\nIf something goes wrong, close the launcher and copy it back as {1}",
+            "DLC switched on in Steam: {0}.",
         },
         new string[] {
             "Установить обновление.bat",
@@ -237,6 +239,7 @@ public static class GameCourierPatch
             "Язык игры в appmanifest: {0} → {1}. С языком {0} Steam удалил бы файлы игры: у игры нет файлов для этого языка. Язык в самой игре выбирается в её настройках.",
             "У Epic Games Launcher ещё нет списка установленных игр (installations.jsonl в {0}). Запустите лаунчер, войдите в аккаунт, закройте его и снова запустите этот файл. Если не поможет — используйте запасной способ из инструкции в приложении.",
             "Копия списка игр лаунчера: {0}\nЕсли что-то пойдёт не так, закройте лаунчер и скопируйте её обратно как {1}",
+            "DLC включены в Steam: {0}.",
         },
         new string[] {
             "Встановити оновлення.bat",
@@ -305,6 +308,7 @@ public static class GameCourierPatch
             "Мова гри в appmanifest: {0} → {1}. З мовою {0} Steam видалив би файли гри: гра не має файлів для цієї мови. Мову в самій грі вибирають у її налаштуваннях.",
             "У Epic Games Launcher ще немає списку встановлених ігор (installations.jsonl у {0}). Запустіть лаунчер, увійдіть в акаунт, закрийте його і знову запустіть цей файл. Якщо не допоможе — скористайтеся запасним способом з інструкції в застосунку.",
             "Копія списку ігор лаунчера: {0}\nЯкщо щось піде не так, закрийте лаунчер і скопіюйте її назад як {1}",
+            "DLC увімкнено в Steam: {0}.",
         },
         new string[] {
             "Zainstaluj aktualizację.bat",
@@ -373,6 +377,7 @@ public static class GameCourierPatch
             "Język gry w appmanifest: {0} → {1}. Z językiem {0} Steam usunąłby pliki gry: gra nie ma plików dla tego języka. Język w samej grze wybiera się w jej ustawieniach.",
             "Epic Games Launcher nie ma jeszcze listy zainstalowanych gier (installations.jsonl w {0}). Uruchom launcher, zaloguj się, zamknij go i ponownie uruchom ten plik. Jeśli to nie pomoże, użyj sposobu zapasowego z instrukcji w aplikacji.",
             "Kopia listy gier launchera: {0}\nJeśli coś pójdzie nie tak, zamknij launcher i skopiuj ją z powrotem jako {1}",
+            "DLC włączone w Steam: {0}.",
         },
     };
     // @@STRINGS-END
@@ -1175,6 +1180,7 @@ public static class GameCourierPatch
         long sum = 0;
         foreach (Vdf e in inst.Children) { long v; if (long.TryParse(e.Str("size"), out v)) sum += v; }
         if (sum > 0) acf.Set("SizeOnDisk", sum.ToString());
+        List<string> enabled = EnableDlc(plan, acf);
         string oldLang = LanguageToFix(plan, acf);
         if (oldLang != null)
         {
@@ -1191,6 +1197,35 @@ public static class GameCourierPatch
         File.Replace(tmp, acfPath, null);
         Console.WriteLine(F(ACF_UPDATED, Path.GetFileName(backup)));
         if (oldLang != null) Console.WriteLine(F(LANG_FIXED, oldLang, plan.LangTo));
+        if (enabled.Count > 0) Console.WriteLine(F(DLC_ENABLED, string.Join(", ", enabled.ToArray())));
+    }
+
+    /**
+     * A DLC whose files the update brings must not stay switched off in Steam (DisabledDLC, the box unticked in the
+     * game's properties): its appid leaves that list. Returns the DLC switched on.
+     */
+    static List<string> EnableDlc(Plan plan, Vdf acf)
+    {
+        List<string> dlc = new List<string>();
+        foreach (DepotItem d in plan.Depots) if (d.Dlc != "0" && !dlc.Contains(d.Dlc)) dlc.Add(d.Dlc);
+        List<string> enabled = new List<string>();
+        foreach (string name in new string[] { "UserConfig", "MountedConfig" })
+        {
+            Vdf sec = acf.Get(name);
+            Vdf off = sec != null ? sec.Get("DisabledDLC") : null;
+            if (off == null || off.Value == null) continue;
+            List<string> keep = new List<string>();
+            foreach (string x in off.Value.Split(','))
+            {
+                string id = x.Trim();
+                if (id.Length == 0) continue;
+                if (dlc.Contains(id)) { if (!enabled.Contains(id)) enabled.Add(id); }
+                else keep.Add(id);
+            }
+            if (keep.Count == 0) sec.Children.Remove(off);
+            else off.Value = string.Join(",", keep.ToArray());
+        }
+        return enabled;
     }
 
     /** The appmanifest's language when the plan says Steam would delete the game with it, otherwise null. */

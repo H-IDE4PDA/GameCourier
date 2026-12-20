@@ -279,6 +279,56 @@ public class PatchTest {
         SteamPatch.Installed fl = SteamPatch.parseAcf(Files.readAllBytes(wrongAcf.toPath()));
         check("the phone sees nothing to fix now", SteamPatch.languageFix(app2, fl) == null && SteamPatch.upToDate(app2, fl, SteamPatch.targets(app2, fl)));
 
+        // ---------------------------------------------------------------- 7. DLC: switched off on download, added later
+        // The game with every DLC: nothing is switched off.
+        KV withAll = KV.parseText(Files.readAllBytes(acfFile.toPath()));
+        check("download with the DLC: no DisabledDLC", withAll.get("UserConfig").str("DisabledDLC") == null && withAll.get("MountedConfig").str("DisabledDLC") == null);
+        // Build 778 without the owned DLC 1100: the appmanifest switches it off as Steam does when its box is unticked,
+        // so Steam does not download it on its own. DLC 1200 is not on the account and is not listed.
+        List<Library.Depot> noDlc = Library.select(app2, "russian", Collections.<Integer>emptySet());
+        File noDlcLaptop = new File(work, "laptop-nodlc");
+        Downloader nd = new Downloader(cm, app2, noDlc, "russian", noDlcLaptop, quiet());
+        nd.run();
+        File ndAcf = new File(noDlcLaptop, "steamapps/appmanifest_1000.acf");
+        KV na = KV.parseText(Files.readAllBytes(ndAcf.toPath()));
+        check("download without the DLC: DisabledDLC 1100 in both sections", "1100".equals(na.get("UserConfig").str("DisabledDLC"))
+                && "1100".equals(na.get("MountedConfig").str("DisabledDLC")) && !na.get("InstalledDepots").get("1005").valid());
+        // another DLC switched off on the computer stays switched off after the install
+        for (String sec : new String[]{"UserConfig", "MountedConfig"}) na.get(sec).get("DisabledDLC").value = "999,1100";
+        Files.write(ndAcf.toPath(), na.toText().getBytes(StandardCharsets.UTF_8));
+        SteamPatch.Installed ni = SteamPatch.parseAcf(Files.readAllBytes(ndAcf.toPath()));
+        check("DisabledDLC parsed " + ni.disabledDlc, ni.disabledDlc.equals(new LinkedHashSet<>(Arrays.asList(999, 1100))));
+        List<Library.Dlc> miss = SteamPatch.missingDlc(app2, ni);
+        check("missing owned DLC: 1100 only", miss.size() == 1 && miss.get(0).appId == 1100);
+        List<Library.Depot> plain = SteamPatch.targets(app2, ni);
+        check("without a DLC to add: up to date", SteamPatch.upToDate(app2, ni, plain));
+        List<Library.Depot> withDlc = SteamPatch.targets(app2, ni, Collections.singleton(1100));
+        List<Integer> wids = new ArrayList<>();
+        for (Library.Depot d : withDlc) wids.add(d.depotId);
+        check("with DLC 1100: its depot joins " + wids, wids.contains(1005) && wids.size() == plain.size() + 1 && !SteamPatch.upToDate(app2, ni, withDlc));
+        Downloader ad = new Downloader(cm, app2, withDlc, ni.language, new File(work, "updates-dlc"), quiet());
+        ad.setPatchFrom(ni);
+        ad.run();
+        File adDir = ad.patchDir();
+        String adPlan = new String(Files.readAllBytes(new File(adDir, "patch.txt").toPath()), StandardCharsets.UTF_8);
+        check("DLC plan: same build, depot 1005 of DLC 1100 is new", adPlan.contains("\nBUILD\t778\t778\n")
+                && adPlan.contains("\nDEPOT\t1005\t0\t" + g2.get("1005") + "\t") && adPlan.matches("(?s).*\nDEPOT\t1005\t[^\n]*\t1100\n.*"));
+        check("DLC plan: only the DLC's file, nothing deleted", ad.lastPlan().changedFiles == 1 && ad.lastPlan().deletedFiles == 0);
+        check("alreadyDownloaded tells the DLC update apart", SteamPatch.alreadyDownloaded(adDir, 1000, 778, 778, withDlc)
+                && !SteamPatch.alreadyDownloaded(adDir, 1000, 778, 778, plain) && SteamPatch.alreadyDownloaded(adDir, 1000, 778, 778));
+        Output dlcOut = apply(exe, adDir, new File(noDlcLaptop, "steamapps"));
+        System.out.println(dlcOut.text);
+        check("DLC install succeeds and says so", dlcOut.rc == 0 && dlcOut.text.contains("DLC включены в Steam: 1100"));
+        check("game with the DLC has every v2 file", filesMatch(new File(noDlcLaptop, "steamapps/common/Test Game Dir"), v2));
+        KV da = KV.parseText(Files.readAllBytes(ndAcf.toPath()));
+        check("acf: DLC depot with dlcappid", "1100".equals(da.get("InstalledDepots").get("1005").str("dlcappid"))
+                && String.valueOf(g2.get("1005")).equals(da.get("InstalledDepots").get("1005").str("manifest")));
+        check("acf: DLC 1100 switched on, 999 still off", "999".equals(da.get("UserConfig").str("DisabledDLC")) && "999".equals(da.get("MountedConfig").str("DisabledDLC")));
+        SteamPatch.Installed di = SteamPatch.parseAcf(Files.readAllBytes(ndAcf.toPath()));
+        check("the phone sees the DLC installed", SteamPatch.missingDlc(app2, di).isEmpty() && SteamPatch.upToDate(app2, di, SteamPatch.targets(app2, di)));
+        Output dlcAgain = apply(exe, adDir, new File(noDlcLaptop, "steamapps"));
+        check("second DLC run: nothing more to do", dlcAgain.rc == 0 && dlcAgain.text.contains("уже обновлена"));
+
         cm.disconnect();
         System.out.println(fails == 0 ? "PATCH TEST PASSED" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
