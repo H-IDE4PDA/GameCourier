@@ -293,11 +293,21 @@ public final class DownloadService extends Service {
 
     private String runOnce(final Job job) {
         final DownloadQueue q = queue(this);
-        final long[] last = {0, 0};
+        final long[] last = {0, 0, 0};
+        job.prepTotal = 0;
         Downloader.Listener listener = new Downloader.Listener() {
             @Override public void onStatus(String st) {
+                job.prepTotal = 0;
                 job.status = st;
                 Log.i("Status: " + st);
+            }
+            @Override public void onPrepare(int done, int total) {
+                job.prepDone = done; job.prepTotal = total;
+                long now = System.currentTimeMillis();
+                if (now - last[2] > 2000) {
+                    last[2] = now;
+                    notifyProgress(job.name, MainActivity.prepareText(job), total > 0 ? (int) (done * 100L / total) : 0, 100, false);
+                }
             }
             @Override public void onProgress(long done, long total, long bps, int dc, int tc) {
                 job.done = done; job.total = total; job.speed = bps; job.doneChunks = dc; job.totalChunks = tc;

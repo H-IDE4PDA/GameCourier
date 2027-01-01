@@ -1,5 +1,12 @@
 # GameCourier changelog
 
+## 0.7.5 — unreleased
+- "Preparing files" now shows how many files are ready of how many, with a moving bar, on the download screen, the dark
+  screen and in the notification, and says that the download starts after it. Before, a game with tens of thousands
+  of files stayed at 0.0% on this step for minutes and looked stuck (issue #1).
+- Preparing files does much less: files are no longer created empty at their full size in advance, each one appears
+  when its data comes. The game's folder no longer shows gigabytes that have not been downloaded yet.
+
 ## 0.7.4 — 2026-12-20
 - "Update a game on the computer" is now "Games on the computer". A game's screen lists its DLC as they are on the
   computer. DLC on your account that are not on the computer can be ticked and downloaded on their own, without the

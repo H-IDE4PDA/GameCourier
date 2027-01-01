@@ -100,22 +100,23 @@ public final class EpicDownloader {
         String journalName = "build_" + safe(m.buildVersion) + ".done";
         Set<String> done = loadJournal(new File(state, journalName));
         Map<String, Job> jobs = new LinkedHashMap<>();
+        int files = 0;
+        for (EpicManifest.FileEntry f : m.files) if (f.symlinkTarget == null || f.symlinkTarget.isEmpty()) files++;
+        FilePrep prep = new FilePrep(dir, files, listener);
         for (EpicManifest.FileEntry f : m.files) {
             if (stopped) return;
-            File out = Downloader.safeChild(dir, f.name.replace('\\', '/'));
             if (f.symlinkTarget != null && !f.symlinkTarget.isEmpty()) { Log.w("Symlink skipped: " + f.name); continue; }
-            File parent = out.getParentFile();
-            if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("Cannot create folder " + parent);
-            if (!out.exists() || out.length() != f.size) {
-                try (RandomAccessFile raf = new RandomAccessFile(out, "rw")) { raf.setLength(f.size); }
-            }
+            File out = prep.file(f.name.replace('\\', '/'));
+            long dataEnd = 0;
             for (EpicManifest.Part p : f.parts) {
+                dataEnd = Math.max(dataEnd, p.fileOffset + p.size);
                 EpicManifest.ChunkInfo c = m.chunkByKey.get(p.key());
                 if (c == null) throw new IOException("Manifest refers to a missing chunk " + p.key());
                 Job j = jobs.get(c.key());
                 if (j == null) { j = new Job(c); jobs.put(c.key(), j); }
                 j.targets.add(new Target(out, p.fileOffset, p.offset, p.size));
             }
+            prep.ready(out, f.size, dataEnd, f.sha != null && !isZero(f.sha));
         }
         List<Job> todo = new ArrayList<>();
         long total = 0, doneBytes = 0;

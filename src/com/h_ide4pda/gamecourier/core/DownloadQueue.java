@@ -41,6 +41,8 @@ public final class DownloadQueue {
         public volatile String status = t(S.QUEUE_001), error;
         public volatile long done, total, speed;
         public volatile int doneChunks, totalChunks;
+        public volatile int prepDone, prepTotal;       // files readied before the data comes; total 0 at any other time
+        public boolean preparing() { return running() && prepTotal > 0; }
         public volatile String gameDir, installDir, patchSummary;
         public volatile long finishedAt;
         public volatile long wifiBytes, mobileBytes;   // traffic of this job by network type

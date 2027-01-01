@@ -64,13 +64,27 @@ public class IntegrationTest {
         for (Library.Depot d : sel) ids.add(d.depotId);
         check("selected depots " + ids, ids.equals(Arrays.asList(1001, 1003, 1005)));
 
+        // what the "Preparing files" step leaves: the count reaches the end, files with data are not made in advance
+        final File gameDir = new File(new File(new File(root, "steamapps"), "common"), "Test Game Dir");
+        final int[] prep = {0, 0, 0, 0};   // done, total, calls, bytes on disk when the data starts
+        final boolean[] started = {false};
         final long[] last = new long[2];
         Downloader dl = new Downloader(cm, app, sel, "russian", root, new Downloader.Listener() {
             @Override public void onStatus(String s) { System.out.println("  status: " + s); }
-            @Override public void onProgress(long done, long total, long bps, int dc, int tc) { last[0] = done; last[1] = total; }
+            @Override public void onProgress(long done, long total, long bps, int dc, int tc) {
+                if (!started[0]) { started[0] = true; prep[3] = (int) treeBytes(gameDir); }
+                last[0] = done; last[1] = total;
+            }
+            @Override public void onPrepare(int done, int total) {
+                if (started[0] || done < prep[0] || done > total) prep[2] = -1000000;
+                prep[0] = done; prep[1] = total; prep[2]++;
+            }
         });
+        check("game folder as expected", dl.gameDir().equals(gameDir));
         dl.setThreads(4);
         dl.run();
+        check("files prepared " + prep[0] + "/" + prep[1] + ", " + prep[2] + " reports", prep[0] == prep[1] && prep[1] > 0 && prep[2] > 0);
+        check("no full-size empty files before the data: " + prep[3], prep[3] == 0);
         check("progress complete " + last[0] + "/" + last[1], last[0] == last[1] && last[1] > 0);
 
         Object exp = Json.parse(expectedJson);
@@ -110,9 +124,48 @@ public class IntegrationTest {
         dl2.run();
         check("second run completes", last[0] == last[1]);
 
+        // a game folder left by something else: a file missing, one longer, one shorter, one of the right length but wrong
+        List<String> withData = new ArrayList<>();
+        for (String n : files.keySet()) if (new File(game, n).length() > 0) withData.add(n);
+        Collections.sort(withData);
+        check("files to damage " + withData.size(), withData.size() >= 4);
+        check("delete " + withData.get(0), new File(game, withData.get(0)).delete());
+        try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(new File(game, withData.get(1)), "rw")) { f.seek(f.length()); f.write(new byte[5000]); }
+        try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(new File(game, withData.get(2)), "rw")) { f.setLength(f.length() / 2); }
+        try (java.io.RandomAccessFile f = new java.io.RandomAccessFile(new File(game, withData.get(3)), "rw")) { long n = f.length(); f.setLength(0); f.setLength(n); }
+        // stop in the middle, lose a file that is already counted as downloaded, and go on
+        final Downloader[] cut = new Downloader[1];
+        cut[0] = new Downloader(cm, app, sel, "russian", root, new Downloader.Listener() {
+            @Override public void onStatus(String s) { }
+            @Override public void onProgress(long done, long total, long bps, int dc, int tc) { if (dc > 0) cut[0].stop(); }
+        });
+        cut[0].setThreads(1);
+        cut[0].run();
+        boolean wasCut = cut[0].isStopped();
+        check("lose " + withData.get(0), !wasCut || !new File(game, withData.get(0)).exists() || new File(game, withData.get(0)).delete());
+        Downloader dl3 = new Downloader(cm, app, sel, "russian", root, new Downloader.Listener() {
+            @Override public void onStatus(String s) { }
+            @Override public void onProgress(long done, long total, long bps, int dc, int tc) { }
+        });
+        dl3.run();
+        int wrong = 0;
+        for (Map.Entry<String, Object> e : files.entrySet()) {
+            File f = new File(game, e.getKey());
+            if (!f.isFile() || !sha1(Files.readAllBytes(f.toPath())).equals(e.getValue())) { wrong++; System.out.println("  wrong: " + e.getKey()); }
+        }
+        check("damaged folder repaired (stopped midway: " + wasCut + ")", wrong == 0);
+
         cm.disconnect();
         System.out.println(fails == 0 ? "INTEGRATION PASSED" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    static long treeBytes(File f) {
+        if (f.isFile()) return f.length();
+        long n = 0;
+        File[] l = f.listFiles();
+        if (l != null) for (File c : l) n += treeBytes(c);
+        return n;
     }
 
     static String sha1(byte[] d) throws Exception {

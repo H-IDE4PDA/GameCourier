@@ -80,7 +80,7 @@ import com.h_ide4pda.gamecourier.core.SteamException;
 import com.h_ide4pda.gamecourier.core.SteamPatch;
 
 public final class MainActivity extends Activity {
-    private static final String VERSION = "0.7.4";
+    private static final String VERSION = "0.7.5";
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
     /**
      * Checks of the computer's games for updates run on their own thread and their results are kept while the app runs,
@@ -1755,6 +1755,13 @@ public final class MainActivity extends Activity {
                     line2.setText(a.running() && a.speed > 0 ? t(S.UI_188) + size(a.speed) + t(S.UI_189) + eta : "");
                     line3.setText(a.status + (a.running() && a.totalChunks > 0 ? t(S.UI_190) + a.doneChunks + " / " + a.totalChunks : ""));
                     boolean pausing = a.running() && q.paused();
+                    if (a.preparing() && !pausing) {
+                        bar.setIndeterminate(false);
+                        bar.setProgress((int) (a.prepDone * 1000L / Math.max(1, a.prepTotal)));
+                        line1.setText(prepareText(a));
+                        line2.setText("");
+                        line3.setText(t(S.UI_PREPARE_NOTE));
+                    }
                     if (a.running() && !pausing) {
                         action.setText(t(S.UI_171));
                         help.setText(t(S.UI_191)
@@ -1784,6 +1791,12 @@ public final class MainActivity extends Activity {
         if (!AppSettings.keepCpuAwake(this)) l.add(t(S.UI_200));
         if (AppSettings.keepScreenOn(this)) l.add(t(S.UI_201));
         return l.isEmpty() ? t(S.UI_202) : t(S.UI_203) + android.text.TextUtils.join(", ", l);
+    }
+
+    /** "Preparing files: 12,340 of 36,000", for the screen and the notification. */
+    static String prepareText(Job a) {
+        java.text.NumberFormat n = java.text.NumberFormat.getIntegerInstance();
+        return com.h_ide4pda.gamecourier.core.I18n.f(S.UI_PREPARE_COUNT, n.format(a.prepDone), n.format(a.prepTotal));
     }
 
     private String trafficText() {
@@ -1908,6 +1921,7 @@ public final class MainActivity extends Activity {
                 Job a = q.active();
                 String s;
                 if (a == null) s = t(S.UI_234);
+                else if (a.preparing() && !q.paused()) s = a.name + "\n" + prepareText(a);
                 else {
                     int pct = a.total > 0 ? (int) (a.done * 100 / a.total) : 0;
                     s = a.name + "\n" + pct + "%" + (a.running() && a.speed > 0 ? " · " + size(a.speed) + t(S.UI_189) : "")

@@ -320,124 +320,126 @@ public final class S {
     public static final int DL_001 = 313;
     public static final int DL_002 = 314;
     public static final int DL_003 = 315;
-    public static final int DL_004 = 316;
-    public static final int DL_005 = 317;
-    public static final int DL_006 = 318;
-    public static final int DL_007 = 319;
-    public static final int DL_008 = 320;
-    public static final int DL_009 = 321;
-    public static final int DL_010 = 322;
-    public static final int DL_011 = 323;
-    public static final int DL_012 = 324;
-    public static final int DL_013 = 325;
-    public static final int DL_014 = 326;
-    public static final int DL_015 = 327;
-    public static final int DL_016 = 328;
-    public static final int EPIC_001 = 329;
-    public static final int PATCH_001 = 330;
-    public static final int PATCH_002 = 331;
-    public static final int PATCH_003 = 332;
-    public static final int PATCH_004 = 333;
-    public static final int UI_LQ = 334;
-    public static final int UI_RQ = 335;
-    public static final int FILE_BAT = 336;
-    public static final int FILE_README_NAME = 337;
-    public static final int FILE_HINT_NAME = 338;
-    public static final int FILE_README_HEAD = 339;
-    public static final int FILE_README = 340;
-    public static final int FILE_HINT = 341;
-    public static final int UI_DLC_TITLE = 342;
-    public static final int UI_DLC_HINT = 343;
-    public static final int UI_DLC_ALL = 344;
-    public static final int UI_DLC_NOT_OWNED = 345;
-    public static final int UI_DLC_FREE = 346;
-    public static final int UI_DLC_NO_FILES = 347;
-    public static final int UI_NEWS_TITLE = 348;
-    public static final int UI_NEWS_LOADING = 349;
-    public static final int UI_NEWS_LATEST = 350;
-    public static final int UI_NEWS_NONE = 351;
-    public static final int UI_NEWS_MORE = 352;
-    public static final int UI_NEWS_NOTE = 353;
-    public static final int UI_NEWS_ERROR = 354;
-    public static final int UI_NEWS_LATEST_TITLE = 355;
-    public static final int UI_NEWS_EMPTY = 356;
-    public static final int UI_SEARCH_CLEAR = 357;
-    public static final int FILE_BAT_EPIC = 358;
-    public static final int UI_EPIC_PC = 359;
-    public static final int UI_EPIC_DONE = 360;
-    public static final int UI_LANG_FALLBACK = 361;
-    public static final int UI_LANG_FIX_NOTE = 362;
-    public static final int UI_LANG_FIX = 363;
-    public static final int UI_LANG_FIX_GO = 364;
-    public static final int SVC_LANG_FIX = 365;
-    public static final int SVC_OUT_OF_MEMORY = 366;
-    public static final int UI_PC_UPDATED = 367;
-    public static final int UI_PC_DLC_INSTALLED = 368;
-    public static final int UI_PC_DLC_OFF = 369;
-    public static final int UI_PC_DLC_NOTE = 370;
-    public static final int UI_PC_DLC_SIZE = 371;
-    public static final int UI_PC_ONLY_DLC = 372;
-    public static final int UI_PC_GO_DLC = 373;
-    public static final int UI_PC_GO_BOTH = 374;
-    public static final int UI_PC_JOB_DLC = 375;
-    public static final int UI_PC_WHOLE = 376;
-    public static final int UI_PC_WHOLE_NOTE = 377;
-    public static final int UI_PC_REMOVE = 378;
-    public static final int UI_PC_REMOVE_ASK = 379;
-    public static final int UI_PC_REMOVE_FAILED = 380;
-    public static final int SVC_DLC_ADDED = 381;
-    public static final int FILE_BAT_WORKSHOP = 382;
-    public static final int WS_NO_ACCESS = 383;
-    public static final int UI_WS_OPEN = 384;
-    public static final int UI_WS_TITLE = 385;
-    public static final int UI_WS_HOW = 386;
-    public static final int UI_WS_LOADING = 387;
-    public static final int UI_WS_PC_FOUND = 388;
-    public static final int UI_WS_PC_NONE = 389;
-    public static final int UI_WS_PC_BAD = 390;
-    public static final int UI_WS_SUBS = 391;
-    public static final int UI_WS_NO_SUBS = 392;
-    public static final int UI_WS_SUBS_FAILED = 393;
-    public static final int UI_WS_ON_PC = 394;
-    public static final int UI_WS_MISSING = 395;
-    public static final int UI_WS_OUTDATED = 396;
-    public static final int UI_WS_UNSUPPORTED = 397;
-    public static final int UI_WS_NOT_SUBSCRIBED = 398;
-    public static final int UI_WS_ADD_TITLE = 399;
-    public static final int UI_WS_ADD_HINT = 400;
-    public static final int UI_WS_ADD = 401;
-    public static final int UI_WS_BAD_LINK = 402;
-    public static final int UI_WS_NOT_FOUND = 403;
-    public static final int UI_WS_OTHER_GAME = 404;
-    public static final int UI_WS_CHOSEN = 405;
-    public static final int UI_WS_GO = 406;
-    public static final int UI_WS_JOB = 407;
-    public static final int UI_WS_KIND = 408;
-    public static final int UI_WS_DONE = 409;
-    public static final int WS_NOTHING = 410;
-    public static final int WS_FOLDER_SUFFIX = 411;
-    public static final int SVC_WS_DONE = 412;
-    public static final int WS_MANIFEST = 413;
-    public static final int WS_WEB_FILE = 414;
-    public static final int WS_WRITING = 415;
-    public static final int QUEUE_GIVE_WAY = 416;
-    public static final int UI_WS_LINK_NOTE = 417;
-    public static final int UI_WS_BROWSE = 418;
-    public static final int UI_WS_UNSUB_WARN = 419;
-    public static final int UI_WS_UNSUB_GO = 420;
-    public static final int UI_GUIDE_OPEN = 421;
-    public static final int UI_GUIDE_TITLE = 422;
-    public static final int UI_GUIDE_INTRO = 423;
-    public static final int UI_GUIDE_FOLDERS_H = 424;
-    public static final int UI_GUIDE_FOLDERS = 425;
-    public static final int UI_GUIDE_UPDATE_H = 426;
-    public static final int UI_GUIDE_UPDATE = 427;
-    public static final int UI_GUIDE_WS_H = 428;
-    public static final int UI_GUIDE_WS = 429;
-    public static final int UI_GUIDE_GAME_H = 430;
-    public static final int UI_GUIDE_GAME = 431;
-    public static final int UI_GUIDE_NUMBER_H = 432;
-    public static final int UI_GUIDE_NUMBER = 433;
+    public static final int UI_PREPARE_COUNT = 316;
+    public static final int UI_PREPARE_NOTE = 317;
+    public static final int DL_004 = 318;
+    public static final int DL_005 = 319;
+    public static final int DL_006 = 320;
+    public static final int DL_007 = 321;
+    public static final int DL_008 = 322;
+    public static final int DL_009 = 323;
+    public static final int DL_010 = 324;
+    public static final int DL_011 = 325;
+    public static final int DL_012 = 326;
+    public static final int DL_013 = 327;
+    public static final int DL_014 = 328;
+    public static final int DL_015 = 329;
+    public static final int DL_016 = 330;
+    public static final int EPIC_001 = 331;
+    public static final int PATCH_001 = 332;
+    public static final int PATCH_002 = 333;
+    public static final int PATCH_003 = 334;
+    public static final int PATCH_004 = 335;
+    public static final int UI_LQ = 336;
+    public static final int UI_RQ = 337;
+    public static final int FILE_BAT = 338;
+    public static final int FILE_README_NAME = 339;
+    public static final int FILE_HINT_NAME = 340;
+    public static final int FILE_README_HEAD = 341;
+    public static final int FILE_README = 342;
+    public static final int FILE_HINT = 343;
+    public static final int UI_DLC_TITLE = 344;
+    public static final int UI_DLC_HINT = 345;
+    public static final int UI_DLC_ALL = 346;
+    public static final int UI_DLC_NOT_OWNED = 347;
+    public static final int UI_DLC_FREE = 348;
+    public static final int UI_DLC_NO_FILES = 349;
+    public static final int UI_NEWS_TITLE = 350;
+    public static final int UI_NEWS_LOADING = 351;
+    public static final int UI_NEWS_LATEST = 352;
+    public static final int UI_NEWS_NONE = 353;
+    public static final int UI_NEWS_MORE = 354;
+    public static final int UI_NEWS_NOTE = 355;
+    public static final int UI_NEWS_ERROR = 356;
+    public static final int UI_NEWS_LATEST_TITLE = 357;
+    public static final int UI_NEWS_EMPTY = 358;
+    public static final int UI_SEARCH_CLEAR = 359;
+    public static final int FILE_BAT_EPIC = 360;
+    public static final int UI_EPIC_PC = 361;
+    public static final int UI_EPIC_DONE = 362;
+    public static final int UI_LANG_FALLBACK = 363;
+    public static final int UI_LANG_FIX_NOTE = 364;
+    public static final int UI_LANG_FIX = 365;
+    public static final int UI_LANG_FIX_GO = 366;
+    public static final int SVC_LANG_FIX = 367;
+    public static final int SVC_OUT_OF_MEMORY = 368;
+    public static final int UI_PC_UPDATED = 369;
+    public static final int UI_PC_DLC_INSTALLED = 370;
+    public static final int UI_PC_DLC_OFF = 371;
+    public static final int UI_PC_DLC_NOTE = 372;
+    public static final int UI_PC_DLC_SIZE = 373;
+    public static final int UI_PC_ONLY_DLC = 374;
+    public static final int UI_PC_GO_DLC = 375;
+    public static final int UI_PC_GO_BOTH = 376;
+    public static final int UI_PC_JOB_DLC = 377;
+    public static final int UI_PC_WHOLE = 378;
+    public static final int UI_PC_WHOLE_NOTE = 379;
+    public static final int UI_PC_REMOVE = 380;
+    public static final int UI_PC_REMOVE_ASK = 381;
+    public static final int UI_PC_REMOVE_FAILED = 382;
+    public static final int SVC_DLC_ADDED = 383;
+    public static final int FILE_BAT_WORKSHOP = 384;
+    public static final int WS_NO_ACCESS = 385;
+    public static final int UI_WS_OPEN = 386;
+    public static final int UI_WS_TITLE = 387;
+    public static final int UI_WS_HOW = 388;
+    public static final int UI_WS_LOADING = 389;
+    public static final int UI_WS_PC_FOUND = 390;
+    public static final int UI_WS_PC_NONE = 391;
+    public static final int UI_WS_PC_BAD = 392;
+    public static final int UI_WS_SUBS = 393;
+    public static final int UI_WS_NO_SUBS = 394;
+    public static final int UI_WS_SUBS_FAILED = 395;
+    public static final int UI_WS_ON_PC = 396;
+    public static final int UI_WS_MISSING = 397;
+    public static final int UI_WS_OUTDATED = 398;
+    public static final int UI_WS_UNSUPPORTED = 399;
+    public static final int UI_WS_NOT_SUBSCRIBED = 400;
+    public static final int UI_WS_ADD_TITLE = 401;
+    public static final int UI_WS_ADD_HINT = 402;
+    public static final int UI_WS_ADD = 403;
+    public static final int UI_WS_BAD_LINK = 404;
+    public static final int UI_WS_NOT_FOUND = 405;
+    public static final int UI_WS_OTHER_GAME = 406;
+    public static final int UI_WS_CHOSEN = 407;
+    public static final int UI_WS_GO = 408;
+    public static final int UI_WS_JOB = 409;
+    public static final int UI_WS_KIND = 410;
+    public static final int UI_WS_DONE = 411;
+    public static final int WS_NOTHING = 412;
+    public static final int WS_FOLDER_SUFFIX = 413;
+    public static final int SVC_WS_DONE = 414;
+    public static final int WS_MANIFEST = 415;
+    public static final int WS_WEB_FILE = 416;
+    public static final int WS_WRITING = 417;
+    public static final int QUEUE_GIVE_WAY = 418;
+    public static final int UI_WS_LINK_NOTE = 419;
+    public static final int UI_WS_BROWSE = 420;
+    public static final int UI_WS_UNSUB_WARN = 421;
+    public static final int UI_WS_UNSUB_GO = 422;
+    public static final int UI_GUIDE_OPEN = 423;
+    public static final int UI_GUIDE_TITLE = 424;
+    public static final int UI_GUIDE_INTRO = 425;
+    public static final int UI_GUIDE_FOLDERS_H = 426;
+    public static final int UI_GUIDE_FOLDERS = 427;
+    public static final int UI_GUIDE_UPDATE_H = 428;
+    public static final int UI_GUIDE_UPDATE = 429;
+    public static final int UI_GUIDE_WS_H = 430;
+    public static final int UI_GUIDE_WS = 431;
+    public static final int UI_GUIDE_GAME_H = 432;
+    public static final int UI_GUIDE_GAME = 433;
+    public static final int UI_GUIDE_NUMBER_H = 434;
+    public static final int UI_GUIDE_NUMBER = 435;
 
     static String[] en() {
         return new String[]{
@@ -757,6 +759,8 @@ public final class S {
             "Getting the list of download servers",
             "Depot key ",
             "Depot manifest ",
+            "Preparing files: %s of %s",
+            "The download starts after this.",
             "Preparing files",
             "Files did not match the manifest after downloading again: ",
             " (for example, ",
@@ -1196,6 +1200,8 @@ public final class S {
             "Получаю список серверов загрузки",
             "Ключ депо ",
             "Манифест депо ",
+            "Подготавливаю файлы: %s из %s",
+            "Загрузка начнётся после этого.",
             "Подготавливаю файлы",
             "Файлы не сошлись с манифестом после повторной загрузки: ",
             " (например, ",
@@ -1635,6 +1641,8 @@ public final class S {
             "Отримую список серверів завантаження",
             "Ключ депо ",
             "Маніфест депо ",
+            "Готую файли: %s із %s",
+            "Завантаження почнеться після цього.",
             "Готую файли",
             "Файли не збіглися з маніфестом після повторного завантаження: ",
             " (наприклад, ",
@@ -2074,6 +2082,8 @@ public final class S {
             "Pobieram listę serwerów pobierania",
             "Klucz depotu ",
             "Manifest depotu ",
+            "Przygotowuję pliki: %s z %s",
+            "Pobieranie rozpocznie się po tym kroku.",
             "Przygotowuję pliki",
             "Pliki nie zgadzają się z manifestem po ponownym pobraniu: ",
             " (np. ",

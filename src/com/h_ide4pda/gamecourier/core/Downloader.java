@@ -34,6 +34,8 @@ public final class Downloader {
     public interface Listener {
         void onStatus(String status);
         void onProgress(long doneBytes, long totalBytes, long bytesPerSecond, int doneChunks, int totalChunks);
+        /** Before the data: files looked at, of all files. Ends with the next onStatus. */
+        default void onPrepare(int doneFiles, int totalFiles) { }
     }
 
     public static final class CdnServer {
@@ -185,23 +187,23 @@ public final class Downloader {
         int totalChunks = 0, doneChunksInitial = 0;
         Map<String, Job> allJobs = new HashMap<>();
         List<Object[]> toVerify = new ArrayList<>();
+        int files = 0, filesDone = 0;
+        for (Part part : parts) for (DepotManifest.FileEntry f : part.m.files) if (!f.isDirectory() && !f.isSymlink()) files++;
         for (Part part : parts) {
             DepotManifest m = part.m;
+            FilePrep prep = new FilePrep(part.dir, files, filesDone, listener);
             Journal j = new Journal(new File(state, "depot_" + part.depotId + "_" + Long.toUnsignedString(m.gid) + ".done"));
             journals.add(j);
             Map<String, Job> byChunk = new LinkedHashMap<>();
             for (DepotManifest.FileEntry f : m.files) {
                 if (stopped) { for (Journal x : journals) x.close(); return false; }
-                File out = safeChild(part.dir, f.name);
-                if (f.isDirectory()) { out.mkdirs(); continue; }
+                if (f.isDirectory()) { safeChild(part.dir, f.name).mkdirs(); continue; }
                 if (f.isSymlink()) { Log.w("Symlink skipped: " + f.name + " -> " + f.linkTarget); continue; }
-                File parent = out.getParentFile();
-                if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("Cannot create folder " + parent);
+                File out = prep.file(f.name);
                 sizeOnDisk += f.size;
-                if (!out.exists() || out.length() != f.size) {
-                    try (RandomAccessFile raf = new RandomAccessFile(out, "rw")) { raf.setLength(f.size); }
-                }
+                long dataEnd = 0;
                 for (DepotManifest.Chunk c : f.chunks) {
+                    dataEnd = Math.max(dataEnd, c.offset + c.originalSize);
                     String hex = hex(c.sha);
                     Job job = byChunk.get(hex);
                     if (job == null) {
@@ -210,8 +212,10 @@ public final class Downloader {
                     }
                     job.targets.add(new Target(out, c.offset));
                 }
+                prep.ready(out, f.size, dataEnd, f.shaContent != null && !SteamPatch.isZero(f.shaContent));
                 toVerify.add(new Object[]{out, f, part.depotId + "_" + Long.toUnsignedString(m.gid)});
             }
+            filesDone = prep.done();
             for (Job job : byChunk.values()) {
                 allJobs.put(part.depotId + "_" + Long.toUnsignedString(m.gid) + ":" + job.shaHex, job);
                 totalChunks++;

@@ -1898,6 +1898,18 @@ ru = Манифест депо
 uk = Маніфест депо 
 pl = Manifest depotu 
 
+[ui_prepare_count]
+en = Preparing files: %s of %s
+ru = Подготавливаю файлы: %s из %s
+uk = Готую файли: %s із %s
+pl = Przygotowuję pliki: %s z %s
+
+[ui_prepare_note]
+en = The download starts after this.
+ru = Загрузка начнётся после этого.
+uk = Завантаження почнеться після цього.
+pl = Pobieranie rozpocznie się po tym kroku.
+
 [dl_004]
 en = Preparing files
 ru = Подготавливаю файлы

@@ -34,13 +34,23 @@ public class EpicTest {
             EpicManifest m = EpicDownloader.fetchManifest(api, g, null);
             System.out.println("== " + g.appName + " install " + m.installSize() + " download " + m.downloadSize() + " exe " + m.launchExe);
             final long[] last = new long[2];
+            final int[] prep = new int[2];
+            final long[] before = {-1};
+            final File dir = new File(root, g.folder);
             EpicDownloader d = new EpicDownloader(api, g, root, new Downloader.Listener() {
                 public void onStatus(String s) { }
-                public void onProgress(long done, long total, long bps, int dc, int tc) { last[0] = done; last[1] = total; }
+                public void onProgress(long done, long total, long bps, int dc, int tc) {
+                    if (before[0] < 0) before[0] = IntegrationTest.treeBytes(dir);
+                    last[0] = done; last[1] = total;
+                }
+                public void onPrepare(int done, int total) { prep[0] = done; prep[1] = total; }
             });
             d.setThreads(3);
             d.run();
             check(g.appName + " progress " + last[0] + "/" + last[1], last[0] == last[1] && last[1] > 0);
+            check(g.appName + " files prepared " + prep[0] + "/" + prep[1], prep[0] == prep[1] && prep[1] > 0);
+            // old JSON manifests give no SHA-1 to check the files with, so those files still get their full length first
+            check(g.appName + " bytes on disk before the data: " + before[0], before[0] == (g.appName.equals("AppBeta") ? 1600000 : 0));
             Map<String, Object> files = Json.obj(exp, g.appName);
             for (Map.Entry<String, Object> e : files.entrySet()) {
                 File f = new File(d.gameDir(), e.getKey());
@@ -61,6 +71,12 @@ public class EpicTest {
         });
         d2.run();
         check("repaired corrupted file", sha1(Files.readAllBytes(big.toPath())).equals(Json.obj(exp, "AppAlpha").get("Game/Content/big.pak")));
+        check("delete " + big.getName(), big.delete());
+        new EpicDownloader(api, alpha, root, new Downloader.Listener() {
+            public void onStatus(String s) { }
+            public void onProgress(long done, long total, long bps, int dc, int tc) { }
+        }).run();
+        check("missing file downloaded again", sha1(Files.readAllBytes(big.toPath())).equals(Json.obj(exp, "AppAlpha").get("Game/Content/big.pak")));
         File alphaDir = new File(root, alpha.folder);
         check("second download keeps the launcher GUID", guids.get("AppAlpha").equals(onlyGuid(alphaDir)));
         if (a.length > 2) installerTests(root, alphaDir, new File(root, "Gamma"), guids.get("AppAlpha"), a[2]);
