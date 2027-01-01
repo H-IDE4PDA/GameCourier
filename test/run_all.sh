@@ -13,7 +13,7 @@ javac -nowarn -encoding UTF-8 -d build/test $(find src/com/h_ide4pda/gamecourier
 trap 'kill $(cat /tmp/fake_steam.pid /tmp/fake_epic.pid) 2>/dev/null' EXIT
 sleep 2
 J="java -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8 -cp build/test"
-$J ChunkTests && $J ManifestTests && $J CodeTest && $J QueueTest && $J LibraryTest && $J NewsTest
+$J ChunkTests && $J ManifestTests && $J CodeTest && $J QueueTest && $J ServerPoolTest && $J LibraryTest && $J NewsTest
 # updates of large games must plan in a small heap (a phone gives an app 256 MB), and the same way as with full
 # manifests: many small files, and Battlefield 6's shape (few huge files, a plan of 300 000 chunks)
 rm -rf /tmp/gc-mem /tmp/gc-big

@@ -81,6 +81,8 @@ import com.h_ide4pda.gamecourier.core.SteamPatch;
 
 public final class MainActivity extends Activity {
     private static final String VERSION = "0.7.5";
+    // Idle connections Android keeps. It reads this once, at the app's first web request, so it is set before any.
+    static { System.setProperty("http.maxConnections", "16"); }
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
     /**
      * Checks of the computer's games for updates run on their own thread and their results are kept while the app runs,

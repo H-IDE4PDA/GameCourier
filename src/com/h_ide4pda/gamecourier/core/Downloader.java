@@ -44,6 +44,8 @@ public final class Downloader {
         float load;
         int entries;
         volatile int failures;
+        CdnServer() { }
+        public CdnServer(String host, int entries) { this.host = host; vhost = host; this.entries = entries; }
         @Override public String toString() { return vhost + " (" + type + ")"; }
     }
 
@@ -92,8 +94,7 @@ public final class Downloader {
     private final File libraryRoot;
     private final Listener listener;
     private volatile boolean stopped;
-    private final List<CdnServer> servers = new ArrayList<>();
-    private final AtomicInteger nextServer = new AtomicInteger();
+    private final ServerPool servers = new ServerPool();
     private final Map<String, String> cdnTokens = new ConcurrentHashMap<>();
     private int threads = 8;
 
@@ -706,22 +707,9 @@ public final class Downloader {
             list.add(c);
         }
         Collections.sort(list, (a, b) -> Float.compare(a.load, b.load));
-        servers.clear();
-        for (CdnServer c : list) for (int i = 0; i < Math.min(c.entries, 4); i++) servers.add(c);
+        servers.set(list);
         if (servers.isEmpty()) throw new IOException("Steam returned no download servers");
         Log.i("CDN servers: " + list);
-    }
-
-    private CdnServer pickServer() {
-        synchronized (servers) {
-            int n = servers.size();
-            for (int k = 0; k < n; k++) {
-                CdnServer s = servers.get(Math.floorMod(nextServer.getAndIncrement(), n));
-                if (s.failures < 5) return s;
-            }
-            for (CdnServer s : servers) s.failures = 0;
-            return servers.get(0);
-        }
     }
 
     // -------------------------------------------------------- keys/manifests
@@ -769,13 +757,13 @@ public final class Downloader {
             if (code == 0 && workshopItems == null) throw new IOException("Steam did not issue a manifest code for depot " + depotId + " manifest " + Long.toUnsignedString(gid));
             IOException last = null;
             for (int attempt = 0; attempt < 6 && raw == null; attempt++) {
-                CdnServer s = pickServer();
+                CdnServer s = servers.pick();
                 String path = "/depot/" + depotId + "/manifest/" + Long.toUnsignedString(gid) + "/5" + (code != 0 ? "/" + Long.toUnsignedString(code) : "");
                 try {
                     raw = DepotManifest.unzip(httpGet(s, depotId, path, -1));
                 } catch (IOException e) {
                     last = e;
-                    s.failures++;
+                    servers.failed(s);
                     Log.w("Manifest " + depotId + " from " + s + ": " + e.getMessage());
                 }
             }
@@ -919,7 +907,8 @@ public final class Downloader {
             t.start();
             workers.add(t);
         }
-        long lastTime = System.currentTimeMillis();
+        final long startTime = System.currentTimeMillis();
+        long lastTime = startTime;
         long speed = 0;
         while (true) {
             boolean alive = false;
@@ -936,13 +925,17 @@ public final class Downloader {
             }
         }
         listener.onProgress(done.get(), totalBytes, speed, doneChunks.get(), totalChunks);
+        double sec = Math.max(1, System.currentTimeMillis() - startTime) / 1000.0;
+        int got = doneChunks.get() - doneChunksInitial;
+        Log.i(String.format(java.util.Locale.US, "Downloaded %d chunks, %d bytes in %.0f s: %.1f chunks/s, %.2f MB/s",
+                got, done.get() - doneInitial, sec, got / sec, (done.get() - doneInitial) / sec / 1048576));
         if (fatal.get() != null && !stopped) throw fatal.get();
     }
 
     private void fetch(Job job) throws IOException {
         IOException last = null;
         for (int attempt = 0; attempt < 8 && !stopped; attempt++) {
-            CdnServer s = pickServer();
+            CdnServer s = servers.pick();
             try {
                 byte[] enc = httpGet(s, job.depotId, "/depot/" + job.depotId + "/chunk/" + job.shaHex, job.chunk.compressedSize);
                 byte[] data = ChunkCodec.process(enc, job.depotKey, job.chunk.originalSize, job.chunk.crc);
@@ -956,12 +949,12 @@ public final class Downloader {
                     }
                 }
                 job.journal.add(job.chunk.sha);
-                if (s.failures > 0) s.failures--;
+                servers.worked(s);
                 return;
             } catch (IOException e) {
                 if (stopped) throw e;
                 last = e;
-                s.failures++;
+                servers.failed(s);
                 Log.w("Chunk " + job.shaHex + " attempt " + (attempt + 1) + " via " + s + ": " + e.getMessage());
                 if (e instanceof HttpStatusException && ((HttpStatusException) e).code == 404 && attempt >= 3) break;
                 try { Thread.sleep(Math.min(8000, 500L << Math.min(attempt, 4))); } catch (InterruptedException ie) { throw new IOException("Interrupted"); }

@@ -6,6 +6,8 @@
   of files stayed at 0.0% on this step for minutes and looked stuck (issue #1).
 - Preparing files does much less: files are no longer created empty at their full size in advance, each one appears
   when its data comes. The game's folder no longer shows gigabytes that have not been downloaded yet.
+- Steam: games with many small files should download faster. Each download thread now stays with one content server and
+  uses its open connection again, instead of going to another server (and usually a new connection) for every chunk.
 
 ## 0.7.4 — 2026-12-20
 - "Update a game on the computer" is now "Games on the computer". A game's screen lists its DLC as they are on the
